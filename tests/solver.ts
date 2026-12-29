@@ -1,0 +1,106 @@
+/* Searches for a way to the door, for npm test and the browser tests. */
+import { begin, hasSpark, type Input, readScene, type State, tick } from '../src/rules.ts';
+import type { Plan } from '../src/scenes.ts';
+
+/* Every action lasts this many steps */
+export const ACTION = 8;
+/* The search gives up after this many positions. It needs about a thousand. */
+const LIMIT = 200_000;
+
+export interface Action {
+  walk: -1 | 0 | 1;
+  jump: boolean;
+  /* Direction of the lamp, as with the arrow keys */
+  lamp: readonly [number, number];
+}
+/* An action and where it leads */
+export interface Turn {
+  action: Action;
+  state: State;
+}
+interface Entry {
+  state: State;
+  length: number;
+  action?: Action;
+  before?: Entry;
+}
+
+const LAMP = [
+  [0, 0],
+  [-1, 0],
+  [1, 0],
+  [0, -1],
+  [0, 1],
+] as const;
+
+/* What the arrow keys do in src/game.ts */
+export const inputFor = ({ walk, jump, lamp }: Action, state: State, step: number): Input => ({
+  walk,
+  jump: jump && step === 0,
+  lampX: state.lampX + lamp[0] * 40,
+  lampY: state.lampY + lamp[1] * 40,
+});
+
+/* Positions that are nearly the same count as one. So a solution is certain, but "null" (all positions
+   tried) is only strong evidence that there is none. */
+const nearly = (s: State) =>
+  [s.x / 14, s.y / 14, s.speed / 180, s.on, s.lampX / 30, s.lampY / 30, s.sparks]
+    .map(Math.trunc)
+    .join();
+
+/* Rough distance to go: every missing spark counts more than any way */
+function toGo({ sparks, door }: Plan, state: State) {
+  const ways = sparks
+    .filter((_, i) => !hasSpark(state, i))
+    .map(([x, y]) => Math.hypot(x - state.x, y - state.y));
+  if (ways.length) return ways.length * 900 + Math.min(...ways);
+  return Math.hypot(door[0] - state.x, door[1] - state.y);
+}
+
+export function solve(plan: Plan, moveLamp: boolean): Turn[] | null {
+  const scene = readScene(plan);
+  const actions: Action[] = [];
+  for (const walk of [1, 0, -1] as const)
+    for (const jump of [false, true])
+      for (const lamp of moveLamp ? LAMP : LAMP.slice(0, 1)) actions.push({ walk, jump, lamp });
+
+  const seen = new Set<string>();
+  /* Sorted roughly by how promising the positions are */
+  const shelves: Entry[][] = [];
+  let lowest = 0;
+  const add = (entry: Entry) => {
+    const shelf = Math.floor((toGo(plan, entry.state) + entry.length * 4) / 10);
+    (shelves[shelf] ??= []).push(entry);
+    lowest = Math.min(lowest, shelf);
+  };
+  add({ state: begin(scene), length: 0 });
+  for (let tried = 0; lowest < shelves.length;) {
+    const entry = shelves[lowest]?.pop();
+    if (!entry) {
+      lowest++;
+      continue;
+    }
+    if (++tried > LIMIT) throw new Error(`${plan.id}: no result after ${LIMIT} positions`);
+    for (const action of actions) {
+      if (action.jump && entry.state.on < 0) continue;
+      let { state } = entry;
+      for (let i = 0; i < ACTION && !state.lost && !state.solved; i++)
+        state = tick(scene, state, inputFor(action, state, i));
+      if (state.lost) continue;
+      const next: Entry = { state, length: entry.length + 1, action, before: entry };
+      if (state.solved) return turns(next);
+      const key = nearly(state);
+      if (seen.has(key)) continue;
+      seen.add(key);
+      add(next);
+    }
+  }
+  return null;
+}
+
+function turns(end: Entry) {
+  const list: Turn[] = [];
+  for (let entry: Entry | undefined = end; entry?.action; entry = entry.before)
+    list.unshift({ action: entry.action, state: entry.state });
+  return list;
+}

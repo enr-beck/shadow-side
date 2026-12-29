@@ -1,13 +1,37 @@
 /* All colours are here, so that light and dark stay complete */
 :root {
   color-scheme: light dark;
-  --back: light-dark(#f4f1ea, #161b30);
-  --card: light-dark(#ffffff, #252d4d);
-  --ink: light-dark(#1d2440, #f4f1ea);
-  --line: light-dark(#8b8fa3, #7d86ad);
-  --go: light-dark(#b8301b, #ffc83d);
-  --go-ink: light-dark(#ffffff, #1d2440);
-  --lit: light-dark(#b8301b, #ffc83d);
+  --back: light-dark(#fff1d8, #43204f);
+  --card: light-dark(#ffffff, #64356f);
+  --ink: light-dark(#3a1a45, #ffeed2);
+  --line: light-dark(#93719b, #b48cbd);
+  --go: light-dark(#b8392f, #ffc861);
+  --go-ink: light-dark(#ffffff, #3a1a45);
+  /* The stage looks the same in both */
+  --curtain: #b8392f;
+  --gold: #e0a040;
+  --veil: #2d1238cc;
+  --veil-ink: #ffeed2;
+  --light-near: #fff6d8;
+  --light-middle: #ffdf95;
+  --light-far: #e8923f;
+  --area: #b8601f;
+  --shadow: #4a2358;
+  --ledge: #7b4a86;
+  --thorn-shadow: #8c1f3f;
+  --opening: #fff8df;
+  --lock: #ffc861;
+  --spark: #ffffff;
+  --red: #c2342b;
+  --teal: #1f7a78;
+  --paper: #fff3d6;
+  --page: #d8c49a;
+  --crate: #c97b34;
+  --crate-edge: #8a4c1c;
+  --string: #7a4a2a;
+  --cable: #5a3018;
+  --figure: #24102e;
+  --eye: #ffe9b0;
   --added: light-dark(#23714a, #7fd8a5);
   --changed: light-dark(#2b56b8, #a3c1ff);
   --fixed: light-dark(#a83a0d, #ffab87);
@@ -80,7 +104,7 @@ footer {
   font-size: 15px;
 }
 
-/* The notice about a new version waits until the round is over */
+/* The notice about a new version waits until the scene is solved */
 #update {
   display: flex;
   flex-wrap: wrap;
@@ -90,37 +114,335 @@ footer {
   padding: 8px 16px;
   background: var(--card);
 }
-body:has(#game:not([hidden])) #update {
+body:has(#game:not([hidden], .solved)) #update {
   display: none;
 }
 
-/* The example game */
+/* Start screen */
+#scenes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 24px;
+}
+#scenes button {
+  min-width: 52px;
+}
+#scenes .done::after {
+  content: ' ✓';
+}
+
+/* The game. On a large screen, the stage is as wide as its height allows. */
+#game {
+  max-width: 1080px;
+  padding-top: 12px;
+}
 .bar {
   display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   justify-content: space-between;
-  margin: 0 0 12px;
-  font-size: 22px;
-}
-#fields {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 12px;
-  max-width: min(100%, 70vh);
-  margin: 0 auto;
-  touch-action: manipulation;
-}
-#fields button {
-  aspect-ratio: 1;
-  border-radius: 20%;
-}
-#fields .lit {
-  border-color: transparent;
-  background: var(--lit);
-}
-#result {
+  gap: 4px 16px;
   margin: 0;
-  font-size: 40px;
+}
+#status {
   font-weight: 600;
+}
+#scene {
+  margin: 8px 0 0;
+}
+#hint {
+  margin: 0 0 12px;
+}
+#field {
+  display: grid;
+  grid-template: 'stage stage' 'walk jump' / 1fr auto;
+  gap: 10px;
+  margin-bottom: 12px;
+  scroll-margin: 8px;
+}
+#stage {
+  --frame: 12px;
+  grid-area: stage;
+  position: relative;
+  justify-self: center;
+  width: min(100%, (100svh - 230px) * 16 / 9);
+  padding: var(--frame);
+  border-radius: 16px 16px 4px 4px;
+  background: var(--curtain);
+  box-shadow: inset 0 0 0 4px var(--gold);
+}
+#picture,
+#walk,
+#jump {
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+#picture {
+  cursor: grab;
+}
+#picture:focus-visible {
+  outline-color: var(--veil-ink);
+  outline-offset: 0;
+}
+#next:focus-visible {
+  outline-color: var(--veil-ink);
+}
+#picture:active {
+  cursor: grabbing;
+}
+#picture svg {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+}
+#walk {
+  grid-area: walk;
+  display: flex;
+  gap: 8px;
+}
+#jump {
+  grid-area: jump;
+}
+#walk button,
+#jump {
+  min-width: 72px;
+  min-height: 60px;
+}
+/* With a mouse, there is also a keyboard */
+@media (hover: hover) and (pointer: fine) {
+  #walk,
+  #jump {
+    display: none;
+  }
+}
+/* A phone in portrait format: a higher stage, of which only a part fits. src/stage.ts moves the camera. */
+@media (orientation: portrait) and (max-width: 600px) {
+  #stage {
+    --frame: 8px;
+    width: 100%;
+  }
+  #picture svg {
+    aspect-ratio: auto;
+    height: min(84vw, 46svh);
+  }
+}
+/* A phone in landscape format: the buttons are next to the stage */
+@media (orientation: landscape) and (max-height: 500px) and (pointer: coarse) {
+  #field {
+    grid-template: 'walk stage jump' / auto 1fr auto;
+    align-items: end;
+  }
+  #stage {
+    --frame: 8px;
+    width: min(100%, (100svh - 16px) * 16 / 9);
+  }
+  #walk button,
+  #jump {
+    min-width: 60px;
+    padding: 8px;
+    font-size: 16px;
+  }
+}
+
+/* Messages on the stage. They do not take the input from it, until the scene is solved. */
+#curtain {
+  position: absolute;
+  inset: var(--frame);
+  display: grid;
+  place-content: start center;
+  justify-items: center;
+  gap: 14px;
+  padding: 10px;
+  text-align: center;
+  pointer-events: none;
+}
+#message {
+  margin: 0;
+  padding: 2px 14px;
+  border-radius: 10px;
+  background: var(--veil);
+  color: var(--veil-ink);
+  font-weight: 600;
+}
+#message:empty,
+#game:not(.solved) #next {
+  display: none;
+}
+.solved #curtain {
+  place-content: center;
+  background: var(--veil);
+  pointer-events: auto;
+}
+.solved #message {
+  background: none;
+  font-size: 26px;
+  line-height: 1.2;
+}
+#curtain #next {
+  border-color: transparent;
+  background: var(--lock);
+  color: var(--figure);
+}
+#help {
+  margin-top: 16px;
+}
+#help summary {
+  padding: 8px 0;
+  cursor: pointer;
+}
+#help p {
+  max-width: 65ch;
+  margin: 0 0 8px;
+}
+
+/* On the stage */
+.light-near {
+  stop-color: var(--light-near);
+}
+.light-middle {
+  stop-color: var(--light-middle);
+}
+.light-far {
+  stop-color: var(--light-far);
+}
+.area {
+  fill: none;
+  stroke: var(--area);
+  stroke-width: 2;
+  stroke-dasharray: 6 7;
+  opacity: 0.5;
+}
+.shadow {
+  fill: var(--shadow);
+}
+.blur {
+  fill: var(--shadow);
+  opacity: 0.22;
+}
+.ledge {
+  fill: var(--ledge);
+}
+.rays {
+  stroke: var(--shadow);
+  stroke-width: 1.5;
+  opacity: 0.15;
+}
+.thorn-shadow {
+  fill: var(--thorn-shadow);
+}
+.opening {
+  fill: var(--opening);
+}
+.locked .opening {
+  fill: var(--ledge);
+}
+.lock {
+  display: none;
+  fill: var(--lock);
+}
+.locked .lock {
+  display: block;
+}
+.spark {
+  fill: var(--spark);
+  stroke: var(--red);
+  stroke-width: 3;
+}
+.spark path {
+  animation: sparkle 0.8s ease-in-out infinite alternate;
+}
+.spark.collected {
+  display: none;
+}
+@keyframes sparkle {
+  from {
+    transform: scale(0.85);
+  }
+  to {
+    transform: scale(1.15);
+  }
+}
+.string {
+  fill: none;
+  stroke: var(--string);
+  stroke-width: 1.5;
+}
+.thorns {
+  fill: var(--red);
+}
+.book {
+  fill: var(--teal);
+}
+.paper {
+  fill: var(--paper);
+}
+.page {
+  fill: var(--page);
+}
+.crate {
+  fill: var(--crate);
+}
+.boards {
+  fill: none;
+  stroke: var(--crate-edge);
+  stroke-width: 2;
+}
+#legs {
+  stroke: var(--figure);
+  stroke-width: 6;
+  stroke-linecap: round;
+}
+.ink {
+  fill: var(--figure);
+}
+.scarf {
+  fill: var(--red);
+}
+.eye {
+  fill: var(--eye);
+}
+.cable {
+  stroke: var(--cable);
+  stroke-width: 3;
+}
+.lampshade {
+  fill: var(--teal);
+}
+.bulb {
+  fill: var(--spark);
+}
+.glow {
+  fill: var(--spark);
+  opacity: 0.4;
+}
+.marker {
+  display: none;
+  fill: var(--teal);
+}
+.marker.shown {
+  display: block;
+}
+.marker .sign {
+  fill: var(--paper);
+  stroke: var(--shadow);
+  stroke-width: 2.5;
+}
+.marker .bulb {
+  fill: var(--area);
+}
+.to-door {
+  fill: var(--shadow);
+}
+.to-spark {
+  fill: var(--red);
+}
+@media (prefers-reduced-motion: reduce) {
+  .spark path {
+    animation: none;
+  }
 }
 
 /* What's new? */

@@ -8,7 +8,7 @@ export function $(id: string, type: new () => HTMLElement = HTMLElement) {
   return element;
 }
 
-const VIEWS = ['start', 'game', 'end', 'changelog'] as const;
+const VIEWS = ['start', 'game', 'changelog'] as const;
 export type View = (typeof VIEWS)[number];
 
 export function show(view: View) {

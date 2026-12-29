@@ -6,7 +6,7 @@
   "scope": "./",
   "display": "standalone",
   "background_color": "#161b30",
-  "theme_color": "#1d2440",
+  "theme_color": "#43204f",
   "categories": ["games"],
   "icons": [
     {

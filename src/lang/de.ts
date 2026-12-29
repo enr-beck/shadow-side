@@ -4,22 +4,59 @@ const de = {
   name: 'Deutsch',
   title: 'Schattenseite',
   start: {
-    intro: 'Tippe so schnell du kannst auf das leuchtende Feld. Daneben kostet einen Punkt.',
+    intro:
+      'Im Papiertheater tragen dich nur Schatten. Verschiebe die Lampe, und alle Schatten wandern. So baust du dir den Weg zur Tür.',
     play: 'Spielen',
     language: 'Sprache',
+    progress: (n: number, all: number) => `${n} von ${all} Szenen geschafft`,
+    scene: (n: number, name: string, solved: boolean) =>
+      solved ? `Szene ${n}: ${name}, geschafft` : `Szene ${n}: ${name}`,
     version: (v: string) => `Version ${v}`,
   },
   game: {
-    field: (n: number, lit: boolean) => (lit ? `Feld ${n}, leuchtet` : `Feld ${n}`),
-    points: (n: number) => (n === 1 ? '1 Punkt' : `${n} Punkte`),
-    seconds: (n: number) => `${n} s`,
-  },
-  end: {
-    title: 'Die Zeit ist um',
-    record: 'Neuer Rekord!',
-    best: (n: number) => `Dein Rekord: ${n}`,
-    again: 'Noch einmal',
     home: 'Zum Start',
+    scene: (n: number, name: string) => `${n}. ${name}`,
+    stage: (name: string) => `Bühne: ${name}`,
+    sparks: (n: number, all: number) => `Funken ${n} von ${all}`,
+    left: 'Links',
+    right: 'Rechts',
+    jump: 'Springen',
+    restart: 'Szene neu (R)',
+    next: 'Nächste Szene',
+    fall: 'Abgestürzt! Noch einmal.',
+    thorns: 'Autsch, Dornen! Noch einmal.',
+    solved: 'Szene geschafft!',
+    allSolved: 'Applaus! Das war die letzte Szene.',
+  },
+  help: {
+    title: 'So geht es',
+    move: 'Laufe mit A und D und springe mit W oder der Leertaste, oder nimm die Knöpfe unter der Bühne.',
+    lamp: 'Ziehe die Lampe mit Maus oder Finger, oder bewege sie mit den Pfeiltasten. Sie bleibt im gestrichelten Feld.',
+    camera:
+      'Auf dem Handy im Hochformat siehst du nur einen Teil der Bühne. Wische irgendwo über die Bühne, um die Lampe zu bewegen. Zeichen am Rand zeigen, wo Lampe, Tür und Funken sind.',
+    shadows:
+      'Schatten wandern immer entgegen der Lampe. Je weiter ein Gegenstand von der Wand entfernt hängt, desto schneller. Stehst du auf einem Schatten, trägt er dich mit. Von unten kannst du hindurchspringen.',
+    sparks: 'Die Tür ist verschlossen, bis du alle Funken der Szene hast.',
+  },
+  scenes: {
+    push: {
+      name: 'Die Lampe schiebt',
+      hint: 'Der Sprung ist zu weit. Zieh die Lampe nach links, dann wandert der Schatten nach rechts.',
+    },
+    lift: { name: 'Aufzug', hint: 'Lampe runter, Schatten rauf. Stell dich drauf und fahr mit.' },
+    tempo: {
+      name: 'Zwei Tempi',
+      hint: 'Die Kiste hängt weit vorn und ihr Schatten ist schnell. Das Buch hängt nah an der Wand und bleibt fast stehen.',
+    },
+    thorns: {
+      name: 'Dornen',
+      hint: 'Auch Dornen werfen Schatten, und der ist gefährlich. Schaff ihn aus dem Weg.',
+    },
+    sparks: {
+      name: 'Drei Funken',
+      hint: 'Die Tür geht erst auf, wenn du alle Funken eingesammelt hast.',
+    },
+    finale: { name: 'Schlussvorhang', hint: 'Alles zusammen: Aufzug, Dornen und Funken.' },
   },
   changelog: {
     title: 'Was ist neu?',

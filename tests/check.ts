@@ -5,25 +5,96 @@ import { ADDRESS } from '../src/address.ts';
 import { entryHtml, HEADING, KINDS, newer, parseChangelog } from '../src/changelog.ts';
 import { preferredLanguage } from '../src/i18n.ts';
 import { LANGUAGES } from '../src/lang/index.ts';
-import { FIELDS, newRound, points, tap } from '../src/rules.ts';
+import { begin, type Input, isOpen, readScene, shadowOf, type State, tick } from '../src/rules.ts';
+import { type Plan, SCENES } from '../src/scenes.ts';
+import { ACTION, inputFor, solve } from './solver.ts';
 
 const root = new URL('../', import.meta.url);
 const read = (file: string) => readFileSync(new URL(file, root), 'utf8');
 
 /* ---------- Rules ---------- */
 {
-  let round = newRound(Math.random);
-  for (let i = 0; i < 1000; i++) {
-    const before = round.lit;
-    round = tap(round, before, Math.random);
-    assert.notEqual(round.lit, before, 'the light always moves on');
-    assert.ok(round.lit >= 0 && round.lit < FIELDS);
+  /* A ledge at the bottom left, thorns to the right of it, a crate above it and a spark */
+  const plan: Plan = {
+    id: 'test',
+    lamp: [480, 100],
+    area: [300, 60, 700, 300],
+    ledges: [[0, 400, 300, 20]],
+    start: [100, 400],
+    door: [200, 400],
+    things: [
+      { kind: 'crate', shadow: [80, 330, 80, 20], scale: 2 },
+      { kind: 'thorns', shadow: [260, 380, 40, 20], scale: 1.5 },
+    ],
+    sparks: [[30, 380]],
+  };
+  const scene = readScene(plan);
+  const start = begin(scene);
+  /* Without a lamp in the input, the lamp stays where it is */
+  const play = (state: State, steps: number, input: Partial<Input> = {}) => {
+    for (let i = 0; i < steps && !state.lost && !state.solved; i++)
+      state = tick(scene, state, {
+        walk: 0,
+        lampX: state.lampX,
+        lampY: state.lampY,
+        ...input,
+        jump: !!input.jump && i === 0,
+      });
+    return state;
+  };
+
+  const rested = play(start, 60);
+  assert.deepEqual([rested.x, rested.y, rested.on], [100, 400, 0], 'standing still');
+  const crate = scene.things[0]!;
+  assert.deepEqual(shadowOf(crate, 480, 100), { x: 80, y: 330, w: 80, h: 20 });
+  assert.deepEqual(
+    shadowOf(crate, 490, 95),
+    { x: 70, y: 335, w: 80, h: 20 },
+    'shadows move against the lamp',
+  );
+
+  const rising = play(start, 5, { jump: true });
+  assert.ok(rising.on < 0 && rising.y < 400);
+  const onCrate = play(rising, 60);
+  assert.deepEqual([onCrate.on, onCrate.y], [1, 330], 'jumps through a shadow and lands on it');
+  const carried = play(onCrate, 60, { lampX: 460, lampY: 120 });
+  assert.deepEqual([carried.on, carried.lampX, carried.lampY], [1, 460, 120]);
+  assert.ok(Math.abs(carried.x - 120) < 0.01, 'a shadow carries sideways');
+  assert.ok(Math.abs(carried.y - 310) < 0.01, 'and upwards');
+  const far = play(start, 200, { lampX: 9999, lampY: -9999 });
+  assert.ok(far.lampX <= 700 && far.lampY >= 60, 'the lamp stays in its area');
+  const lampStep = tick(scene, start, { walk: 0, jump: false, lampX: 700, lampY: 100 });
+  assert.ok(Math.abs(lampStep.lampX - 485.5) < 0.01, 'the lamp has a limited speed');
+
+  const locked = play(start, 24, { walk: 1 });
+  assert.ok(Math.abs(locked.x + 12 - 200) < 16 && !locked.solved, 'locked without the spark');
+  assert.ok(!isOpen(scene, locked));
+  const collected = play(start, 20, { walk: -1 });
+  assert.ok(isOpen(scene, collected), 'the spark opens the door');
+  assert.ok(play(collected, 90, { walk: 1 }).solved);
+
+  assert.equal(play(start, 200, { walk: 1 }).lost, 'thorns');
+  const bare = readScene({ ...plan, things: [] });
+  let falling = begin(bare);
+  for (let i = 0; i < 200 && !falling.lost; i++)
+    falling = tick(bare, falling, { walk: 1, jump: false, lampX: 480, lampY: 100 });
+  assert.equal(falling.lost, 'fall');
+}
+
+/* ---------- Scenes ---------- */
+{
+  assert.equal(new Set(SCENES.map((s) => s.id)).size, SCENES.length);
+  for (const plan of SCENES) {
+    const scene = readScene(plan);
+    const solution = solve(plan, true);
+    assert.ok(solution, `${plan.id}: cannot be solved`);
+    let state = begin(scene);
+    for (const { action } of solution)
+      for (let i = 0; i < ACTION && !state.solved; i++)
+        state = tick(scene, state, inputFor(action, state, i));
+    assert.ok(state.solved, `${plan.id}: the solution does not lead to the door`);
+    assert.equal(solve(plan, false), null, `${plan.id}: can be solved without the lamp`);
   }
-  assert.equal(points(round), 1000);
-  const missed = tap(round, (round.lit + 1) % FIELDS, Math.random);
-  assert.equal(missed.lit, round.lit, 'after a miss the same field stays lit');
-  assert.equal(points(missed), 999);
-  assert.equal(points({ lit: 0, hits: 1, misses: 5 }), 0);
 }
 
 /* ---------- Languages ---------- */

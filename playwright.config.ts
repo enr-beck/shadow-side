@@ -9,7 +9,7 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   reporter: 'list',
   use: {
-    baseURL: 'http://localhost:4173/',
+    baseURL: 'http://localhost:4175/',
     locale: 'de-DE',
     screenshot: 'only-on-failure',
     /* Nobody waits for animations. */
@@ -18,8 +18,8 @@ export default defineConfig({
     launchOptions: { executablePath: process.env.CHROMIUM_PATH },
   },
   webServer: {
-    command: 'npm run preview -- --port 4173 --strictPort',
-    url: 'http://localhost:4173/',
+    command: 'npm run preview -- --port 4175 --strictPort',
+    url: 'http://localhost:4175/',
     reuseExistingServer: !process.env.CI,
   },
   projects: [
