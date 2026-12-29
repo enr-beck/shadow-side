@@ -5,7 +5,7 @@ declare const VERSION: string;
 declare const self: ServiceWorkerGlobalScope;
 /* Other projects may live at the same address, so only touch our own caches */
 /* The page also recognises its version by this name, see src/pwa.ts */
-const PREFIX = 'browser-game-template-files-';
+const PREFIX = 'shadow-side-files-';
 const CACHE = PREFIX + VERSION;
 const PATIENCE = 4000;
 

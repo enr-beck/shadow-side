@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<title>Schattenseite</title>
+<meta name="claude:search" content="Schattenseite ist ein Plattformspiel im Browser. Die Spielfigur kann nur auf Schatten stehen, und wer die Lampe verschiebt, verschiebt alle Schatten und baut sich so den Weg zur Tür. Sechs Szenen in einem Papiertheater mit warmem Lampenlicht und violetten Schatten.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Federo&family=Alegreya+Sans:wght@400;700&display=swap">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#43204f;color:#ffeed2;font:17px/1.45 "Alegreya Sans",system-ui,sans-serif;overflow-x:clip}
+main{max-width:1080px;margin:auto;padding:18px 16px 32px}
+header{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;justify-content:space-between}
+h1{font:400 42px/1.05 Federo,Georgia,serif;margin:0}
+h2{font:400 24px/1.2 Federo,Georgia,serif;margin:14px 0 2px}
+p{margin:0;max-width:68ch}
+nav,.bar{display:flex;flex-wrap:wrap;gap:6px}
+button{font:700 17px "Alegreya Sans",system-ui,sans-serif;min-height:44px;min-width:44px;padding:6px 14px;border:0;border-radius:22px;background:#64356f;color:#ffeed2;cursor:pointer;user-select:none;-webkit-user-select:none}
+button:hover{background:#784583}
+button:focus-visible,canvas:focus-visible{outline:3px solid #fff;outline-offset:2px}
+button[aria-current=true],button.main{background:#ffc861;color:#3a1a45}
+button.done:not([aria-current=true])::after{content:" ✓"}
+#box{position:relative;margin:12px 0;padding:12px;background:#b8392f;border-radius:16px 16px 4px 4px;box-shadow:inset 0 0 0 4px #e0a040}
+canvas{display:block;width:100%;aspect-ratio:16/9;touch-action:none;cursor:grab}
+#msg{position:absolute;inset:12px;display:grid;place-content:center;justify-items:center;gap:14px;background:#2d1238cc;font:400 30px/1.2 Federo,Georgia,serif}
+#msg[hidden]{display:none}
+#pad{justify-content:space-between;margin-bottom:12px}
+#pad button{min-width:64px;min-height:56px;font-size:18px;touch-action:none}
+@media(hover:hover) and (pointer:fine){#pad{display:none}}
+#rules{margin-top:16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px 28px}
+</style></head><body><main>
+<header><h1>Schattenseite</h1><nav id="nav" aria-label="Szenen"></nav></header>
+<h2 id="name"></h2><p id="tip"></p>
+<div id="box"><canvas id="c" width="960" height="540" tabindex="0" aria-label="Bühne"></canvas><div id="msg" hidden><span id="mt"></span><button id="next" class="main">Nächste Szene</button></div></div>
+<div class="bar" id="pad"><span class="bar"><button data-k="l">Links</button><button data-k="r">Rechts</button></span><button data-k="j" class="main">Springen</button></div>
+<div class="bar"><button id="reset">Szene neu (R)</button></div>
+<div id="rules">
+<p>Laufen mit A und D, springen mit W oder der Leertaste.</p>
+<p>Die Lampe ziehst du mit Maus oder Finger, oder du bewegst sie mit den Pfeiltasten. Sie bleibt im gestrichelten Feld.</p>
+<p>Schatten wandern immer entgegen der Lampe. Je weiter ein Gegenstand von der Wand entfernt hängt, desto schneller. Stehst du auf einem Schatten, trägt er dich mit. Von unten kannst du hindurchspringen.</p>
+</div>
+</main>
+<script>
+/*CORE*/
+const W=960,H=540,PW=24,PH=44,SPD=230,JV=560,GR=1500,LS=330;
+/* r: feste Leisten [x,y,b,h]. o: Gegenstände [x,y,b,h des Schattens bei Lampe in Startlage, Vergrößerung k, Art] */
+const LV=[
+{n:"Die Lampe schiebt",t:"Der Sprung ist zu weit. Zieh die Lampe nach links, dann wandert der Schatten nach rechts.",l:[480,110],b:[260,80,700,140],r:[[30,410,210,24],[740,410,190,24]],p:[60,410],d:[870,410],o:[[380,410,110,34,1.8,"buch"]]},
+{n:"Aufzug",t:"Lampe runter, Schatten rauf. Stell dich drauf und fahr mit.",l:[480,90],b:[400,70,560,400],r:[[30,460,230,24],[700,190,230,24]],p:[60,460],d:[870,190],o:[[390,460,130,36,1.85,"kiste"]]},
+{n:"Zwei Tempi",t:"Die Kiste hängt weit vorn und ihr Schatten ist schnell. Das Buch hängt nah an der Wand und bleibt fast stehen.",l:[480,100],b:[340,70,640,250],r:[[20,450,170,24],[800,230,140,24]],p:[50,450],d:[885,230],o:[[270,450,100,34,2.2,"kiste"],[560,340,110,28,1.3,"buch"]]},
+{n:"Dornen",t:"Auch Dornen werfen Schatten, und der ist gefährlich. Schaff ihn aus dem Weg.",l:[480,110],b:[260,80,700,260],r:[[20,420,190,24],[390,420,180,24],[780,420,160,24]],p:[50,420],d:[880,420],o:[[395,374,170,46,2.3,"dorn"],[610,420,90,30,1.4,"buch"]]},
+{n:"Drei Funken",t:"Die Tür geht erst auf, wenn du alle Funken eingesammelt hast.",l:[480,110],b:[260,80,700,360],r:[[380,470,200,24]],p:[470,470],d:[540,470],o:[[180,420,120,30,2,"kiste"],[660,400,120,30,1.6,"buch"]],s:[[90,170],[850,260],[480,130]]},
+{n:"Schlussvorhang",t:"Alles zusammen: Aufzug, Dornen und Funken.",l:[480,100],b:[280,70,680,380],r:[[20,480,160,24],[800,150,140,24]],p:[50,480],d:[885,150],o:[[230,480,110,30,1.9,"kiste"],[560,330,120,28,1.35,"buch"],[590,190,60,120,1.7,"dorn"]],s:[[290,200],[545,445]]}
+];
+const objs=v=>v.o.map(([x,y,w,h,k,a])=>({x:(x+v.l[0]*(k-1))/k,y:(y+v.l[1]*(k-1))/k,w:w/k,h:h/k,k,a}));
+const shade=(o,lx,ly)=>({x:o.x*o.k-lx*(o.k-1),y:o.y*o.k-ly*(o.k-1),w:o.w*o.k,h:o.h*o.k,a:o.a});
+function world(v){return{v,o:objs(v),r:v.r.map(([x,y,w,h])=>({x,y,w,h,a:"leiste"}))}}
+const begin=v=>({x:v.p[0],y:v.p[1],vy:0,on:0,lx:v.l[0],ly:v.l[1],got:0,dead:false,won:false,coy:0});
+/* s.x = linke Kante, s.y = Füße, on = Index der Standfläche oder -1 */
+function tick(w,s,i,dt=1/60){
+ const v=w.v,n={...s},dx=i.tx-s.lx,dy=i.ty-s.ly,d=Math.hypot(dx,dy),q=d?Math.min(1,LS*dt/d):0,cl=(a,lo,hi)=>Math.max(lo,Math.min(hi,a));
+ n.lx=cl(s.lx+dx*q,v.b[0],v.b[2]);n.ly=cl(s.ly+dy*q,v.b[1],v.b[3]);
+ const A=[...w.r,...w.o.map(o=>shade(o,s.lx,s.ly))],B=[...w.r,...w.o.map(o=>shade(o,n.lx,n.ly))];
+ if(s.on>=0){n.x+=B[s.on].x-A[s.on].x;n.y=B[s.on].y}
+ n.x=cl(n.x+(i.m||0)*SPD*dt,0,W-PW);
+ n.coy=s.on>=0?.08:s.coy-dt;
+ const over=b=>n.x+PW>b.x+2&&n.x<b.x+b.w-2;
+ let y0=s.y;
+ if(i.j&&n.coy>0){n.vy=-JV;n.on=-1;n.coy=0;y0=n.y}
+ else if(s.on>=0&&over(B[s.on]))n.vy=0;
+ else{if(s.on>=0){n.vy=0;y0=n.y}n.on=-1}
+ if(n.on<0){n.vy=Math.min(n.vy+GR*dt,900);n.y+=n.vy*dt;let best=-1;
+  B.forEach((b,k)=>{if(b.a=="dorn"||!over(b))return;const up=A[k].y;if(y0<=up+.01&&n.y>=b.y&&n.y-b.y<60&&(n.vy>=0||b.y<up)&&(best<0||b.y<B[best].y))best=k});
+  if(best>=0){n.on=best;n.y=B[best].y;n.vy=0}}
+ for(const b of B)if(b.a=="dorn"&&n.x+PW-5>b.x&&n.x+5<b.x+b.w&&n.y-4>b.y&&n.y-PH+6<b.y+b.h)n.dead=true;
+ (v.s||[]).forEach(([x,y],k)=>{if(Math.abs(n.x+PW/2-x)<28&&Math.abs(n.y-PH/2-y)<36)n.got|=1<<k});
+ if(n.y>H+60||n.y<-20)n.dead=n.dead||n.y>0||n.y<-40;
+ if(!n.dead&&n.got==(1<<(v.s||[]).length)-1&&n.on>=0&&Math.abs(n.x+PW/2-v.d[0])<16&&Math.abs(n.y-v.d[1])<3)n.won=true;
+ return n}
+/*END*/
+</script>
+<script>{
+const $=i=>document.getElementById(i),cv=$("c"),g=cv.getContext("2d"),KEY="schattenseite-v1";
+let lv=0,w,s,tgt,jump=0,face=1,run=0,acc=0,last=0,poof=0,fell=null,done={};const key={};
+try{done=JSON.parse(localStorage.getItem(KEY))||{}}catch{}
+function load(i){lv=i;w=world(LV[i]);$("name").textContent=LV[i].n;$("tip").textContent=LV[i].t;restart();nav()}
+function restart(){s=begin(w.v);tgt=null;fell=null;jump=0;$("msg").hidden=true}
+function nav(){$("nav").innerHTML=LV.map((l,i)=>`<button data-i="${i}" class="${done[i]?"done":""}" aria-current="${i==lv}" aria-label="Szene ${i+1}: ${l.n}">${i+1}</button>`).join("")}
+$("nav").onclick=e=>{const b=e.target.closest("button");if(b){load(+b.dataset.i);cv.focus({preventScroll:true})}};
+$("reset").onclick=()=>{restart();cv.focus({preventScroll:true})};
+$("next").onclick=()=>{load((lv+1)%LV.length);cv.focus({preventScroll:true})};
+const K={a:"l",d:"r",w:"j"," ":"j",ArrowLeft:"L",ArrowRight:"R",ArrowUp:"U",ArrowDown:"D"},kn=e=>K[e.key.length==1?e.key.toLowerCase():e.key];
+addEventListener("keydown",e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;if(e.key.toLowerCase()=="r"){restart();return}const k=kn(e);if(!k||(e.key==" "&&e.target.tagName=="BUTTON"))return;e.preventDefault();if(k=="j"&&!e.repeat)jump=.12;if("LRUD".includes(k))tgt=null;key[k]=1});
+addEventListener("keyup",e=>{const k=kn(e);if(k)key[k]=0});addEventListener("blur",()=>{for(const k in key)key[k]=0});
+for(const b of $("pad").querySelectorAll("button")){const k=b.dataset.k;b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);key[k]=1;if(k=="j")jump=.12};b.onpointerup=b.onpointercancel=()=>key[k]=0;b.onclick=e=>{if(!e.detail&&k=="j")jump=.12}}
+let drag=null;const at=e=>{const r=cv.getBoundingClientRect(),b=w.v.b;tgt=[Math.max(b[0],Math.min(b[2],(e.clientX-r.left)/r.width*W)),Math.max(b[1],Math.min(b[3],(e.clientY-r.top)/r.height*H))]};
+cv.onpointerdown=e=>{drag=e.pointerId;cv.setPointerCapture(drag);at(e)};cv.onpointermove=e=>{if(e.pointerId===drag)at(e)};cv.onpointerup=cv.onpointercancel=e=>{if(e.pointerId===drag)drag=null};
+function upd(dt){if(s.won)return;if(fell){if((fell.t+=dt)>.55){restart()}return}
+ const ax=(key.R|0)-(key.L|0),ay=(key.D|0)-(key.U|0),m=(key.r|0)-(key.l|0);jump-=dt;
+ const inp={m,j:jump>0,tx:ax||ay?s.lx+ax*40:tgt?tgt[0]:s.lx,ty:ax||ay?s.ly+ay*40:tgt?tgt[1]:s.ly},was=s.on;
+ s=tick(w,s,inp,dt);if(jump>0&&s.on<0&&s.vy<0)jump=0;if(m){face=m;run+=dt*12}
+ if(s.dead){fell={t:0,x:s.x,y:Math.min(s.y,H)};return}
+ if(s.won){done[lv]=1;try{localStorage.setItem(KEY,JSON.stringify(done))}catch{}nav();const z=lv==LV.length-1;$("mt").textContent=z?"Applaus, alle Szenen geschafft":"Szene geschafft";$("next").textContent=z?"Von vorn":"Nächste Szene";$("msg").hidden=false;$("next").focus({preventScroll:true})}}
+const SH="#4a2358",box=(x,y,a,b,r,c)=>{g.fillStyle=c;g.beginPath();g.roundRect(x,y,a,b,r);g.fill()};
+function spikes(b,c){g.fillStyle=c;const v=b.h>b.w,L=v?b.h:b.w,n=Math.max(3,Math.round(L/(Math.min(b.w,b.h)*.6))),q=L/n;g.beginPath();
+ for(let i=0;i<n;i++){if(v){g.moveTo(b.x+b.w/2,b.y+i*q);g.lineTo(b.x+b.w,b.y+(i+.5)*q);g.lineTo(b.x+b.w/2,b.y+(i+1)*q);g.lineTo(b.x,b.y+(i+.5)*q)}else{g.moveTo(b.x+i*q,b.y+b.h);g.lineTo(b.x+(i+.5)*q,b.y);g.lineTo(b.x+(i+1)*q,b.y+b.h)}}g.closePath();g.fill()}
+function thing(o){g.strokeStyle="#7a4a2a";g.lineWidth=1.5;g.beginPath();for(const f of[.2,.8]){g.moveTo(o.x+o.w*f,0);g.lineTo(o.x+o.w*f,o.y+(o.a=="dorn"?o.h/2:0))}g.stroke();
+ if(o.a=="dorn")return spikes(o,"#c2342b");
+ if(o.a=="buch"){box(o.x,o.y,o.w,o.h,3,"#1f7a78");box(o.x+4,o.y+o.h*.22,o.w-4,o.h*.56,1,"#fff3d6");g.fillStyle="#d8c49a";g.fillRect(o.x+6,o.y+o.h*.48,o.w-6,1.5);return}
+ box(o.x,o.y,o.w,o.h,2,"#c97b34");g.strokeStyle="#8a4c1c";g.lineWidth=2;g.strokeRect(o.x+2,o.y+2,o.w-4,o.h-4);g.beginPath();g.moveTo(o.x+3,o.y+3);g.lineTo(o.x+o.w-3,o.y+o.h-3);g.stroke()}
+function draw(now){const lx=s.lx,ly=s.ly,v=w.v,gr=g.createRadialGradient(lx,ly,10,lx,ly,820);
+ gr.addColorStop(0,"#fff6d8");gr.addColorStop(.25,"#ffdf95");gr.addColorStop(1,"#e8923f");g.fillStyle=gr;g.fillRect(0,0,W,H);
+ g.strokeStyle="#b8601f55";g.setLineDash([6,7]);g.lineWidth=2;g.strokeRect(v.b[0],v.b[1],v.b[2]-v.b[0],v.b[3]-v.b[1]);g.setLineDash([]);
+ for(const r of w.r){box(r.x,r.y,r.w,r.h,3,SH);g.fillStyle="#7b4a86";g.fillRect(r.x,r.y,r.w,4)}
+ const open=s.got==(1<<(v.s||[]).length)-1,[dx,dy]=v.d;box(dx-24,dy-70,48,70,[24,24,0,0],SH);box(dx-17,dy-62,34,62,[17,17,0,0],open?"#fff8df":"#7b4a86");
+ if(!open){g.fillStyle="#ffc861";g.beginPath();g.arc(dx,dy-32,5,0,7);g.fill();g.fillRect(dx-2,dy-30,4,13)}
+ for(const o of w.o){const b=shade(o,lx,ly);g.strokeStyle="#4a235826";g.lineWidth=1.5;g.beginPath();for(const[p,q]of[[0,0],[1,0],[0,1],[1,1]]){g.moveTo(o.x+o.w*p,o.y+o.h*q);g.lineTo(b.x+b.w*p,b.y+b.h*q)}g.stroke();
+  if(o.a=="dorn")spikes(b,"#8c1f3f");else{g.globalAlpha=.22;box(b.x-5,b.y,b.w+10,b.h+7,8,SH);g.globalAlpha=1;box(b.x,b.y,b.w,b.h,3,SH)}}
+ (v.s||[]).forEach(([x,y],i)=>{if(s.got>>i&1)return;const q=12+Math.sin(now/250+i)*2;g.fillStyle="#fff";g.beginPath();for(let a=0;a<8;a++){const R=a%2?q*.4:q*1.25;g.lineTo(x+Math.cos(a*Math.PI/4)*R,y+Math.sin(a*Math.PI/4)*R)}g.closePath();g.fill();g.strokeStyle="#c2342b";g.lineWidth=3;g.stroke()});
+ for(const o of w.o)thing(o);
+ const f=fell?Math.min(1,fell.t/.5):0;g.save();g.translate(s.x+PW/2,Math.min(s.y,H+40));g.globalAlpha=1-f;g.scale(face*(1+f),1-f*.6);
+ const m=(key.r|0)-(key.l|0),a=s.on<0?.7:m?Math.sin(run)*.7:0;g.strokeStyle="#24102e";g.lineWidth=6;g.lineCap="round";g.beginPath();for(const q of[a,-a]){g.moveTo(0,-15);g.lineTo(q*11,-3)}g.stroke();
+ g.fillStyle="#24102e";g.beginPath();g.moveTo(-6,-32);g.lineTo(6,-32);g.lineTo(12,-10);g.lineTo(-12,-10);g.closePath();g.fill();g.beginPath();g.arc(0,-35,9,0,7);g.fill();
+ g.beginPath();g.moveTo(-9,-39);g.lineTo(9,-39);g.lineTo(-7,-54);g.closePath();g.fill();
+ g.fillStyle="#c2342b";g.beginPath();g.moveTo(-7,-29);g.lineTo(7,-29);g.lineTo(-17,-23+Math.sin(now/120)*2);g.closePath();g.fill();
+ g.fillStyle="#ffe9b0";g.beginPath();g.arc(4,-36,2.2,0,7);g.fill();g.restore();
+ g.strokeStyle="#5a3018";g.lineWidth=3;g.beginPath();g.moveTo(lx,0);g.lineTo(lx,ly-20);g.stroke();
+ g.fillStyle="#1f7a78";g.beginPath();g.moveTo(lx-9,ly-24);g.lineTo(lx+9,ly-24);g.lineTo(lx+25,ly-4);g.lineTo(lx-25,ly-4);g.closePath();g.fill();g.fillStyle="#fff";g.beginPath();g.arc(lx,ly,12,0,Math.PI);g.fill();g.beginPath();g.arc(lx,ly,12,Math.PI,0);g.globalAlpha=.4;g.fill();g.globalAlpha=1}
+function loop(now){requestAnimationFrame(loop);acc+=Math.min(.1,(now-last)/1000||0);last=now;while(acc>=1/60){acc-=1/60;upd(1/60)}draw(now)}
+const start=d=>{load(LV[d?.lv]?d.lv:0);requestAnimationFrame(loop)};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({lv}));hot?.ready?hot.ready(start):start(hot?.data);
+}</script></body></html>

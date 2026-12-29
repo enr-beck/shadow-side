@@ -5,7 +5,14 @@ import tseslint from 'typescript-eslint';
 
 export default defineConfig(
   /* The intro is the same file in all games of Soft Cap Games, copied unchanged from soft-cap-brand. */
-  globalIgnores(['dist/', 'test-results/', 'playwright-report/', 'public/softcap-splash.js']),
+  globalIgnores([
+    'dist/',
+    'test-results/',
+    'playwright-report/',
+    'public/softcap-splash.js',
+    /* A quick page to try the idea, not part of the game. */
+    'planning/prototype/',
+  ]),
   { linterOptions: { reportUnusedDisableDirectives: 'error' } },
   js.configs.recommended,
   {

@@ -1,5 +1,5 @@
 /* What the browser remembers. All games on GitHub Pages share one storage, so every key has a prefix. */
-const PREFIX = 'browser-game-template.';
+const PREFIX = 'shadow-side.';
 
 /* Whoever reads something has to check it: it may come from an older version. */
 export function load(key: string): unknown {

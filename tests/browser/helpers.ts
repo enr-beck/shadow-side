@@ -1,6 +1,6 @@
 import { expect, type Page } from '@playwright/test';
 
-export const KEY = 'browser-game-template.';
+export const KEY = 'shadow-side.';
 
 /* Fails the test on any error in the page */
 export function watchErrors(page: Page) {

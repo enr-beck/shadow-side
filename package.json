@@ -1,5 +1,5 @@
 {
-  "name": "browser-game-template",
+  "name": "shadow-side",
   "private": true,
   "type": "module",
   "engines": {
@@ -14,11 +14,9 @@
     "test": "node tests/check.ts",
     "test:deploy": "node tests/deploy.ts",
     "test:browser": "npm run build && playwright test",
-    "test:setup": "node scripts/setup/test.ts",
     "icons": "node scripts/icons.ts",
     "format": "prettier --write .",
-    "format:check": "prettier --check .",
-    "setup": "node scripts/setup/setup.ts"
+    "format:check": "prettier --check ."
   },
   "dependencies": {
     "@fontsource/fredoka": "^6.0.0"

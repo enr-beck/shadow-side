@@ -4,7 +4,7 @@ import type { Texts } from './de.ts';
 const en: Texts = {
   locale: 'en-GB',
   name: 'English',
-  title: 'Browser Game Template',
+  title: 'Shadow Side',
   start: {
     intro: 'Tap the lit field as fast as you can. Missing it costs a point.',
     play: 'Play',

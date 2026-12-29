@@ -4,15 +4,15 @@
 #   sudo bash setup.sh <deploy-public-key-file>
 #
 # Expects Caddy, which comes from deploy/setup-server.sh of quadrant-reign. Creates one user:
-#   deploy-browser-game-template  SSH user for GitHub Actions, owns /var/www/browser-game-template and has no other rights
+#   deploy-shadow-side  SSH user for GitHub Actions, owns /var/www/shadow-side and has no other rights
 # The other projects are not touched, apart from the line in the Caddyfile that imports /etc/caddy/sites, if it is missing.
 # PRINT=site only prints the Caddy site and changes nothing.
 set -euo pipefail
 
-DOMAIN=browser-game-template.softcapgames.com
-APP=browser-game-template
+DOMAIN=shadow-side.softcapgames.com
+APP=shadow-side
 WEB_DIR=${TEST_WEB_DIR:-/var/www/$APP} # TEST_*: only for tests/deploy.ts
-DEPLOY_USER=deploy-browser-game-template
+DEPLOY_USER=deploy-shadow-side
 CADDYFILE=/etc/caddy/Caddyfile
 SITES_DIR=/etc/caddy/sites
 
