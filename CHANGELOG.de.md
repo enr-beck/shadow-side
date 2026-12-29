@@ -2,6 +2,12 @@
 
 Was sich für Spieler in Schattenseite ändert, die neueste Version zuerst. Das Spiel zeigt diese Datei unter „Was ist neu?“.
 
+## [0.1.2] - 2026-12-29 23:10 UTC - Vier weitere Szenen
+
+### Neu
+
+- Vier neue Szenen vor dem Schlussvorhang: Der Fächer, Dornenflut, Sprung ins Leere und Vorhang hoch.
+
 ## [0.1.1] - 2026-12-29 22:01 UTC - Vorhang auf für sechs Szenen
 
 ### Neu

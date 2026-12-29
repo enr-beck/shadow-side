@@ -106,6 +106,69 @@ export const SCENES = [
     ],
   },
   {
+    /* The books and the crate start almost on top of each other and spread out into steps */
+    id: 'fan',
+    lamp: [620, 110],
+    area: [260, 90, 640, 130],
+    ledges: [
+      [20, 450, 150, 24],
+      [800, 250, 140, 24],
+    ],
+    start: [50, 450],
+    door: [885, 250],
+    things: [
+      { kind: 'book', shadow: [215, 400, 100, 26], scale: 1.2 },
+      { kind: 'book', shadow: [200, 340, 100, 26], scale: 1.75 },
+      { kind: 'crate', shadow: [185, 280, 100, 26], scale: 2.25 },
+    ],
+    sparks: [],
+  },
+  {
+    /* The thorns are too wide to jump over, unless they rush past at full speed. The quiet way is to let
+       them pass below the ledge in the middle. The area is so flat that they cannot be lifted over the figure. */
+    id: 'island',
+    lamp: [480, 110],
+    area: [280, 95, 680, 120],
+    ledges: [
+      [20, 430, 920, 24],
+      [430, 340, 90, 20],
+    ],
+    start: [50, 430],
+    door: [890, 430],
+    things: [{ kind: 'thorns', shadow: [250, 360, 350, 70], scale: 2.4 }],
+    sparks: [],
+  },
+  {
+    id: 'dive',
+    lamp: [480, 200],
+    area: [260, 80, 700, 260],
+    ledges: [
+      [20, 170, 170, 24],
+      [790, 440, 150, 24],
+    ],
+    start: [50, 170],
+    door: [880, 440],
+    things: [{ kind: 'crate', shadow: [420, 330, 130, 30], scale: 1.8 }],
+    sparks: [[480, 430]],
+  },
+  {
+    /* The thorns run ahead of the crate and have to be lifted before the end of the ride */
+    id: 'curtain',
+    lamp: [480, 100],
+    area: [200, 80, 640, 300],
+    ledges: [
+      [20, 430, 180, 24],
+      [750, 430, 190, 24],
+    ],
+    start: [50, 430],
+    door: [890, 430],
+    things: [
+      { kind: 'crate', shadow: [240, 430, 140, 30], scale: 1.8 },
+      { kind: 'thorns', shadow: [430, 290, 50, 140], scale: 2.2 },
+    ],
+    sparks: [],
+  },
+  {
     id: 'finale',
     lamp: [480, 100],
     area: [280, 70, 680, 380],

@@ -56,6 +56,22 @@ const de = {
       name: 'Drei Funken',
       hint: 'Die Tür geht erst auf, wenn du alle Funken eingesammelt hast.',
     },
+    fan: {
+      name: 'Der Fächer',
+      hint: 'Drei Schatten auf einem Haufen, aber jeder hat sein eigenes Tempo. Zieh sie auseinander.',
+    },
+    island: {
+      name: 'Dornenflut',
+      hint: 'Die Dornen sind zu breit für einen Sprung. Aber sie kommen nicht überall hin.',
+    },
+    dive: {
+      name: 'Sprung ins Leere',
+      hint: 'Unten ist nichts, was dich auffängt. Noch nicht.',
+    },
+    curtain: {
+      name: 'Vorhang hoch',
+      hint: 'Der Dornenvorhang läuft vor dir her. Heb ihn an, bevor du ankommst.',
+    },
     finale: { name: 'Schlussvorhang', hint: 'Alles zusammen: Aufzug, Dornen und Funken.' },
   },
   changelog: {
