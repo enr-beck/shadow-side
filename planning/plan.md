@@ -17,3 +17,4 @@ One file per phase, created with the skill `new-phase`. Small changes need none.
 | No. | File | Goal | Status |
 |---|---|---|---|
 | 001 | [phase-001-prototype-into-src.md](phase-001-prototype-into-src.md) | Shadow Side replaces the example game | done |
+| 002 | [phase-002-more-scenes.md](phase-002-more-scenes.md) | Four more scenes with the existing shapes | in progress |

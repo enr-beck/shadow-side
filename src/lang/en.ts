@@ -57,6 +57,22 @@ const en: Texts = {
       name: 'Three sparks',
       hint: 'The door only opens once you have collected all sparks.',
     },
+    fan: {
+      name: 'The fan',
+      hint: 'Three shadows in one heap, but each has its own speed. Pull them apart.',
+    },
+    island: {
+      name: 'Tide of thorns',
+      hint: 'The thorns are too wide to jump over. But they cannot get everywhere.',
+    },
+    dive: {
+      name: 'Leap into the void',
+      hint: 'There is nothing below to catch you. Not yet.',
+    },
+    curtain: {
+      name: 'Raise the curtain',
+      hint: 'The curtain of thorns runs ahead of you. Lift it before you arrive.',
+    },
     finale: { name: 'Final curtain', hint: 'Everything together: lift, thorns and sparks.' },
   },
   changelog: {
