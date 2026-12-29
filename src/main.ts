@@ -1,28 +1,57 @@
-import { best, prepareGame, startRound } from './game.ts';
+import { leaveScene, openScene, prepareGame, sceneAfter, solvedScenes } from './game.ts';
 import { chosenLanguage, fillLanguageMenu, language, texts, useLanguage } from './i18n.ts';
 import { startServiceWorker, version } from './pwa.ts';
-import { $, show } from './view.ts';
+import { SCENES } from './scenes.ts';
+import { $ } from './view.ts';
 import { drawUnread } from './whats-new.ts';
+
+function drawScenes() {
+  const solved = solvedScenes();
+  $('progress').textContent = texts.start.progress(solved.length, SCENES.length);
+  $('scenes').replaceChildren(
+    ...SCENES.map(({ id }, i) => {
+      const button = document.createElement('button');
+      const done = solved.includes(id);
+      button.type = 'button';
+      button.className = done ? 'done' : '';
+      button.textContent = String(i + 1);
+      button.setAttribute('aria-label', texts.start.scene(i + 1, texts.scenes[id].name, done));
+      button.onclick = () => openScene(i);
+      return button;
+    }),
+  );
+}
 
 function drawStart() {
   $('language', HTMLSelectElement).value = language;
-  $('best').textContent = best() ? texts.end.best(best()) : '';
   $('version').textContent = version && texts.start.version(version.slice(0, 4));
+  drawScenes();
   drawUnread();
+}
+
+function goHome() {
+  drawStart();
+  leaveScene();
+  $('play').focus({ preventScroll: true });
 }
 
 fillLanguageMenu($('language', HTMLSelectElement), drawStart);
 prepareGame();
-$('play').onclick = startRound;
-$('again').onclick = startRound;
-$('home').onclick = () => {
-  drawStart();
-  show('start');
-  $('play').focus({ preventScroll: true });
+/* The first unsolved scene, or the first one if all are solved */
+$('play').onclick = () => {
+  const solved = solvedScenes();
+  const unsolved = SCENES.findIndex(({ id }) => !solved.includes(id));
+  openScene(Math.max(0, unsolved));
+};
+$('home').onclick = goHome;
+$('next').onclick = () => {
+  const next = sceneAfter();
+  if (next === null) goHome();
+  else openScene(next);
 };
 
 useLanguage(chosenLanguage());
 drawStart();
 startServiceWorker();
 /* Anything that opens by itself, makes sounds or runs against the clock at the start has to wait for the
-   intro: softCapSplash.done.then(…). See the README of soft-cap-brand. */
+   intro, as the time in src/game.ts does. See the README of soft-cap-brand. */

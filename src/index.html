@@ -4,10 +4,13 @@
     <meta charset="utf-8" />
     <title>Shadow Side</title>
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <meta name="description" content="Shadow Side, a game for your browser." />
+    <meta
+      name="description"
+      content="A platform game in a paper theatre: you can only stand on shadows, and moving the lamp moves them all."
+    />
     <!-- vite.config.ts fills in the version -->
     <meta name="version" content="" />
-    <meta name="theme-color" content="#1d2440" />
+    <meta name="theme-color" content="#43204f" />
     <!-- src/i18n.ts switches to the manifest of the chosen language -->
     <link rel="manifest" id="manifest" href="./manifest.en.webmanifest" />
     <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
@@ -28,7 +31,8 @@
       <h1 data-t="title"></h1>
       <p data-t="start.intro"></p>
       <button type="button" class="go" id="play" data-t="start.play"></button>
-      <p id="best"></p>
+      <p id="progress"></p>
+      <div id="scenes"></div>
       <button type="button" id="whats-new">
         <span data-t="changelog.title"></span> <b id="unread" hidden></b>
       </button>
@@ -44,16 +48,35 @@
     </main>
 
     <main id="game" hidden>
-      <p class="bar"><b id="points"></b> <span id="time"></span></p>
-      <div id="fields"></div>
-    </main>
-
-    <main id="end" hidden>
-      <h2 data-t="end.title"></h2>
-      <p id="result"></p>
-      <p id="record"></p>
-      <button type="button" class="go" id="again" data-t="end.again"></button>
-      <button type="button" id="home" data-t="end.home"></button>
+      <p class="bar">
+        <button type="button" id="home" data-t="game.home"></button>
+        <span id="status" role="status"></span>
+      </p>
+      <h2 id="scene"></h2>
+      <p id="hint"></p>
+      <div id="field">
+        <div id="stage">
+          <div id="picture" tabindex="0" role="img"></div>
+          <div id="curtain">
+            <p id="message" role="status"></p>
+            <button type="button" class="go" id="next"></button>
+          </div>
+        </div>
+        <div id="walk">
+          <button type="button" id="left" data-t="game.left"></button>
+          <button type="button" id="right" data-t="game.right"></button>
+        </div>
+        <button type="button" class="go" id="jump" data-t="game.jump"></button>
+      </div>
+      <button type="button" id="restart" data-t="game.restart"></button>
+      <details id="help">
+        <summary data-t="help.title"></summary>
+        <p data-t="help.move"></p>
+        <p data-t="help.lamp"></p>
+        <p data-t="help.camera"></p>
+        <p data-t="help.shadows"></p>
+        <p data-t="help.sparks"></p>
+      </details>
     </main>
 
     <main id="changelog" hidden>

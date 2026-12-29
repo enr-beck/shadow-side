@@ -1,40 +1,304 @@
-/* The example game: playing a round, the record and the languages. */
+/* The game: solving the scenes, falls, thorns, sparks, the lamp, saved progress and the languages. */
 import { expect, type Page, test } from '@playwright/test';
 import { LANGUAGES } from '../../src/lang/index.ts';
-import { SECONDS } from '../../src/rules.ts';
-import { expectToFit, watchErrors } from './helpers.ts';
+import { hasSpark, WIDTH } from '../../src/rules.ts';
+import { SCENES } from '../../src/scenes.ts';
+import { solve } from '../solver.ts';
+import { expectToFit, KEY, watchErrors } from './helpers.ts';
+import { dragLamp, look, open, openScene, pass, playFirstScene, replay, until } from './play.ts';
 
 const { de, en } = LANGUAGES;
-const points = (page: Page) => page.locator('#points');
+const message = (page: Page) => page.locator('#message');
+const [first] = SCENES;
 
 test.beforeEach(({ page }) => {
   watchErrors(page);
 });
 
-test('a round counts hits and misses and remembers the record', async ({ page }) => {
-  await page.clock.install();
-  await page.goto('./');
+test('the first scene can be solved and stays solved', async ({ page }) => {
+  await open(page);
   await expectToFit(page);
+  await expect(page.locator('#progress')).toHaveText(de.start.progress(0, SCENES.length));
   await page.locator('#play').click();
-  await expect(page.locator('#start')).toBeHidden();
-  await expect(points(page)).toHaveText(de.game.points(0));
-  for (let i = 0; i < 3; i++) await page.locator('#fields .lit').click();
-  await expect(points(page)).toHaveText(de.game.points(3));
-  await page.locator('#fields button:not(.lit)').first().click();
-  await expect(points(page)).toHaveText(de.game.points(2));
+  await expect(page.locator('#scene')).toHaveText(de.game.scene(1, de.scenes.push.name));
+  await expect(page.locator('#next')).toBeHidden();
+  await expectToFit(page);
+  await playFirstScene(page);
+  await expect(message(page)).toHaveText(de.game.solved);
+  await expect(page.locator('#next')).toBeFocused();
   await expectToFit(page);
 
-  await page.clock.runFor(SECONDS * 1000 + 200);
-  await expect(page.locator('#result')).toHaveText(de.game.points(2));
-  await expect(page.locator('#record')).toHaveText(de.end.record);
-  await expect(page.locator('#again')).toBeFocused();
-  await expectToFit(page);
-
-  await page.locator('#again').click();
-  await page.clock.runFor(SECONDS * 1000 + 200);
-  await expect(page.locator('#record')).toHaveText(de.end.best(2));
   await page.reload();
-  await expect(page.locator('#best')).toHaveText(de.end.best(2));
+  await expect(page.locator('#progress')).toHaveText(de.start.progress(1, SCENES.length));
+  await expect(page.locator('#scenes .done')).toHaveCount(1);
+  await page.locator('#play').click();
+  await expect(page.locator('#scene')).toHaveText(de.game.scene(2, de.scenes.lift.name));
+
+  await page.evaluate((key) => localStorage.setItem(key, '{"x":1}'), KEY + 'solved');
+  await page.reload();
+  await expect(page.locator('#progress')).toHaveText(de.start.progress(0, SCENES.length));
+});
+
+test('all scenes can be solved one after the other', async ({ page }) => {
+  test.slow();
+  await open(page);
+  await page.locator('#play').click();
+  for (const [i, plan] of SCENES.entries()) {
+    await expect(page.locator('#scene')).toHaveText(de.game.scene(i + 1, de.scenes[plan.id].name));
+    await replay(page, plan.id, solve(plan, true)!);
+    const last = i === SCENES.length - 1;
+    await expect(message(page)).toHaveText(last ? de.game.allSolved : de.game.solved);
+    await expect(page.locator('#next')).toBeFocused();
+    await page.keyboard.press('Enter');
+  }
+  await expect(page.locator('#progress')).toHaveText(
+    de.start.progress(SCENES.length, SCENES.length),
+  );
+});
+
+test('after a fall, the figure is back at the start', async ({ page }) => {
+  await open(page);
+  await openScene(page, 'push');
+  await dragLamp(page, -100);
+  await page.keyboard.down('d');
+  await until(page, 'falling', ({ y }) => y > 500);
+  await page.keyboard.up('d');
+  await until(page, 'back at the start', ({ x }) => x === first.start[0]);
+  await expect(message(page)).toHaveText(de.game.fall);
+  expect(await look(page)).toMatchObject({ y: 410, lampX: 480, lampY: 110 });
+  await expect(page.locator('#game')).not.toHaveClass(/solved/);
+  await page.keyboard.down('d');
+  await pass(page, 5);
+  await expect(message(page)).toBeHidden();
+});
+
+test('the shadow of thorns is deadly', async ({ page }) => {
+  await open(page);
+  await openScene(page, 'thorns');
+  await page.keyboard.down('d');
+  await until(page, 'at the edge', ({ x }) => x > 196);
+  await page.keyboard.press('Space');
+  await until(page, 'in the thorns', ({ x }) => x === 50);
+  await page.keyboard.up('d');
+  await expect(message(page)).toHaveText(de.game.thorns);
+});
+
+test('the door stays locked until all sparks are collected', async ({ page }) => {
+  await open(page);
+  await openScene(page, 'sparks');
+  const door = page.locator('#door');
+  const status = page.locator('#status');
+  await page.keyboard.down('d');
+  await until(page, 'in front of the door', ({ x }) => x > 528);
+  await page.keyboard.up('d');
+  await pass(page, 20);
+  await expect(door).toHaveClass(/locked/);
+  await expect(status).toHaveText(de.game.sparks(0, 3));
+  await expect(page.locator('#game')).not.toHaveClass(/solved/);
+
+  await page.locator('#home').click();
+  await openScene(page, 'sparks');
+  await replay(page, 'sparks', solve(SCENES[4], true)!, async ({ state }) => {
+    const found = [0, 1, 2].filter((i) => hasSpark(state, i)).length;
+    expect(await status.textContent()).toBe(de.game.sparks(found, 3));
+    expect(await page.locator('.spark.collected').count()).toBe(found);
+    expect((await door.getAttribute('class'))?.includes('locked')).toBe(found < 3);
+  });
+  await expect(message(page)).toHaveText(de.game.solved);
+});
+
+test('the lamp follows mouse and arrow keys, at its own speed and within its area', async ({
+  page,
+}) => {
+  await open(page);
+  await openScene(page, 'push');
+  await dragLamp(page, 60, 20);
+  await pass(page, 5);
+  const soon = await look(page);
+  expect(soon.lampX).toBeGreaterThan(480);
+  expect(soon.lampX).toBeLessThan(510);
+  await until(page, 'lamp at the pointer', ({ lampX }) => Math.abs(lampX - 540) < 1);
+  await pass(page, 20);
+  expect(Math.abs((await look(page)).lampY - 130)).toBeLessThan(1);
+  await dragLamp(page, 0, 200);
+  await pass(page, 60);
+  expect((await look(page)).lampY).toBe(first.area[3]);
+
+  await page.keyboard.down('ArrowLeft');
+  await until(page, 'lamp at the left border', ({ lampX }) => lampX === first.area[0]);
+  await page.keyboard.up('ArrowLeft');
+  await page.keyboard.press('r');
+  expect(await look(page)).toMatchObject({ lampX: 480, lampY: 110 });
+});
+
+test('the time stands still while the page is covered and after leaving the scene', async ({
+  page,
+}) => {
+  await open(page);
+  await openScene(page, 'push');
+  const cover = (hidden: boolean) =>
+    page.evaluate((value) => {
+      Object.defineProperty(document, 'hidden', { configurable: true, value });
+      document.dispatchEvent(new Event('visibilitychange'));
+    }, hidden);
+  const jump = async () => {
+    await page.keyboard.press('Space');
+    await until(page, 'in the air', ({ y }) => y < 380);
+    return look(page);
+  };
+  const covered = await jump();
+  await page.keyboard.down('d');
+  await cover(true);
+  await pass(page, 200);
+  expect(await look(page)).toEqual(covered);
+  await cover(false);
+  await until(page, 'landed', ({ y }) => y === 410);
+  expect((await look(page)).x, 'the key counts as released').toBe(covered.x);
+  await page.keyboard.up('d');
+
+  const left = await jump();
+  await page.locator('#home').click();
+  await pass(page, 200);
+  expect(await look(page)).toEqual(left);
+  await openScene(page, 'push');
+  await pass(page, 10);
+  expect(await look(page)).toMatchObject({ x: 60, y: 410 });
+});
+
+test('the time only starts after the intro', async ({ page }) => {
+  /* The intro stays away from controlled browsers, so this one pretends not to be one */
+  await page.addInitScript(() =>
+    Object.defineProperty(Navigator.prototype, 'webdriver', { get: () => false }),
+  );
+  await page.clock.install({ time: 0 });
+  await page.clock.pauseAt(1000);
+  await page.goto('./');
+  await expect(page.locator('#softcap-splash')).toBeVisible();
+  /* Nobody can click during the intro, so the page does it */
+  await page.evaluate(() => {
+    document.getElementById('play')?.click();
+    const original = window.requestAnimationFrame.bind(window);
+    window.requestAnimationFrame = (callback) => {
+      document.body.dataset.pictures = String(Number(document.body.dataset.pictures ?? 0) + 1);
+      return original(callback);
+    };
+  });
+  const pictures = () => page.evaluate(() => Number(document.body.dataset.pictures ?? 0));
+  await pass(page, 60);
+  await expect(page.locator('#softcap-splash')).toBeVisible();
+  expect(await pictures()).toBe(0);
+  await page.clock.runFor(4000);
+  await expect(page.locator('#softcap-splash')).toHaveCount(0);
+  await pass(page, 10);
+  expect(await pictures()).toBeGreaterThan(5);
+});
+
+test('holding the space bar on arrival does not skip the message', async ({ page }) => {
+  await open(page);
+  await page.locator('#play').click();
+  await playFirstScene(page);
+  /* The second "down" without an "up" is a repetition. Its first target was the stage. */
+  await page.locator('#picture').focus();
+  await page.keyboard.down('Space');
+  await page.locator('#next').focus();
+  await page.keyboard.down('Space');
+  await page.keyboard.up('Space');
+  await expect(page.locator('#scene')).toHaveText(de.game.scene(1, de.scenes.push.name));
+});
+
+test.describe('on a phone', () => {
+  test.beforeEach(({ isMobile }) => {
+    test.skip(!isMobile);
+  });
+
+  const view = (page: Page) =>
+    page.evaluate(() =>
+      (document.querySelector('#picture svg')?.getAttribute('viewBox') ?? '')
+        .split(' ')
+        .map(Number),
+    );
+
+  test('several fingers walk, jump and move the lamp at the same time', async ({ page }) => {
+    await open(page);
+    await openScene(page, 'push');
+    const cdp = await page.context().newCDPSession(page);
+    const middle = async (selector: string, id: number) => {
+      const box = (await page.locator(selector).boundingBox())!;
+      return { x: box.x + box.width / 2, y: box.y + box.height / 2, id };
+    };
+    const right = await middle('#right', 1);
+    const stage = await middle('#picture', 2);
+    const jump = await middle('#jump', 3);
+    const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', ...touchPoints: object[]) =>
+      cdp.send('Input.dispatchTouchEvent', {
+        type,
+        touchPoints: touchPoints as { x: number; y: number }[],
+      });
+    await touch('touchStart', right);
+    await touch('touchStart', right, stage);
+    const moved = { ...stage, x: stage.x - 60 };
+    await touch('touchMove', right, moved);
+    await touch('touchStart', right, moved, jump);
+    await pass(page, 12);
+    const now = await look(page);
+    expect(now.x).toBeGreaterThan(90);
+    expect(now.y).toBeLessThan(380);
+    expect(now.lampX).toBeLessThan(440);
+    /* A finger that is missing from the list has been lifted. The other two go on. */
+    await touch('touchMove', right, { ...moved, y: moved.y + 1 });
+    await pass(page, 6);
+    expect((await look(page)).x).toBeGreaterThan(now.x);
+    await touch('touchEnd');
+    await pass(page, 5);
+    const { x } = await look(page);
+    await pass(page, 5);
+    expect((await look(page)).x).toBe(x);
+    expect(await page.evaluate(() => [scrollX, visualViewport?.scale])).toEqual([0, 1]);
+  });
+
+  test('the camera follows the figure, and the lamp also obeys from outside', async ({ page }) => {
+    await open(page);
+    await openScene(page, 'finale');
+    const stage = (await page.locator('#picture').boundingBox())!;
+    expect(stage.height).toBeGreaterThan(280);
+    const [x0, , width] = await view(page);
+    expect(x0).toBe(0);
+    expect(width).toBeLessThan(WIDTH * 0.7);
+    await expect(page.locator('.to-door')).toHaveClass(/shown/);
+
+    /* As far to the right as it goes */
+    await dragLamp(page, 300);
+    await until(page, 'lamp on the right', ({ lampX }) => lampX === 680);
+    await expect(page.locator('.to-lamp')).toHaveClass(/shown/);
+    const x = stage.x + stage.width / 2;
+    const y = stage.y + stage.height / 2;
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x - 100, y);
+    await page.mouse.up();
+    await pass(page, 60);
+    expect((await look(page)).lampX).toBeLessThan(520);
+    await expect(page.locator('.to-lamp')).not.toHaveClass(/shown/);
+
+    await page.locator('#home').click();
+    await openScene(page, 'sparks');
+    const [before] = await view(page);
+    await page.keyboard.down('d');
+    await until(page, 'on the right', ({ x }) => x > 540);
+    await page.keyboard.up('d');
+    await pass(page, 60);
+    expect((await view(page))[0]).toBeGreaterThan(before! + 40);
+  });
+
+  test('in landscape format, stage and buttons fit on the screen together', async ({ page }) => {
+    await page.setViewportSize({ width: 740, height: 360 });
+    await open(page);
+    await openScene(page, 'push');
+    for (const id of ['picture', 'left', 'right', 'jump'])
+      await expect(page.locator(`#${id}`)).toBeInViewport({ ratio: 1 });
+    expect((await view(page))[2]).toBeCloseTo(WIDTH, -1);
+    await expectToFit(page);
+  });
 });
 
 test('starts in the language of the browser and remembers another one', async ({ page }) => {
@@ -43,9 +307,13 @@ test('starts in the language of the browser and remembers another one', async ({
   await expect(page.locator('html')).toHaveAttribute('lang', 'de');
   await page.locator('#language').selectOption('en');
   await expect(page.locator('h1')).toHaveText(en.title);
+  await expect(page.locator('#progress')).toHaveText(en.start.progress(0, SCENES.length));
   await page.reload();
   await expect(page.locator('h1')).toHaveText(en.title);
   await expect(page).toHaveTitle(en.title);
+  await page.locator('#play').click();
+  await expect(page.locator('#hint')).toHaveText(en.scenes.push.hint);
+  await expectToFit(page);
 });
 
 test.describe('without a translation', () => {

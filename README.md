@@ -4,8 +4,6 @@
 
 A platform game in a paper theatre. You can only stand on shadows. Move the lamp, and all shadows move the other way, so you build your path to the door with light. The German title is *Schattenseite*.
 
-**Status:** `src/` still contains the example game of the template. The game itself exists as a playable prototype, see [planning/prototype](planning/prototype/README.md).
-
 It is available in English and German and starts in the preferred language of your browser. It can be installed as an app and then also runs without a network.
 
 ## Development
@@ -33,8 +31,10 @@ Every push is checked. On `main`, the checked build is then published, see [Publ
 | File | Content |
 |---|---|
 | `src/index.html`, `src/style.css` | The page and all colours, for light and dark |
-| `src/main.ts` | Start screen and entry point |
-| `src/rules.ts`, `src/game.ts` | The rules, and the game on the page |
+| `src/main.ts` | Start screen with the list of scenes, and entry point |
+| `src/scenes.ts`, `src/rules.ts` | The scenes as data, and the rules in steps of 1/60 s |
+| `src/game.ts`, `src/stage.ts` | The game on the page with its time and all input, and the drawing of a scene with the camera |
+| `tests/solver.ts` | Searches for a way to the door, for `npm test` and the browser tests |
 | `src/lang/`, `src/i18n.ts` | All texts, one file per language, and the choice of language |
 | `src/store.ts` | What the browser remembers |
 | `src/changelog.ts`, `src/whats-new.ts` | Reads the changelog, and shows it under “What’s new?” |
@@ -44,6 +44,8 @@ Every push is checked. On `main`, the checked build is then published, see [Publ
 | `deploy/` | Setup of the server, and publishing there |
 | `planning/` | Goal and phases, backlog, known problems of the environment |
 | `planning/prototype/` | The first playable version, a single page in German, and the check of its levels |
+
+**Adding a scene:** add it in `src/scenes.ts`, and its name and hint in all files of `src/lang/`. `npm test` then reports if it cannot be solved, or if it can be solved without moving the lamp. The solver reacts faster than people, so also play it yourself.
 
 **Adding a language:** copy `src/lang/en.ts`, translate it, add a manifest in `public`, and add the language in `src/lang/index.ts`. The type check and `npm test` report anything missing. “What’s new?” then shows the English changelog.
 
