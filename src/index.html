@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Browser Game Template</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="description" content="Browser Game Template, a game for your browser." />
+    <!-- vite.config.ts fills in the version -->
+    <meta name="version" content="" />
+    <meta name="theme-color" content="#1d2440" />
+    <!-- src/i18n.ts switches to the manifest of the chosen language -->
+    <link rel="manifest" id="manifest" href="./manifest.en.webmanifest" />
+    <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+    <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+    <link rel="stylesheet" href="./fonts.css" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <!-- The intro of Soft Cap Games. First and not as a module, so that the game does not flash up before it -->
+    <script vite-ignore src="./softcap-splash.js"></script>
+
+    <div id="update" role="status" hidden>
+      <span data-t="update.text"></span>
+      <button type="button" id="reload" data-t="update.reload"></button>
+    </div>
+
+    <main id="start">
+      <h1 data-t="title"></h1>
+      <p data-t="start.intro"></p>
+      <button type="button" class="go" id="play" data-t="start.play"></button>
+      <p id="best"></p>
+      <button type="button" id="whats-new">
+        <span data-t="changelog.title"></span> <b id="unread" hidden></b>
+      </button>
+      <p>
+        <label for="language" data-t="start.language"></label>
+        <select id="language"></select>
+      </p>
+      <footer>
+        <span id="version"></span>
+        <a data-legal="imprint" target="_blank" rel="noopener"></a>
+        <a data-legal="privacy" target="_blank" rel="noopener"></a>
+      </footer>
+    </main>
+
+    <main id="game" hidden>
+      <p class="bar"><b id="points"></b> <span id="time"></span></p>
+      <div id="fields"></div>
+    </main>
+
+    <main id="end" hidden>
+      <h2 data-t="end.title"></h2>
+      <p id="result"></p>
+      <p id="record"></p>
+      <button type="button" class="go" id="again" data-t="end.again"></button>
+      <button type="button" id="home" data-t="end.home"></button>
+    </main>
+
+    <main id="changelog" hidden>
+      <button type="button" id="changelog-back" data-t="changelog.back"></button>
+      <h2 data-t="changelog.title"></h2>
+      <div id="versions"></div>
+      <nav id="pages">
+        <button type="button" id="newer" data-t="changelog.newer"></button>
+        <span id="page" aria-live="polite"></span>
+        <button type="button" id="older" data-t="changelog.older"></button>
+      </nav>
+    </main>
+
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

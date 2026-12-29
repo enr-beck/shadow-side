@@ -1,0 +1,146 @@
+name: CI
+
+# Checks every push, except those that only change Markdown files other than the changelogs. On main,
+# exactly the build that was checked is then published, see "Publishing" in README.md. It takes these settings
+# (Settings → Secrets and variables → Actions). Without GAME_HOST, the game is only on GitHub Pages,
+# and without GitHub Pages it is only checked.
+#   variable GAME_HOST         address of the server
+#   secret   GAME_SSH_KEY      private key of the user deploy-browser-game-template
+#   secret   GAME_KNOWN_HOSTS  host key of the server
+on:
+  push:
+    branches: ['**']
+    # The two changelogs count, because the game shows them. The last pattern that matches wins.
+    paths: ['**', '!**/*.md', 'CHANGELOG.md', 'CHANGELOG.de.md']
+  # Only for PRs from forks (see "if"): for our own branches the push already checks the same state.
+  pull_request:
+    paths: ['**', '!**/*.md', 'CHANGELOG.md', 'CHANGELOG.de.md']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A new push cancels the older one still running, only on main every run that has started is finished.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  check:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Check formatting
+        run: npm run format:check
+      - name: Check code
+        run: npm run lint
+      - name: Check types
+        run: npm run typecheck
+      - name: Check rules and texts
+        run: npm test
+      - name: Get Caddy
+        env:
+          CADDY_VERSION: 2.6.2 # the version on the server (Ubuntu package)
+          CADDY_SHA512: ae18c0facae7c8ee872492a1ba63a4c7608915d6d9fe267aef4f869cf65ebd4b7f9ff57f609aff2bd52db98c761d877b574aea2c0c9ddc2ec53d0d5e174cb542
+        run: |
+          archive="$RUNNER_TEMP/caddy.tar.gz"
+          curl -fsSL -o "$archive" "https://github.com/caddyserver/caddy/releases/download/v$CADDY_VERSION/caddy_${CADDY_VERSION}_linux_amd64.tar.gz"
+          echo "$CADDY_SHA512  $archive" | sha512sum -c -
+          tar -xzf "$archive" -C "$RUNNER_TEMP" caddy
+      - name: Check publishing
+        run: |
+          shellcheck deploy/*.sh
+          CADDY="$RUNNER_TEMP/caddy" npm run test:deploy
+      # template-only
+      - name: Check setting up a new game
+        run: npm run test:setup
+      # end template-only
+
+  browser:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      # Without --with-deps: ubuntu-latest already has the system packages needed, apt only costs time
+      - name: Install browser
+        run: npx playwright install --only-shell chromium
+      - name: Build and check in the browser
+        run: npm run test:browser
+      - name: Save screenshots of failed tests
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: browser-tests
+          path: test-results
+          if-no-files-found: ignore
+          retention-days: 7
+      - name: Save build for GitHub Pages
+        if: github.ref == 'refs/heads/main' && github.event.repository.has_pages
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+      - name: Save build for the server
+        if: github.ref == 'refs/heads/main' && vars.GAME_HOST != ''
+        run: |
+          echo "$GITHUB_SHA" > dist/version.txt
+          tar -czf release.tgz -C dist .
+      - uses: actions/upload-artifact@v7
+        if: github.ref == 'refs/heads/main' && vars.GAME_HOST != ''
+        with:
+          name: release
+          path: release.tgz
+          retention-days: 1
+
+  server:
+    if: github.ref == 'refs/heads/main' && vars.GAME_HOST != ''
+    needs: [check, browser]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: release
+      - name: Upload and switch over
+        env:
+          HOST: deploy-browser-game-template@${{ vars.GAME_HOST }}
+          SSH_KEY: ${{ secrets.GAME_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.GAME_KNOWN_HOSTS }}
+        run: |
+          install -d -m 700 ~/.ssh
+          (umask 077 && printf '%s\n' "$SSH_KEY" > ~/.ssh/id_ed25519)
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          archive="incoming/$GITHUB_SHA.tgz"
+          scp -q -o StrictHostKeyChecking=yes release.tgz "$HOST:$archive"
+          ssh -o StrictHostKeyChecking=yes "$HOST" bash -s -- "$GITHUB_SHA" "$archive" < deploy/deploy.sh
+      - name: Check from outside
+        run: test "$(curl -fsS --retry 5 --retry-all-errors --retry-delay 5 https://browser-game-template.softcapgames.com/version.txt)" = "$GITHUB_SHA"
+
+  # Only once GitHub Pages is switched on, see "Publishing" in README.md
+  deploy:
+    if: github.ref == 'refs/heads/main' && github.event.repository.has_pages
+    needs: [check, browser]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

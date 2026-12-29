@@ -1,0 +1,2 @@
+# LF everywhere, also in Windows checkouts (overrides core.autocrlf). Git detects binary files itself.
+* text=auto eol=lf
