@@ -2,11 +2,13 @@
 
 ## Goal
 
-<What is the game about, for whom, and what makes it fun? 2–3 sentences.>
+A platform game for people who like to experiment. Only shadows carry the player, and moving the lamp moves them all at once. The fun is in handling two things together: the figure and the light.
 
 ## Decisions
 
-- **<Topic>:** <decision and reason>
+- **Shadows are rectangles:** a rectangle in front of a wall casts a rectangle, so shadows and collisions stay exact and simple.
+- **Shadows can be jumped through from below:** a moving shadow can then never crush the player.
+- **Lamp has a limited area and speed:** otherwise one shadow could carry the player anywhere.
 
 ## Phase index
 

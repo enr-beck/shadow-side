@@ -2,3 +2,4 @@ dist/
 package-lock.json
 public/softcap-splash.js
 *.md
+planning/prototype/

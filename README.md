@@ -1,35 +1,12 @@
-# Browser Game Template
+# Shadow Side
 
-Template for new browser games of Soft Cap Games, made from what has proven itself in [not-next-to-kevin](https://github.com/enr-beck/not-next-to-kevin), [ministry-of-everything](https://github.com/enr-beck/ministry-of-everything), [forge-table](https://github.com/enr-beck/forge-table) and [quadrant-reign](https://github.com/enr-beck/quadrant-reign). It contains a tiny game, so that everything around it can be seen working:
+[![CI](https://github.com/enr-beck/shadow-side/actions/workflows/ci.yml/badge.svg)](https://github.com/enr-beck/shadow-side/actions/workflows/ci.yml)
 
-- TypeScript without a framework, built with Vite, checked with ESLint and Prettier
-- Installable app that runs offline and points out new versions, but not during a round
-- English and German, “What’s new?” from the changelogs, intro of Soft Cap Games
-- Tests of the rules with Node, and of the built game with Playwright on desktop and phone size
-- CI that publishes exactly the checked build on GitHub Pages and on the own server
-- `CLAUDE.md`, planning in phases and grouped updates by Dependabot
+A platform game in a paper theatre. You can only stand on shadows. Move the lamp, and all shadows move the other way, so you build your path to the door with light. The German title is *Schattenseite*.
 
-## Starting a new game
+**Status:** `src/` still contains the example game of the template. The game itself exists as a playable prototype, see [planning/prototype](planning/prototype/README.md).
 
-1. “Use this template” on GitHub, or
-
-   ```bash
-   gh repo create enr-beck/my-game --template enr-beck/browser-game-template --public --clone
-   ```
-
-2. Give it its name. The short name becomes the address, the English and the German title are shown in the game:
-
-   ```bash
-   npm install
-   npm run setup -- my-game "My Game" "Mein Spiel"
-   ```
-
-   This changes all files, puts a README for the game in place of this one and removes itself.
-
-3. Switch on GitHub Pages, see [Publishing](#publishing), then commit and push.
-4. Fill in `README.md` and `planning/plan.md`, draw `scripts/icon.svg` and run `npm run icons`. Then replace the example game in `src/rules.ts` and `src/game.ts`.
-
-There is no license, choose one per game. A file `LICENSE` is added to `licenses.txt` in the build by itself.
+It is available in English and German and starts in the preferred language of your browser. It can be installed as an app and then also runs without a network.
 
 ## Development
 
@@ -66,6 +43,7 @@ Every push is checked. On `main`, the checked build is then published, see [Publ
 | `public/softcap-splash.js` | The intro of Soft Cap Games, an unchanged copy from [soft-cap-brand](https://github.com/enr-beck/soft-cap-brand) |
 | `deploy/` | Setup of the server, and publishing there |
 | `planning/` | Goal and phases, backlog, known problems of the environment |
+| `planning/prototype/` | The first playable version, a single page in German, and the check of its levels |
 
 **Adding a language:** copy `src/lang/en.ts`, translate it, add a manifest in `public`, and add the language in `src/lang/index.ts`. The type check and `npm test` report anything missing. “What’s new?” then shows the English changelog.
 
@@ -76,21 +54,21 @@ Every push is checked. On `main`, the checked build is then published, see [Publ
 **GitHub Pages:** switch it on once, under Settings → Pages → Source: GitHub Actions, or with
 
 ```bash
-gh api -X POST repos/enr-beck/browser-game-template/pages -f build_type=workflow
+gh api -X POST repos/enr-beck/shadow-side/pages -f build_type=workflow
 ```
 
-From the next push to `main` on, the game is at <https://enr-beck.github.io/browser-game-template/>. A private repository needs a paid plan for this.
+From the next push to `main` on, the game is at <https://enr-beck.github.io/shadow-side/>. A private repository needs a paid plan for this.
 
-**Own server:** the game then also runs at <https://browser-game-template.softcapgames.com/>, behind the Caddy of [quadrant-reign](https://github.com/enr-beck/quadrant-reign). Setting it up, once:
+**Own server:** the game then also runs at <https://shadow-side.softcapgames.com/>, behind the Caddy of [quadrant-reign](https://github.com/enr-beck/quadrant-reign). Setting it up, once:
 
-1. **DNS:** `browser-game-template.softcapgames.com` gets an A record with the address of the server.
+1. **DNS:** `shadow-side.softcapgames.com` gets an A record with the address of the server.
 2. **Server:** the key belongs only to GitHub Actions and may only publish this game.
 
    ```bash
-   ssh-keygen -t ed25519 -N "" -C browser-game-template-deploy -f deploy_key
-   scp deploy/setup.sh root@<server>:/root/browser-game-template-setup.sh
-   scp deploy_key.pub root@<server>:/root/browser-game-template_deploy_key.pub
-   ssh root@<server> bash /root/browser-game-template-setup.sh /root/browser-game-template_deploy_key.pub
+   ssh-keygen -t ed25519 -N "" -C shadow-side-deploy -f deploy_key
+   scp deploy/setup.sh root@<server>:/root/shadow-side-setup.sh
+   scp deploy_key.pub root@<server>:/root/shadow-side_deploy_key.pub
+   ssh root@<server> bash /root/shadow-side-setup.sh /root/shadow-side_deploy_key.pub
    ```
 
 3. **GitHub**, under Settings → Secrets and variables → Actions:

@@ -2,7 +2,7 @@
 const de = {
   locale: 'de-DE',
   name: 'Deutsch',
-  title: 'Browserspiel-Vorlage',
+  title: 'Schattenseite',
   start: {
     intro: 'Tippe so schnell du kannst auf das leuchtende Feld. Daneben kostet einen Punkt.',
     play: 'Spielen',

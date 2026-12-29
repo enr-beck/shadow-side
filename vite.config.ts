@@ -26,7 +26,7 @@ const licenses: Plugin = {
     const own = existsSync(path.join(import.meta.dirname, 'LICENSE'))
       ? `\n\n${read('LICENSE')}`
       : '';
-    const source = [`Browser Game Template${own}`, ...parts].join(line) + '\n';
+    const source = [`Shadow Side${own}`, ...parts].join(line) + '\n';
     this.emitFile({ type: 'asset', fileName: 'licenses.txt', source });
   },
 };
@@ -65,7 +65,7 @@ export default defineConfig({
   root: 'src',
   publicDir: '../public',
   build: { outDir: '../dist', emptyOutDir: true },
-  /* Relative paths, so that the build also runs in a subfolder (GitHub Pages: /browser-game-template/). */
+  /* Relative paths, so that the build also runs in a subfolder (GitHub Pages: /shadow-side/). */
   base: './',
   plugins: [licenses, serviceWorker],
 });
