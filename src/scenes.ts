@@ -32,6 +32,8 @@ export interface Plan {
   sparks: readonly Point[];
   /* The door is only open while there is a shadow on each of them */
   locks?: readonly Point[];
+  /* In a place that is hard to reach. Nobody needs it for the door. */
+  star?: Point;
 }
 /* So many scenes make an act */
 export const ACT = 10;
@@ -50,6 +52,7 @@ export const SCENES = [
     door: [870, 410],
     things: [{ kind: 'book', shadow: [380, 410, 110, 34], scale: 1.8 }],
     sparks: [],
+    star: [110, 240],
   },
   {
     id: 'lift',
@@ -64,6 +67,7 @@ export const SCENES = [
     door: [870, 190],
     things: [{ kind: 'crate', shadow: [390, 460, 130, 36], scale: 1.85 }],
     sparks: [],
+    star: [95, 225],
   },
   {
     id: 'tempo',
@@ -81,6 +85,7 @@ export const SCENES = [
       { kind: 'book', shadow: [560, 340, 110, 28], scale: 1.3 },
     ],
     sparks: [],
+    star: [95, 115],
   },
   {
     id: 'thorns',
@@ -99,6 +104,7 @@ export const SCENES = [
       { kind: 'book', shadow: [610, 420, 90, 30], scale: 1.4 },
     ],
     sparks: [],
+    star: [650, 215],
   },
   {
     id: 'sparks',
@@ -117,6 +123,7 @@ export const SCENES = [
       [850, 260],
       [480, 130],
     ],
+    star: [645, 445],
   },
   {
     /* The books and the crate start almost on top of each other and spread out into steps */
@@ -136,6 +143,7 @@ export const SCENES = [
       { kind: 'crate', shadow: [185, 280, 100, 26], scale: 2.25 },
     ],
     sparks: [],
+    star: [40, 170],
   },
   {
     /* The thorns are too wide to jump over, unless they rush past at full speed. The quiet way is to let
@@ -152,6 +160,7 @@ export const SCENES = [
     door: [890, 430],
     things: [{ kind: 'thorns', shadow: [250, 360, 350, 70], scale: 2.4 }],
     sparks: [],
+    star: [315, 225],
   },
   {
     id: 'dive',
@@ -166,6 +175,7 @@ export const SCENES = [
     door: [880, 440],
     things: [{ kind: 'crate', shadow: [420, 330, 130, 30], scale: 1.8 }],
     sparks: [[480, 430]],
+    star: [150, 335],
   },
   {
     /* The thorns run ahead of the crate and have to be lifted before the end of the ride */
@@ -184,6 +194,7 @@ export const SCENES = [
       { kind: 'thorns', shadow: [430, 290, 50, 140], scale: 2.2 },
     ],
     sparks: [],
+    star: [755, 170],
   },
   {
     id: 'finale',
@@ -205,6 +216,7 @@ export const SCENES = [
       [290, 200],
       [545, 445],
     ],
+    star: [690, 60],
   },
   {
     /* A shadow that carries, and another one that opens the door */
@@ -224,6 +236,7 @@ export const SCENES = [
     ],
     sparks: [],
     locks: [[520, 230]],
+    star: [60, 225],
   },
   {
     id: 'silk',
@@ -242,6 +255,7 @@ export const SCENES = [
       { kind: 'silk', shadow: [590, 360, 110, 18], scale: 1.3 },
     ],
     sparks: [],
+    star: [205, 170],
   },
   {
     /* The lift is also the key: it has to go back down once the figure has left it */
@@ -258,6 +272,7 @@ export const SCENES = [
     things: [{ kind: 'crate', shadow: [390, 460, 130, 40], scale: 1.85 }],
     sparks: [],
     locks: [[340, 440]],
+    star: [700, 335],
   },
   {
     /* Both locks at once, with shadows of different speeds. The book is also the step up to the door. */
@@ -280,6 +295,7 @@ export const SCENES = [
       [360, 180],
       [640, 330],
     ],
+    star: [120, 180],
   },
   {
     /* Only the thorns reach the lock, and there they bar the way. So first pass, then lower them. */
@@ -299,6 +315,7 @@ export const SCENES = [
     ],
     sparks: [],
     locks: [[590, 370]],
+    star: [620, 260],
   },
   {
     /* The silk on the left only lasts for a quick way out and back, or has to be waited for */
@@ -317,6 +334,7 @@ export const SCENES = [
       [120, 330],
       [850, 280],
     ],
+    star: [465, 250],
   },
   {
     /* No silk lasts for the whole way up, so the figure changes from one to the other */
@@ -336,6 +354,7 @@ export const SCENES = [
       { kind: 'silk', shadow: [600, 400, 120, 18], scale: 1.6 },
     ],
     sparks: [],
+    star: [60, 300],
   },
   {
     /* The gate between the thorns moves with the crate, but faster */
@@ -355,6 +374,7 @@ export const SCENES = [
       { kind: 'thorns', shadow: [560, 405, 56, 150], scale: 1.4 },
     ],
     sparks: [],
+    star: [640, 160],
   },
   {
     /* The only bridge is also the only key. Once it has torn, it takes a moment to come back. */
@@ -374,6 +394,7 @@ export const SCENES = [
     ],
     sparks: [],
     locks: [[270, 320]],
+    star: [330, 200],
   },
   {
     id: 'encore',
@@ -393,6 +414,7 @@ export const SCENES = [
     ],
     sparks: [[330, 180]],
     locks: [[250, 460]],
+    star: [450, 90],
   },
 ] as const satisfies readonly Plan[];
 

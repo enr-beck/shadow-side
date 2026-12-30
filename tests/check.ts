@@ -23,6 +23,7 @@ import {
   type State,
   tick,
 } from '../src/rules.ts';
+import { MUSIC, noteToHertz } from '../src/music.ts';
 import { ACT, type Plan, SCENES } from '../src/scenes.ts';
 import { ACTION, inputFor, solve } from './solver.ts';
 
@@ -137,7 +138,20 @@ const read = (file: string) => readFileSync(new URL(file, root), 'utf8');
         state = tick(scene, state, inputFor(action, state, i));
     assert.ok(state.solved, `${plan.id}: the solution does not lead to the door`);
     assert.equal(solve(plan, false), null, `${plan.id}: can be solved without the lamp`);
+    /* The solver treats the star like one more spark */
+    assert.ok(plan.star, `${plan.id}: no star`);
+    assert.ok(!state.star, `${plan.id}: the star hangs on the usual way`);
+    const withStar = { ...plan, sparks: [...plan.sparks, plan.star] };
+    assert.ok(solve(withStar, true), `${plan.id}: the star cannot be reached`);
   }
+}
+
+/* ---------- Music ---------- */
+{
+  assert.equal(MUSIC.beats, MUSIC.bars * 3, 'melody and chords have the same length');
+  assert.equal(MUSIC.bars, 32);
+  for (const { note } of MUSIC.notes) assert.ok(noteToHertz(note) > 100, note);
+  assert.equal(noteToHertz('A4'), 440);
 }
 
 /* ---------- Languages ---------- */

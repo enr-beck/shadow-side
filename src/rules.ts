@@ -14,7 +14,7 @@ const WALK = 230;
 const JUMP = 560;
 const GRAVITY = 1500;
 const MAX_FALL = 900;
-const LAMP_SPEED = 330;
+export const LAMP_SPEED = 330;
 /* A jump still works this long after leaving an edge */
 const LATE_JUMP = 0.08;
 /* The figure may stick out over an edge by all but this much */
@@ -55,6 +55,8 @@ export interface State {
   lampY: number;
   /* Collected sparks, one bit each */
   sparks: number;
+  /* Whether the star is collected. It only counts once the scene is solved. */
+  star: boolean;
   /* Seconds since the figure has touched the shadow of a thing made of silk, 0 while it is whole */
   touched: readonly number[];
   /* How long a late jump is still possible */
@@ -99,6 +101,7 @@ export const begin = ({ plan, things }: Scene): State => ({
   lampX: plan.lamp[0],
   lampY: plan.lamp[1],
   sparks: 0,
+  star: false,
   touched: things.map(() => 0),
   late: 0,
   lost: null,
@@ -214,10 +217,12 @@ export function tick(scene: Scene, before: State, input: Input): State {
       next.y - FIGURE_HEIGHT + 6 < y + h,
   );
   const middle = next.x + FIGURE_WIDTH / 2;
-  plan.sparks.forEach(([x, y], i) => {
-    if (Math.abs(middle - x) < 28 && Math.abs(next.y - FIGURE_HEIGHT / 2 - y) < 36)
-      next.sparks |= 1 << i;
+  const reaches = ([x, y]: Point) =>
+    Math.abs(middle - x) < 28 && Math.abs(next.y - FIGURE_HEIGHT / 2 - y) < 36;
+  plan.sparks.forEach((spark, i) => {
+    if (reaches(spark)) next.sparks |= 1 << i;
   });
+  if (plan.star && reaches(plan.star)) next.star = true;
   if (inThorns) next.lost = 'thorns';
   else if (next.y > HEIGHT + 60 || next.y < -40) next.lost = 'fall';
 

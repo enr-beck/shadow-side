@@ -2,6 +2,16 @@
 
 Was sich für Spieler in Schattenseite ändert, die neueste Version zuerst. Das Spiel zeigt diese Datei unter „Was ist neu?“.
 
+## [0.1.8] - 2026-12-30 14:58 UTC - Goldene Sterne und eine Spieluhr
+
+### Neu
+
+- Ein goldener Stern in jeder Szene, an einer Stelle, die schwer zu erreichen ist. Bring ihn durch die Tür, und er gehört dir.
+- Der Startbildschirm zeigt, welche Sterne dir noch fehlen.
+- Geräusche für die Figur, die Lampe und alles, was auf der Bühne passiert, mit Applaus am Ende.
+- Eine Spieluhr, die in jeder Stimmung etwas schneller oder langsamer spielt.
+- Zwei Knöpfe neben dem Namen der Szene schalten Geräusche und Musik aus.
+
 ## [0.1.7] - 2026-12-30 14:44 UTC - Mehr Platz für das Schloss
 
 ### Behoben

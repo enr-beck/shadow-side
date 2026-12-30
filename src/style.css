@@ -29,6 +29,8 @@
   --spark: #ffffff;
   --red: #c2342b;
   --teal: #1f7a78;
+  --star: #ffc52e;
+  --star-edge: #8a4c1c;
   --silk: #f4a9b8;
   --paper: #fff3d6;
   --page: #d8c49a;
@@ -203,7 +205,7 @@ body:has(#game:not([hidden], .solved)) #update {
   display: block;
   width: 100%;
 }
-#scenes :is(.area, .string, .beam) {
+#scenes :is(.area, .string, .beam, .gold-star) {
   display: none;
 }
 #scenes .star path {
@@ -224,6 +226,26 @@ body:has(#game:not([hidden], .solved)) #update {
 }
 #scenes .done span::after {
   content: ' ✓';
+}
+/* Only solved scenes show whether their star is still missing */
+#scenes i {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 34px;
+  padding: 2px 4px 0;
+  border-radius: 0 0 0 8px;
+  background: var(--card);
+}
+#scenes i path {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+#scenes .starred i path {
+  fill: var(--star);
+  stroke: var(--star-edge);
 }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   #scenes button {
@@ -250,8 +272,39 @@ body:has(#game:not([hidden], .solved)) #update {
 #status {
   font-weight: 600;
 }
+.title {
+  flex-wrap: nowrap;
+  margin-top: 8px;
+}
 #scene {
-  margin: 8px 0 0;
+  margin: 0;
+}
+.switches {
+  display: flex;
+  gap: 8px;
+}
+.switches button {
+  width: 44px;
+  padding: 0;
+  line-height: 0;
+}
+.switches svg {
+  width: 24px;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.switches .full {
+  fill: currentcolor;
+}
+.switches [aria-pressed='true'] .off,
+.switches [aria-pressed='false'] .on {
+  display: none;
+}
+.switches [aria-pressed='false'] {
+  color: var(--line);
 }
 #hint {
   margin: 0 0 12px;
@@ -655,6 +708,20 @@ body:has(#game:not([hidden], .solved)) #update {
     transform: scale(1.15);
   }
 }
+.gold-star .star {
+  fill: var(--star);
+  stroke: var(--star-edge);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
+.gold-star .burst {
+  fill: var(--star);
+  stroke: var(--star-edge);
+}
+/* Won earlier: it can be collected again, but there is nothing left to win */
+.owned {
+  opacity: 0.45;
+}
 .string {
   fill: none;
   stroke: var(--string);
@@ -745,6 +812,10 @@ body:has(#game:not([hidden], .solved)) #update {
 }
 .to-door {
   fill: var(--shadow);
+}
+.to-star {
+  fill: var(--star);
+  stroke: var(--star-edge);
 }
 .to-lock {
   fill: var(--red);

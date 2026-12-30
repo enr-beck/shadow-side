@@ -1,7 +1,14 @@
-import { leaveScene, openScene, prepareGame, sceneAfter, solvedScenes } from './game.ts';
+import {
+  leaveScene,
+  openScene,
+  prepareGame,
+  sceneAfter,
+  solvedScenes,
+  starredScenes,
+} from './game.ts';
 import { prepareHero } from './hero.ts';
 import { chosenLanguage, fillLanguageMenu, language, texts, useLanguage } from './i18n.ts';
-import { arrange, buildPicture, calm } from './picture.ts';
+import { arrange, buildPicture, calm, goldStar } from './picture.ts';
 import { startServiceWorker, version } from './pwa.ts';
 import { begin, readScene } from './rules.ts';
 import { ACT, SCENES } from './scenes.ts';
@@ -10,19 +17,28 @@ import { drawUnread } from './whats-new.ts';
 
 function drawScenes() {
   const solved = solvedScenes();
-  $('progress').textContent = texts.start.progress(solved.length, SCENES.length);
+  const starred = starredScenes();
+  const progress = [texts.start.progress(solved.length, SCENES.length)];
+  if (solved.length) progress.push(texts.start.stars(starred.length, SCENES.length));
+  $('progress').textContent = progress.join(' · ');
   const buttons = SCENES.map((plan, i) => {
     const { id } = plan;
     const button = document.createElement('button');
     const done = solved.includes(id);
     button.type = 'button';
-    button.className = done ? 'done' : '';
+    const star = starred.includes(id);
+    button.className = `${done ? 'done' : ''} ${star ? 'starred' : ''}`;
     const scene = readScene(plan);
     arrange(buildPicture(button, scene, id), scene, begin(scene), calm());
     const number = document.createElement('span');
     number.textContent = String(i + 1);
     button.append(number);
-    button.setAttribute('aria-label', texts.start.scene(i + 1, texts.scenes[id].name, done));
+    if (done) {
+      const mark = document.createElement('i');
+      mark.innerHTML = `<svg viewBox="-13 -13 26 25">${goldStar(11)}</svg>`;
+      button.append(mark);
+    }
+    button.setAttribute('aria-label', texts.start.scene(i + 1, texts.scenes[id].name, done, star));
     button.onclick = () => openScene(i);
     return button;
   });

@@ -54,6 +54,16 @@ export function star(size: number) {
   return `<path d="M${points.join('L')}z"/>`;
 }
 
+/* Five points, unlike the sparks */
+export function goldStar(size: number) {
+  const points = Array.from({ length: 10 }, (_, i) => {
+    const r = i % 2 ? size * 0.5 : size;
+    const angle = (i * Math.PI) / 5 - Math.PI / 2;
+    return `${(Math.cos(angle) * r).toFixed(1)} ${(Math.sin(angle) * r).toFixed(1)}`;
+  });
+  return `<path d="M${points.join('L')}z"/>`;
+}
+
 /* A lock that waits for a shadow */
 export const KEYHOLE = 'M-5-4a5 5 0 1 1 7 4.6V11h-4V.6A5 5 0 0 1-5-4z';
 
@@ -149,6 +159,7 @@ export interface Picture {
   door: Element;
   sparks: Element[];
   locks: Element[];
+  goldStar: Element | null;
   figure: Element;
   body: Element;
   legs: Element;
@@ -200,6 +211,11 @@ export function buildPicture(place: Element, scene: Scene, key: string, extra = 
       )
       .join('')}
     ${both.map(({ t, hanging }) => thing(t, hanging)).join('')}
+    ${
+      plan.star
+        ? `<g class="gold-star" transform="translate(${plan.star.join(' ')})"><circle class="spark-glow" r="40" fill="${halo}"/><g class="star">${goldStar(17)}</g>${BURST}</g>`
+        : ''
+    }
     ${FIGURE}${LAMP}${extra}
   </svg>`;
   const one = (selector: string) => {
@@ -218,6 +234,7 @@ export function buildPicture(place: Element, scene: Scene, key: string, extra = 
     door: one('.door'),
     sparks: all('.spark'),
     locks: all('.keyhole'),
+    goldStar: place.querySelector('.gold-star'),
     figure: one('.figure'),
     body: one('.body'),
     legs: one('.legs'),
@@ -290,6 +307,8 @@ export function arrange(parts: Picture, scene: Scene, state: State, pose: Pose) 
   );
   parts.door.classList.toggle('locked', !isOpen(scene, state));
   parts.sparks.forEach((spark, i) => spark.classList.toggle('collected', hasSpark(state, i)));
+
+  parts.goldStar?.classList.toggle('collected', state.star);
 
   const { face, walking, stride, gone, squash, wind, time } = pose;
   move(parts.figure, state.x + FIGURE_WIDTH / 2, Math.min(state.y, HEIGHT + 40));

@@ -38,6 +38,7 @@ Every push is checked. On `main`, the checked build is then published, see [Publ
 | `src/picture.ts`, `src/backdrop.ts` | The drawing of a scene, also for the small pictures, and the painted scenery behind it |
 | `src/hero.ts`, `src/confetti.ts` | The small stage on the start screen, and the confetti |
 | `src/art/` | Tiles for valance, floor and paper |
+| `src/sound.ts`, `src/music.ts` | All sounds, calculated instead of recorded, and the piece of the music box as notes |
 | `tests/solver.ts` | Searches for a way to the door, for `npm test` and the browser tests |
 | `src/lang/`, `src/i18n.ts` | All texts, one file per language, and the choice of language |
 | `src/store.ts` | What the browser remembers |
@@ -50,7 +51,7 @@ Every push is checked. On `main`, the checked build is then published, see [Publ
 | `planning/` | Goal and phases, backlog, known problems of the environment |
 | `planning/prototype/` | The first playable version, a single page in German, and the check of its levels |
 
-**Adding a scene:** add it in `src/scenes.ts` with one of the moods, and its name and hint in all files of `src/lang/`. An act always has as many scenes as `ACT` says. `npm test` then reports if a scene cannot be solved, or if it can be solved without moving the lamp. The solver reacts faster than people, so also play it yourself.
+**Adding a scene:** add it in `src/scenes.ts` with one of the moods, and its name and hint in all files of `src/lang/`. An act always has as many scenes as `ACT` says. Hang its star in a place that is hard to reach and not on the usual way. `npm test` then reports if a scene or its star cannot be solved, or if it can be solved without moving the lamp. The solver reacts faster than people, so also play it yourself.
 
 **Adding a language:** copy `src/lang/en.ts`, translate it, add a manifest in `public`, and add the language in `src/lang/index.ts`. The type check and `npm test` report anything missing. “What’s new?” then shows the English changelog.
 
