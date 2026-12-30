@@ -18,7 +18,8 @@ interface Desk {
   out: Record<Switch, GainNode>;
   noise: AudioBuffer;
   hum: GainNode;
-  finales: Promise<Record<Finale, AudioBuffer>>;
+  /* Calculated after the music, because a slow device would otherwise start the music much later */
+  finales?: Promise<Record<Finale, AudioBuffer>>;
 }
 let desk: Desk | null = null;
 let box: AudioBufferSourceNode | null = null;
@@ -39,7 +40,7 @@ export function toggle(which: Switch) {
     desk.context.currentTime,
     0.03,
   );
-  checkSound();
+  void checkSound();
 }
 
 function buildFinales() {
@@ -89,7 +90,7 @@ function prepare(): Desk {
     tone.connect(part).connect(hum);
     tone.start();
   }
-  return { context, out, noise, hum, finales: buildFinales() };
+  return { context, out, noise, hum };
 }
 
 /* The whole piece is calculated once and then repeats by itself */
@@ -137,11 +138,13 @@ async function startMusic({ context, out }: Desk) {
 }
 
 /* Silence while no scene is on the screen, and while the page is covered */
-function checkSound() {
+async function checkSound() {
   if (!desk) return;
   const runs = playing && !document.hidden && (isOn('sound') || isOn('music'));
   void (runs ? desk.context.resume() : desk.context.suspend());
-  if (runs && isOn('music') && !box) void startMusic(desk);
+  if (!runs) return;
+  if (isOn('music') && !box) await startMusic(desk);
+  if (isOn('sound')) desk.finales ??= buildFinales();
 }
 
 /* A scene opens, null: it is left. Has to come from a click or key. */
@@ -153,11 +156,11 @@ export function soundFor(next: Mood | null) {
     mood = next;
     if (!desk) {
       desk = prepare();
-      document.addEventListener('visibilitychange', checkSound);
+      document.addEventListener('visibilitychange', () => void checkSound());
     }
     if (box) box.playbackRate.setTargetAtTime(PACE[next], desk.context.currentTime, 0.4);
   }
-  checkSound();
+  void checkSound();
 }
 
 interface Tone {
@@ -211,9 +214,10 @@ const bell = (on: Desk, hertz: number, after = 0) => {
   ring(on, { hertz, loud: 0.3, fade: 0.9, after });
   ring(on, { hertz: hertz * 2.76, loud: 0.08, fade: 0.35, after });
 };
-async function end({ context, out, finales }: Desk, which: Finale) {
+async function end(on: Desk, which: Finale) {
+  const { context, out } = on;
   const source = context.createBufferSource();
-  source.buffer = (await finales)[which];
+  source.buffer = (await (on.finales ??= buildFinales()))[which];
   source.connect(out.sound);
   source.start();
   finale = source;
