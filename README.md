@@ -61,7 +61,7 @@ Every push is checked, and every pull request also for whether the texts for the
 
 ## Publishing
 
-Along with the game, CI publishes `website/`: texts, pictures and highlights for the page about the game on [softcapgames.com](https://www.softcapgames.com/), which fetches them every night.
+Along with the game, CI publishes `website/`: texts, pictures and highlights for the page about the game on [softcapgames.com](https://www.softcapgames.com/), which fetches them every night. With the secret `WEBSITE_TOKEN`, CI also starts that right after publishing, see [there](https://github.com/enr-beck/softcapgames-website#pages-of-the-games).
 
 **GitHub Pages:** switch it on once, under Settings → Pages → Source: GitHub Actions, or with
 
