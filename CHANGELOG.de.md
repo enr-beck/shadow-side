@@ -2,6 +2,12 @@
 
 Was sich für Spieler in Schattenseite ändert, die neueste Version zuerst. Das Spiel zeigt diese Datei unter „Was ist neu?“.
 
+## [0.1.9] - 2026-12-30 15:51 UTC - Deutlichere Sterne
+
+### Behoben
+
+- Die Umrandung der Sterne auf dem Startbildschirm hebt sich vom Hintergrund ab.
+
 ## [0.1.8] - 2026-12-30 14:58 UTC - Goldene Sterne und eine Spieluhr
 
 ### Neu
