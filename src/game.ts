@@ -27,6 +27,15 @@ const VANISH = 0.55;
 const LONGEST = 0.1;
 /* The figure only gives way when it lands faster than this */
 const SOFT = 250;
+/* The thumb on the left pad: it walks after this many pixels sideways, and turning around never takes a
+   longer way than TURN. It jumps after this many pixels upwards within SWIPE milliseconds, so a thumb that
+   only drifts does not jump. */
+const WALK_WAY = 10;
+const TURN = 30;
+const JUMP_WAY = 24;
+const SWIPE = 250;
+/* The right pad is smaller than the area of the lamp, so there the lamp moves further than the thumb */
+const LAMP_GEAR = 1.6;
 const wantsCalm = matchMedia('(prefers-reduced-motion: reduce)');
 
 let index = 0;
@@ -213,22 +222,71 @@ function onKey(e: KeyboardEvent) {
   } else if (key === 'r' && !e.repeat) startAgain();
 }
 
-function prepareButton(id: string, action: Action) {
-  const button = $(id);
-  button.onpointerdown = (e) => {
+/* The left thumb: sideways walks for as long as it stays there, upwards jumps. */
+function prepareFigurePad(pad: HTMLElement) {
+  /* middle: walks to the right of it to the right. way: where the thumb was in the last moments.
+     top: its highest point since the last jump, null once it has come down again for the next one. */
+  let thumb: {
+    id: number;
+    middle: number;
+    way: { time: number; y: number }[];
+    top: number | null;
+  } | null = null;
+  pad.onpointerdown = (e) => {
     /* Keeps the focus on the stage */
     e.preventDefault();
-    button.setPointerCapture(e.pointerId);
-    press(`pointer ${e.pointerId}`, action);
+    if (thumb) return;
+    pad.setPointerCapture(e.pointerId);
+    thumb = {
+      id: e.pointerId,
+      middle: e.clientX,
+      way: [{ time: e.timeStamp, y: e.clientY }],
+      top: null,
+    };
   };
-  button.onpointerup = button.onpointercancel = (e) => held.delete(`pointer ${e.pointerId}`);
+  pad.onpointermove = (e) => {
+    if (thumb?.id !== e.pointerId) return;
+    const { clientX: x, clientY: y, timeStamp: time } = e;
+    thumb.middle = clamp(thumb.middle, x - TURN, x + TURN);
+    const side = x - thumb.middle;
+    if (Math.abs(side) >= WALK_WAY) press('thumb', side < 0 ? 'left' : 'right');
+    else held.delete('thumb');
+
+    if (thumb.top !== null) {
+      thumb.top = Math.min(thumb.top, y);
+      if (y > thumb.top + WALK_WAY) {
+        thumb.top = null;
+        thumb.way = [];
+      }
+    }
+    /* A resting thumb reports nothing, so the last position before that time still counts */
+    thumb.way = [
+      ...thumb.way.filter((_, i, way) => time - (way[i + 1]?.time ?? time) < SWIPE),
+      { time, y },
+    ];
+    if (thumb.top === null && Math.max(...thumb.way.map((p) => p.y)) - y >= JUMP_WAY) {
+      thumb.top = y;
+      if (!state.solved) jump = EARLY_JUMP;
+    }
+    const walk = held.get('thumb');
+    pad.classList.toggle('left', walk === 'left');
+    pad.classList.toggle('right', walk === 'right');
+    pad.classList.toggle('up', thumb.top !== null);
+  };
+  pad.onlostpointercapture = (e) => {
+    if (thumb?.id !== e.pointerId) return;
+    thumb = null;
+    held.delete('thumb');
+    pad.classList.remove('left', 'right', 'up');
+  };
   /* Holding a finger is no request for a menu */
-  button.oncontextmenu = (e) => e.preventDefault();
+  pad.oncontextmenu = (e) => e.preventDefault();
 }
 
 /* Where the whole stage is visible, the lamp comes to the pointer. With the camera it may hang outside, so
-   there the lamp makes the same movement as the finger, wherever on the stage that is. */
-function prepareLamp(picture: HTMLElement) {
+   there the lamp makes the same movement as the finger, wherever on the stage that is. On the pad, it always
+   does, and further. */
+function prepareLamp(element: HTMLElement, isPad: boolean) {
   let from: { id: number; x: number; y: number } | null = null;
   const send = (x: number, y: number) => {
     const [left, top, right, bottom] = scene.plan.area;
@@ -236,27 +294,32 @@ function prepareLamp(picture: HTMLElement) {
   };
   const follow = (e: PointerEvent) => {
     if (from?.id !== e.pointerId || state.solved) return;
-    if (seesAll()) {
+    if (!isPad && seesAll()) {
       const { x, y } = onStage(e.clientX, e.clientY);
       send(x, y);
     } else {
       const { x, y } = target ?? { x: state.lampX, y: state.lampY };
-      const size = pixel();
+      const size = pixel() * (isPad ? LAMP_GEAR : 1);
       send(x + (e.clientX - from.x) * size, y + (e.clientY - from.y) * size);
     }
     from = { id: e.pointerId, x: e.clientX, y: e.clientY };
   };
-  picture.onpointerdown = (e) => {
+  element.onpointerdown = (e) => {
+    /* Keeps the focus on the stage */
+    if (isPad) e.preventDefault();
     if (from || e.button) return;
-    picture.setPointerCapture(e.pointerId);
+    element.setPointerCapture(e.pointerId);
+    element.classList.add('held');
     from = { id: e.pointerId, x: e.clientX, y: e.clientY };
     follow(e);
   };
-  picture.onpointermove = follow;
-  picture.onlostpointercapture = (e) => {
-    if (from?.id === e.pointerId) from = null;
+  element.onpointermove = follow;
+  element.onlostpointercapture = (e) => {
+    if (from?.id !== e.pointerId) return;
+    from = null;
+    element.classList.remove('held');
   };
-  picture.oncontextmenu = (e) => e.preventDefault();
+  element.oncontextmenu = (e) => e.preventDefault();
 }
 
 export function prepareGame() {
@@ -274,10 +337,9 @@ export function prepareGame() {
   matchMedia('(orientation: portrait)').addEventListener('change', () => {
     if (!$('game').hidden) $('field').scrollIntoView({ block: 'nearest' });
   });
-  prepareButton('left', 'left');
-  prepareButton('right', 'right');
-  prepareButton('jump', 'jump');
-  prepareLamp($('picture'));
+  prepareFigurePad($('figure-pad'));
+  prepareLamp($('picture'), false);
+  prepareLamp($('lamp-pad'), true);
   $('restart').onclick = startAgain;
   void softCapSplash.done.then(() => {
     ready = true;

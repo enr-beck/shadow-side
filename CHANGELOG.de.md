@@ -2,6 +2,12 @@
 
 Was sich für Spieler in Schattenseite ändert, die neueste Version zuerst. Das Spiel zeigt diese Datei unter „Was ist neu?“.
 
+## [0.1.5] - 2026-12-30 14:04 UTC - Zwei Daumen genügen
+
+### Geändert
+
+- Auf dem Handy gibt es statt der Knöpfe zwei Felder. Der linke Daumen läuft zur Seite und springt mit einem Wisch nach oben, der rechte bewegt die Lampe. So geht alles gleichzeitig.
+
 ## [0.1.4] - 2026-12-30 13:39 UTC - Sicherer auf dem Handy
 
 ### Geändert

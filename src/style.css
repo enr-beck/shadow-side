@@ -247,7 +247,7 @@ body:has(#game:not([hidden], .solved)) #update {
 }
 #field {
   display: grid;
-  grid-template: 'stage stage' 'walk jump' / 1fr auto;
+  grid-template: 'stage stage' 'figure lamp' / 1fr 1fr;
   gap: 10px;
   margin-bottom: 12px;
   scroll-margin: 8px;
@@ -291,8 +291,7 @@ body:has(#game:not([hidden], .solved)) #update {
   pointer-events: none;
 }
 #picture,
-#walk,
-#jump {
+.pad {
   touch-action: none;
 }
 /* The whole page of the game: a finger that lands next to the stage must not select the texts around it */
@@ -319,30 +318,50 @@ body:has(#game:not([hidden], .solved)) #update {
   width: 100%;
   aspect-ratio: 16 / 9;
 }
-#walk {
-  grid-area: walk;
+#figure-pad {
+  grid-area: figure;
+}
+#lamp-pad {
+  grid-area: lamp;
+}
+.pad {
   display: flex;
-  gap: 8px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: clamp(110px, 20svh, 170px);
+  padding: 8px;
+  border: 2px solid var(--gold);
+  border-radius: 14px;
+  background: var(--card);
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
 }
-#jump {
-  grid-area: jump;
+.pad svg {
+  width: min(100%, 100px);
+  fill: currentcolor;
 }
-#walk button,
-#jump {
-  min-width: 72px;
-  min-height: 60px;
+.pad path {
+  opacity: 0.45;
+}
+.pad.held path:not([class]),
+#figure-pad.left .to-left,
+#figure-pad.right .to-right,
+#figure-pad.up .to-top {
+  opacity: 1;
 }
 /* With a mouse, there is also a keyboard */
 @media (hover: hover) and (pointer: fine) {
-  #walk,
-  #jump {
+  .pad {
     display: none;
   }
 }
 #help {
   margin-top: 16px;
 }
-/* Keeps the help away from the thumb on the buttons for walking */
+/* Keeps the help away from the thumbs */
 @media not ((hover: hover) and (pointer: fine)) {
   #help {
     margin-top: 72px;
@@ -375,11 +394,10 @@ body:has(#game:not([hidden], .solved)) #update {
     height: min(84vw, 46svh);
   }
 }
-/* A phone in landscape format: the buttons are next to the stage */
+/* A phone in landscape format: the thumbs are next to the stage */
 @media (orientation: landscape) and (max-height: 500px) and (pointer: coarse) {
   #field {
-    grid-template: 'walk stage jump' / auto 1fr auto;
-    align-items: end;
+    grid-template: 'figure stage lamp' / 88px 1fr 88px;
   }
   #stage {
     --top: 6px;
@@ -389,11 +407,9 @@ body:has(#game:not([hidden], .solved)) #update {
     border-width: 2px;
     background-image: none, none, linear-gradient(var(--curtain), var(--fold));
   }
-  #walk button,
-  #jump {
-    min-width: 60px;
-    padding: 8px;
-    font-size: 16px;
+  .pad {
+    padding: 4px;
+    font-size: 15px;
   }
 }
 

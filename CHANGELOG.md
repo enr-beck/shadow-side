@@ -2,6 +2,12 @@
 
 What players notice in Shadow Side, newest version first. The game shows this file under “What’s new?”, and [CHANGELOG.de.md](CHANGELOG.de.md) to players who use it in German. The rules for new entries are in [CLAUDE.md](CLAUDE.md).
 
+## [0.1.5] - 2026-12-30 14:04 UTC - Two thumbs are enough
+
+### Changed
+
+- On the phone, there are two pads instead of the buttons. Your left thumb walks sideways and jumps with a swipe upwards, your right thumb moves the lamp. So everything works at the same time. ([#7](https://github.com/enr-beck/shadow-side/pull/7))
+
 ## [0.1.4] - 2026-12-30 13:39 UTC - Safer on the phone
 
 ### Changed
