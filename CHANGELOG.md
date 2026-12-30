@@ -2,7 +2,12 @@
 
 What players notice in Shadow Side, newest version first. The game shows this file under “What’s new?”, and [CHANGELOG.de.md](CHANGELOG.de.md) to players who use it in German. The rules for new entries are in [CLAUDE.md](CLAUDE.md).
 
-## [0.1.9] - 2026-12-30 15:51 UTC - Clearer stars
+## [0.1.9] - 2026-12-30 15:57 UTC - A flourish at the end
+
+### Changed
+
+- After a scene, the music box plays a flourish instead of the applause. ([#11](https://github.com/enr-beck/shadow-side/pull/11))
+- The audience only applauds at the end of an act, and now sounds like real hands in a theatre. ([#11](https://github.com/enr-beck/shadow-side/pull/11))
 
 ### Fixed
 

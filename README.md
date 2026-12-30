@@ -39,6 +39,7 @@ Every push is checked. On `main`, the checked build is then published, see [Publ
 | `src/hero.ts`, `src/confetti.ts` | The small stage on the start screen, and the confetti |
 | `src/art/` | Tiles for valance, floor and paper |
 | `src/sound.ts`, `src/music.ts` | All sounds, calculated instead of recorded, and the piece of the music box as notes |
+| `src/finale.ts`, `src/finale-worker.ts` | The sound at the end of a scene and of an act, calculated in a worker |
 | `tests/solver.ts` | Searches for a way to the door, for `npm test` and the browser tests |
 | `src/lang/`, `src/i18n.ts` | All texts, one file per language, and the choice of language |
 | `src/store.ts` | What the browser remembers |

@@ -23,6 +23,7 @@ import {
   type State,
   tick,
 } from '../src/rules.ts';
+import { buildFinale, FINALE_RATE } from '../src/finale.ts';
 import { MUSIC, noteToHertz } from '../src/music.ts';
 import { ACT, type Plan, SCENES } from '../src/scenes.ts';
 import { ACTION, inputFor, solve } from './solver.ts';
@@ -289,5 +290,17 @@ const read = (file: string) => readFileSync(new URL(file, root), 'utf8');
     { time: '2026-12-24T09:32Z', title: 'V2', text: 'A b 2' },
   ]);
 }
+
+/* ---------- The end of a scene ---------- */
+for (const finale of ['solved', 'act'] as const)
+  for (const side of buildFinale(finale)) {
+    const highest = side.reduce((max, value) => Math.max(max, Math.abs(value)), 0);
+    assert(highest > 0.3 && highest <= 0.61, `${finale}: loud enough, but never distorted`);
+    const end = side.subarray(-FINALE_RATE / 100);
+    assert(
+      end.every((value) => Math.abs(value) < 0.002),
+      `${finale}: fades out`,
+    );
+  }
 
 console.log('Rules and texts are fine.');

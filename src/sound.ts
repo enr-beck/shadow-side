@@ -1,5 +1,7 @@
 /* Sounds and the music box. Everything is calculated here, there are no audio files. Browsers only allow
    sound after the first click or key, so nothing is prepared before the first scene is opened. */
+import type { Finales } from './finale-worker.ts';
+import { FINALE_RATE, type Finale } from './finale.ts';
 import { MUSIC, noteToHertz, SECONDS_PER_BEAT } from './music.ts';
 import type { Mood } from './scenes.ts';
 import { load, save } from './store.ts';
@@ -16,9 +18,12 @@ interface Desk {
   out: Record<Switch, GainNode>;
   noise: AudioBuffer;
   hum: GainNode;
+  finales: Promise<Record<Finale, AudioBuffer>>;
 }
 let desk: Desk | null = null;
 let box: AudioBufferSourceNode | null = null;
+/* What is heard at the end of a scene */
+let finale: AudioBufferSourceNode | null = null;
 let mood: Mood | null = null;
 /* Whether a scene is on the screen */
 let playing = false;
@@ -35,6 +40,24 @@ export function toggle(which: Switch) {
     0.03,
   );
   checkSound();
+}
+
+function buildFinales() {
+  const worker = new Worker(new URL('./finale-worker.ts', import.meta.url), { type: 'module' });
+  return new Promise<Record<Finale, AudioBuffer>>((resolve) => {
+    worker.onmessage = ({ data }: MessageEvent<Finales>) => {
+      worker.terminate();
+      const buffer = (which: Finale) => {
+        const [left, right] = data[which];
+        const both = { length: left.length, numberOfChannels: 2, sampleRate: FINALE_RATE };
+        const result = new AudioBuffer(both);
+        result.copyToChannel(left, 0);
+        result.copyToChannel(right, 1);
+        return result;
+      };
+      resolve({ solved: buffer('solved'), act: buffer('act') });
+    };
+  });
 }
 
 function prepare(): Desk {
@@ -66,7 +89,7 @@ function prepare(): Desk {
     tone.connect(part).connect(hum);
     tone.start();
   }
-  return { context, out, noise, hum };
+  return { context, out, noise, hum, finales: buildFinales() };
 }
 
 /* The whole piece is calculated once and then repeats by itself */
@@ -124,6 +147,8 @@ function checkSound() {
 /* A scene opens, null: it is left. Has to come from a click or key. */
 export function soundFor(next: Mood | null) {
   playing = next !== null;
+  /* Otherwise the rest of it would be heard in the next scene */
+  if (!playing) finale?.stop();
   if (next) {
     mood = next;
     if (!desk) {
@@ -186,13 +211,12 @@ const bell = (on: Desk, hertz: number, after = 0) => {
   ring(on, { hertz, loud: 0.3, fade: 0.9, after });
   ring(on, { hertz: hertz * 2.76, loud: 0.08, fade: 0.35, after });
 };
-/* Many hands that clap at random, more and more and then fewer again */
-function applause(on: Desk, seconds: number) {
-  for (let i = 0; i < seconds * 45; i++) {
-    const after = seconds * ((Math.random() + Math.random()) / 2);
-    const loud = 0.12 + Math.random() * 0.2;
-    rustle(on, { hertz: 900 + Math.random() * 1400, loud, fade: 0.05, after });
-  }
+async function end({ context, out, finales }: Desk, which: Finale) {
+  const source = context.createBufferSource();
+  source.buffer = (await finales)[which];
+  source.connect(out.sound);
+  source.start();
+  finale = source;
 }
 
 const SOUNDS = {
@@ -223,8 +247,8 @@ const SOUNDS = {
       rustle(on, { hertz: 2600 + i * 350, loud: 0.26, fade: 0.05, after: i * 0.025 });
   },
   lost: (on) => ring(on, { hertz: 380, to: 110, loud: 0.25, fade: 0.45, type: 'triangle' }),
-  solved: (on) => applause(on, 1.8),
-  act: (on) => applause(on, 4),
+  solved: (on) => void end(on, 'solved'),
+  act: (on) => void end(on, 'act'),
 } satisfies Record<string, (on: Desk) => void>;
 export type Sound = keyof typeof SOUNDS;
 
