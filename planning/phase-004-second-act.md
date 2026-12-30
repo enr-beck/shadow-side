@@ -31,6 +31,7 @@ Out of scope: changes to the first ten scenes, and the ideas in the backlog (sta
 ## Status log
 
 - 2026-12-30: Phase created after Enrico chose it from several ideas. The solver finds a way through all ten scenes, also with only one decision every 0.37 s, and none without the lamp. The browser tests pass on desktop and phone size.
+- 2026-12-30: Merged and published. Enrico has solved scenes 17 and 18 and finds “Relay race” rather challenging, which is fine for the second act. The lock in “Patience” now has room for the lamp in the corner.
 
 ## Open items
 
