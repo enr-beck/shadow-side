@@ -1,6 +1,6 @@
 /* The rules without texts and without the page. A shadow is a rectangle: x and y are its top left corner,
    distances are in units of the stage, times in seconds. */
-import type { Plan, Rect } from './scenes.ts';
+import type { Plan, Point, Rect } from './scenes.ts';
 
 export const WIDTH = 960;
 export const HEIGHT = 540;
@@ -21,6 +21,9 @@ const LATE_JUMP = 0.08;
 const EDGE = 2;
 /* Largest distance from a shadow at which a falling figure still lands on it */
 const CATCH = 60;
+/* Silk tears so long after the figure has touched its shadow, and is whole again after this break */
+export const SILK = 1;
+const MEND = 1.5;
 
 export interface Box {
   x: number;
@@ -31,6 +34,7 @@ export interface Box {
 interface Hanging extends Box {
   scale: number;
   deadly: boolean;
+  silk: boolean;
 }
 export interface Scene {
   plan: Plan;
@@ -51,6 +55,8 @@ export interface State {
   lampY: number;
   /* Collected sparks, one bit each */
   sparks: number;
+  /* Seconds since the figure has touched the shadow of a thing made of silk, 0 while it is whole */
+  touched: readonly number[];
   /* How long a late jump is still possible */
   late: number;
   lost: 'fall' | 'thorns' | null;
@@ -80,11 +86,12 @@ export function readScene(plan: Plan): Scene {
       h: h / scale,
       scale,
       deadly: kind === 'thorns',
+      silk: kind === 'silk',
     })),
   };
 }
 
-export const begin = ({ plan }: Scene): State => ({
+export const begin = ({ plan, things }: Scene): State => ({
   x: plan.start[0],
   y: plan.start[1],
   speed: 0,
@@ -92,6 +99,7 @@ export const begin = ({ plan }: Scene): State => ({
   lampX: plan.lamp[0],
   lampY: plan.lamp[1],
   sparks: 0,
+  touched: things.map(() => 0),
   late: 0,
   lost: null,
   solved: false,
@@ -105,8 +113,17 @@ export const shadowOf = ({ x, y, w, h, scale }: Hanging, lampX: number, lampY: n
 });
 
 export const hasSpark = (state: State, i: number) => (state.sparks & (1 << i)) !== 0;
-export const isOpen = ({ plan }: Scene, state: State) =>
-  state.sparks === (1 << plan.sparks.length) - 1;
+/* Torn silk casts no shadow */
+export const isTorn = (state: State, i: number) => (state.touched[i] ?? 0) > SILK;
+/* Whether there is a shadow on the lock */
+export const isDark = ({ things }: Scene, state: State, [lockX, lockY]: Point) =>
+  things.some((thing, i) => {
+    const { x, y, w, h } = shadowOf(thing, state.lampX, state.lampY);
+    return !isTorn(state, i) && lockX > x && lockX < x + w && lockY > y && lockY < y + h;
+  });
+export const isOpen = (scene: Scene, state: State) =>
+  state.sparks === (1 << scene.plan.sparks.length) - 1 &&
+  (scene.plan.locks ?? []).every((lock) => isDark(scene, state, lock));
 
 /* One step of STEP seconds */
 export function tick(scene: Scene, before: State, input: Input): State {
@@ -120,6 +137,12 @@ export function tick(scene: Scene, before: State, input: Input): State {
   const [left, top, right, bottom] = plan.area;
   next.lampX = clamp(before.lampX + lampWayX * part, left, right);
   next.lampY = clamp(before.lampY + lampWayY * part, top, bottom);
+  if (things.some(({ silk }) => silk))
+    next.touched = things.map(({ silk }, i) => {
+      const since = before.touched[i] ?? 0;
+      const touched = since > 0 || (silk && before.on === ledges.length + i);
+      return touched && since < SILK + MEND ? since + STEP : 0;
+    });
 
   /* All shadows before and after the lamp has moved */
   const shadows = ({ lampX, lampY }: State): Box[] => [
@@ -128,12 +151,13 @@ export function tick(scene: Scene, before: State, input: Input): State {
   ];
   const old = shadows(before);
   const now = shadows(next);
+  const torn = (i: number) => isTorn(next, i - ledges.length);
   const deadly = (i: number) => things[i - ledges.length]?.deadly ?? false;
   const above = ({ x, w }: Box) => next.x + FIGURE_WIDTH > x + EDGE && next.x < x + w - EDGE;
 
   /* A shadow carries whoever stands on it */
   const wasOn = old[before.on];
-  const ground = now[before.on];
+  const ground = torn(before.on) ? undefined : now[before.on];
   if (wasOn && ground) {
     next.x += ground.x - wasOn.x;
     next.y = ground.y;
@@ -146,6 +170,10 @@ export function tick(scene: Scene, before: State, input: Input): State {
     next.speed = -JUMP;
     next.on = -1;
     next.late = 0;
+    from = next.y;
+  } else if (wasOn && !ground) {
+    next.speed = 0;
+    next.on = -1;
     from = next.y;
   } else if (ground) {
     next.speed = 0;
@@ -163,7 +191,7 @@ export function tick(scene: Scene, before: State, input: Input): State {
     let best: Box | undefined;
     now.forEach((shadow, i) => {
       const y = old[i]?.y ?? shadow.y;
-      if (deadly(i) || !above(shadow)) return;
+      if (deadly(i) || torn(i) || !above(shadow)) return;
       const passed = from <= y + 0.01 && next.y >= shadow.y && next.y - shadow.y < CATCH;
       if (!passed || (next.speed < 0 && shadow.y >= y)) return;
       if (best && shadow.y >= best.y) return;

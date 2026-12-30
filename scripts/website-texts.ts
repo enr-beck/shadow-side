@@ -1,8 +1,10 @@
 /* What softcapgames.com says about the game. Numbers come from the code, so they are always right. */
 import type { LanguageId } from '../src/lang/index.ts';
-import { SCENES } from '../src/scenes.ts';
+import { ACT, SCENES } from '../src/scenes.ts';
 
 const scenes = SCENES.length;
+const acts = scenes / ACT;
+const moods = new Set(SCENES.map(({ mood }) => mood)).size;
 
 interface WebsiteTexts {
   /* On the start page of the website, too */
@@ -19,7 +21,7 @@ interface WebsiteTexts {
 export const texts: Record<LanguageId, WebsiteTexts> = {
   de: {
     text: 'Im Papiertheater tragen dich nur Schatten. Verschiebst du die Lampe, wandern alle Schatten in die andere Richtung. So baust du dir mit Licht den Weg zur Tür.',
-    facts: ['Jump ’n’ Run mit Licht und Schatten', 'Allein', `${scenes} Szenen`],
+    facts: ['Jump ’n’ Run mit Licht und Schatten', 'Allein', `${scenes} Szenen in ${acts} Akten`],
     alt: 'Die Bühne eines Papiertheaters: Eine Lampe wirft die Schatten von Kiste und Buch an die Wand, darauf ist die Spielfigur unterwegs.',
     features: [
       {
@@ -32,7 +34,7 @@ export const texts: Record<LanguageId, WebsiteTexts> = {
       },
       {
         title: 'Dornen und Funken',
-        text: 'Auch Dornen werfen Schatten, und die sind gefährlich. Manche Türen öffnen sich erst, wenn du alle Funken hast.',
+        text: 'Auch Dornen werfen Schatten, und die sind gefährlich. Manche Türen öffnen sich erst, wenn du alle Funken hast oder ein Schatten auf dem Schloss liegt.',
       },
       {
         title: 'Zum Ausprobieren',
@@ -53,13 +55,17 @@ export const texts: Record<LanguageId, WebsiteTexts> = {
       scenes: 'Alle Szenen auf einen Blick',
     },
     gallery: {
-      title: 'Abend, Wald und Nacht',
-      text: `Die ${scenes} Szenen spielen in drei Stimmungen, jede mit eigenen Kulissen und Farben.`,
+      title: 'Abend, Wald, Nacht und Morgen',
+      text: `Die ${scenes} Szenen spielen in ${moods} Stimmungen, jede mit eigenen Kulissen und Farben.`,
     },
   },
   en: {
     text: 'In the paper theatre, only shadows carry you. Move the lamp, and all shadows wander the other way. That is how you build your path to the door with light.',
-    facts: ['Platform game with light and shadow', 'Single-player', `${scenes} scenes`],
+    facts: [
+      'Platform game with light and shadow',
+      'Single-player',
+      `${scenes} scenes in ${acts} acts`,
+    ],
     alt: 'The stage of a paper theatre: a lamp casts the shadows of a crate and a book on the wall, and the figure is making its way across them.',
     features: [
       {
@@ -72,7 +78,7 @@ export const texts: Record<LanguageId, WebsiteTexts> = {
       },
       {
         title: 'Thorns and sparks',
-        text: 'Thorns cast shadows too, and those are dangerous. Some doors only open once you have all sparks.',
+        text: 'Thorns cast shadows too, and those are dangerous. Some doors only open once you have all sparks, or while a shadow lies on the lock.',
       },
       {
         title: 'Made for trying things out',
@@ -93,8 +99,8 @@ export const texts: Record<LanguageId, WebsiteTexts> = {
       scenes: 'All scenes at a glance',
     },
     gallery: {
-      title: 'Evening, forest and night',
-      text: `The ${scenes} scenes are set in three moods, each with its own scenery and colours.`,
+      title: 'Evening, forest, night and morning',
+      text: `The ${scenes} scenes are set in ${moods} moods, each with its own scenery and colours.`,
     },
   },
 };

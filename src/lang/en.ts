@@ -12,6 +12,7 @@ const en: Texts = {
     language: 'Language',
     progress: (n, all) => `${n} of ${all} scenes solved`,
     scene: (n, name, solved) => (solved ? `Scene ${n}: ${name}, solved` : `Scene ${n}: ${name}`),
+    act: (n) => `Act ${n}`,
     version: (v) => `Version ${v}`,
   },
   game: {
@@ -19,6 +20,7 @@ const en: Texts = {
     scene: (n, name) => `${n}. ${name}`,
     stage: (name) => `Stage: ${name}`,
     sparks: (n, all) => `Sparks ${n} of ${all}`,
+    locks: (n, all) => `Locks ${n} of ${all}`,
     figurePad: 'Walk, up: jump',
     lampPad: 'Lamp',
     restart: 'Restart scene (R)',
@@ -26,6 +28,7 @@ const en: Texts = {
     fall: 'You fell! Try again.',
     thorns: 'Ouch, thorns! Try again.',
     solved: 'Scene solved!',
+    actSolved: (n) => `Applause! Act ${n} is complete.`,
     allSolved: 'Applause! That was the last scene.',
   },
   help: {
@@ -37,6 +40,8 @@ const en: Texts = {
     shadows:
       'Shadows always move against the lamp. The further a thing hangs from the wall, the faster. If you stand on a shadow, it carries you along. From below, you can jump through it.',
     sparks: 'The door is locked until you have all sparks of the scene.',
+    locks: 'If there is a lock on the wall, the door is only open while a shadow lies on it.',
+    silk: 'The shadow of silk only carries you for a moment, then it tears. Shortly after, it is whole again.',
   },
   scenes: {
     push: {
@@ -73,6 +78,34 @@ const en: Texts = {
       hint: 'The curtain of thorns runs ahead of you. Lift it before you arrive.',
     },
     finale: { name: 'Final curtain', hint: 'Everything together: lift, thorns and sparks.' },
+    keyhole: { name: 'Keyhole', hint: 'The door is only open while a shadow lies on the lock.' },
+    silk: { name: 'Silk', hint: 'Silk only carries you for a moment. Do not stand still.' },
+    return: {
+      name: 'Back to the beginning',
+      hint: 'The lift is also the key. Once you are at the top, it is needed at the bottom.',
+    },
+    pair: { name: 'Two locks', hint: 'Both at once, and each shadow has its own speed.' },
+    guard: {
+      name: 'Lock of thorns',
+      hint: 'Only the thorns fit the lock. Think about which side you will be on then.',
+    },
+    embers: {
+      name: 'Hasty sparks',
+      hint: 'On the left, only silk carries you. Get the spark and turn back at once.',
+    },
+    relay: {
+      name: 'Relay race',
+      hint: 'No silk lasts all the way to the top. Change over in time.',
+    },
+    gate: {
+      name: 'Gate of thorns',
+      hint: 'There is a gap between the thorns, and it wanders too.',
+    },
+    patience: { name: 'Patience', hint: 'One bridge and one key, but both are the same silk.' },
+    encore: {
+      name: 'Grand finale',
+      hint: 'Silk, lock and thorns. At the top, it matters which way the lamp goes back.',
+    },
   },
   changelog: {
     title: 'What’s new?',

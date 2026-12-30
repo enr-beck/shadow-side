@@ -13,8 +13,17 @@ import {
 } from '../src/changelog.ts';
 import { preferredLanguage } from '../src/i18n.ts';
 import { LANGUAGES } from '../src/lang/index.ts';
-import { begin, type Input, isOpen, readScene, shadowOf, type State, tick } from '../src/rules.ts';
-import { type Plan, SCENES } from '../src/scenes.ts';
+import {
+  begin,
+  type Input,
+  isOpen,
+  isTorn,
+  readScene,
+  shadowOf,
+  type State,
+  tick,
+} from '../src/rules.ts';
+import { ACT, type Plan, SCENES } from '../src/scenes.ts';
 import { ACTION, inputFor, solve } from './solver.ts';
 
 const root = new URL('../', import.meta.url);
@@ -88,12 +97,37 @@ const read = (file: string) => readFileSync(new URL(file, root), 'utf8');
   for (let i = 0; i < 200 && !falling.lost; i++)
     falling = tick(bare, falling, { walk: 1, jump: false, lampX: 480, lampY: 100 });
   assert.equal(falling.lost, 'fall');
+
+  /* Silk above the ledge, and a lock that its shadow only reaches with the lamp further to the left */
+  const cloth = readScene({
+    ...plan,
+    things: [{ kind: 'silk', shadow: [80, 330, 80, 20], scale: 2 }],
+    sparks: [],
+    locks: [[200, 340]],
+  });
+  const wait = (state: State, steps: number, input: Partial<Input> = {}) => {
+    for (let i = 0; i < steps; i++)
+      state = tick(cloth, state, { walk: 0, jump: false, lampX: 480, lampY: 100, ...input });
+    return state;
+  };
+  const onSilk = wait(wait(begin(cloth), 1, { jump: true }), 45);
+  assert.deepEqual([onSilk.on, onSilk.y, isTorn(onSilk, 0)], [1, 330, false], 'silk carries');
+  const torn = wait(onSilk, 70);
+  assert.deepEqual([torn.on, torn.y, isTorn(torn, 0)], [0, 400, true], 'for a moment');
+  assert.ok(!isOpen(cloth, wait(torn, 25, { lampX: 410 })), 'torn silk casts no shadow');
+  const mended = wait(torn, 90);
+  assert.deepEqual([mended.on, mended.touched], [0, [0]], 'silk becomes whole again');
+  assert.ok(!isOpen(cloth, mended));
+  const dark = wait(mended, 25, { lampX: 410 });
+  assert.ok(isOpen(cloth, dark), 'a shadow on the lock opens the door');
+  assert.ok(!isOpen(cloth, wait(dark, 25)), 'and it closes again without the shadow');
 }
 
 /* ---------- Scenes ---------- */
 {
   assert.equal(new Set(SCENES.map((s) => s.id)).size, SCENES.length);
-  for (const plan of SCENES) {
+  assert.equal(SCENES.length % ACT, 0, 'every act is complete');
+  for (const plan of SCENES as readonly Plan[]) {
     const scene = readScene(plan);
     const solution = solve(plan, true);
     assert.ok(solution, `${plan.id}: cannot be solved`);

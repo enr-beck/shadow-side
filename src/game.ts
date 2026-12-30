@@ -2,8 +2,18 @@
 import { celebrate, stopCelebrating } from './confetti.ts';
 import { texts } from './i18n.ts';
 import { calm, type Pose } from './picture.ts';
-import { begin, clamp, hasSpark, readScene, type Scene, type State, STEP, tick } from './rules.ts';
-import { type SceneId, SCENES } from './scenes.ts';
+import {
+  begin,
+  clamp,
+  hasSpark,
+  isDark,
+  readScene,
+  type Scene,
+  type State,
+  STEP,
+  tick,
+} from './rules.ts';
+import { ACT, type SceneId, SCENES } from './scenes.ts';
 import { buildStage, drawStage, onStage, pixel, seesAll } from './stage.ts';
 import { load, save } from './store.ts';
 import { $, show } from './view.ts';
@@ -68,7 +78,16 @@ export const sceneAfter = () => (index < SCENES.length - 1 ? index + 1 : null);
 function drawStatus() {
   const all = scene.plan.sparks.length;
   const found = scene.plan.sparks.filter((_, i) => hasSpark(state, i)).length;
-  $('status').textContent = all ? texts.game.sparks(found, all) : '';
+  const locks = scene.plan.locks ?? [];
+  const dark = locks.filter((lock) => isDark(scene, state, lock)).length;
+  const status = [
+    all ? texts.game.sparks(found, all) : '',
+    locks.length ? texts.game.locks(dark, locks.length) : '',
+  ]
+    .filter(Boolean)
+    .join(' · ');
+  /* Only a change is read out */
+  if ($('status').textContent !== status) $('status').textContent = status;
 }
 
 /* Time only passes in an unsolved scene that is on the screen, and never during the intro. */
@@ -131,7 +150,7 @@ function step() {
     pose.stride += STEP * 12;
     $('message').textContent = '';
   }
-  if (state.sparks !== before.sparks) drawStatus();
+  drawStatus();
   if (state.lost) $('message').textContent = texts.game[state.lost];
   if (state.solved) finish();
 }
@@ -149,11 +168,16 @@ function finish() {
   const { id } = SCENES[index] ?? SCENES[0];
   save('solved', [...new Set([...solvedScenes(), id])]);
   const isLast = sceneAfter() === null;
-  $('message').textContent = isLast ? texts.game.allSolved : texts.game.solved;
+  const endsAct = (index + 1) % ACT === 0;
+  $('message').textContent = isLast
+    ? texts.game.allSolved
+    : endsAct
+      ? texts.game.actSolved((index + 1) / ACT)
+      : texts.game.solved;
   $('next').textContent = isLast ? texts.game.home : texts.game.next;
   /* src/style.css then shows the button, and the notice about a new version again */
   $('game').classList.add('solved');
-  celebrate($('confetti'), isLast ? 90 : 30);
+  celebrate($('confetti'), endsAct ? 90 : 30);
   $('next').focus({ preventScroll: true });
   checkTime();
 }

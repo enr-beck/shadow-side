@@ -1,6 +1,15 @@
 /* The stage: the picture of the current scene with the camera and the markers at its edges. */
-import { arrange, buildPicture, type Picture, type Pose, star } from './picture.ts';
-import { clamp, FIGURE_WIDTH, hasSpark, HEIGHT, type Scene, type State, WIDTH } from './rules.ts';
+import { arrange, buildPicture, KEYHOLE, type Picture, type Pose, star } from './picture.ts';
+import {
+  clamp,
+  FIGURE_WIDTH,
+  hasSpark,
+  HEIGHT,
+  isDark,
+  type Scene,
+  type State,
+  WIDTH,
+} from './rules.ts';
 import { $ } from './view.ts';
 
 /* The camera looks this far ahead, as a part of the visible width, and reaches its goal at this speed */
@@ -19,6 +28,7 @@ const MARKERS = {
   ),
   door: marker('to-door', '<path d="M-11 9V-2a7 7 0 0 1 14 0V9z"/>'),
   spark: marker('to-spark', `<g transform="translate(-4 0)">${star(8)}</g>`),
+  lock: marker('to-lock', `<path transform="translate(-4 -1)" d="${KEYHOLE}"/>`),
 };
 
 let picture: Picture;
@@ -28,7 +38,12 @@ let cameraX = 0;
 let visible = WIDTH;
 
 export function buildStage(scene: Scene) {
-  const extra = MARKERS.door + scene.plan.sparks.map(() => MARKERS.spark).join('') + MARKERS.lamp;
+  const { sparks, locks = [] } = scene.plan;
+  const extra =
+    MARKERS.door +
+    sparks.map(() => MARKERS.spark).join('') +
+    locks.map(() => MARKERS.lock).join('') +
+    MARKERS.lamp;
   picture = buildPicture($('picture'), scene, 'stage', extra);
   markers = [...picture.svg.querySelectorAll('.marker')];
 }
@@ -52,6 +67,11 @@ export function drawStage(scene: Scene, state: State, pose: Pose, passed: number
   const goals = [
     { x: plan.door[0], y: plan.door[1] - 35, needed: true },
     ...plan.sparks.map(([x, y], i) => ({ x, y, needed: !hasSpark(state, i) })),
+    ...(plan.locks ?? []).map((lock) => ({
+      x: lock[0],
+      y: lock[1],
+      needed: !isDark(scene, state, lock),
+    })),
     { x: lampX, y: lampY, needed: true },
   ];
   markers.forEach((element, i) => {

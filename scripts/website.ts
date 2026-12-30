@@ -113,7 +113,7 @@ async function pageOf(language: LanguageId, changelog: string) {
       pictures: [
         await scene('tempo', 0.6),
         await scene('thorns', 0.5),
-        await scene('dive', 0.6),
+        await scene('keyhole', 0.4),
         await scene('finale', 0.7),
       ],
     },

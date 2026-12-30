@@ -24,11 +24,12 @@ Out of scope: new shapes, new rules, changes to the first six scenes.
 - [x] Browser tests play all ten scenes
 - [x] Both changelogs
 - [x] `README.md` still right
-- [ ] Enrico plays all ten scenes on a computer and on a real phone
+- [x] Enrico plays all ten scenes on a computer and on a real phone
 
 ## Status log
 
 - 2026-12-30: Phase created. Four scenes added, the solver finds a way through all ten, and none without the lamp. 41 browser tests pass on desktop and phone size.
+- 2026-12-30: Enrico played all ten scenes on a computer and found none too hard. Played on a real phone, too.
 
 ## Open items
 
