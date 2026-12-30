@@ -4,6 +4,8 @@ What players notice in Shadow Side, newest version first. The game shows this fi
 
 ## [0.1.3] - 2026-12-30 00:01 UTC - A real theatre
 
+<!-- highlight -->
+
 ### Added
 
 - A curtain that opens for every scene and closes when you have solved it, with confetti. ([#4](https://github.com/enr-beck/shadow-side/pull/4))
@@ -19,11 +21,15 @@ What players notice in Shadow Side, newest version first. The game shows this fi
 
 ## [0.1.2] - 2026-12-29 23:10 UTC - Four more scenes
 
+<!-- highlight -->
+
 ### Added
 
 - Four new scenes before the final curtain: The fan, Tide of thorns, Leap into the void and Raise the curtain. ([#3](https://github.com/enr-beck/shadow-side/pull/3))
 
 ## [0.1.1] - 2026-12-29 22:01 UTC - Curtain up for six scenes
+
+<!-- highlight -->
 
 ### Added
 
