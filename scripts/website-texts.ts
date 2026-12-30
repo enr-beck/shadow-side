@@ -46,7 +46,7 @@ export const texts: Record<LanguageId, WebsiteTexts> = {
       },
       {
         title: 'Auch auf dem Handy und ohne Netz',
-        text: 'Im Hochformat folgt dir die Bühne, und du bewegst die Lampe mit dem Finger. Das Spiel lässt sich als App installieren.',
+        text: 'Der linke Daumen steuert die Figur, der rechte die Lampe. Im Hochformat folgt dir die Bühne. Das Spiel lässt sich als App installieren.',
       },
     ],
     screens: {
@@ -90,7 +90,7 @@ export const texts: Record<LanguageId, WebsiteTexts> = {
       },
       {
         title: 'On your phone and offline, too',
-        text: 'In portrait format the stage follows you, and you move the lamp with a finger. You can install the game as an app.',
+        text: 'Your left thumb controls the figure, your right thumb the lamp. In portrait format the stage follows you. You can install the game as an app.',
       },
     ],
     screens: {
