@@ -2,6 +2,16 @@
 
 Was sich für Spieler in Schattenseite ändert, die neueste Version zuerst. Das Spiel zeigt diese Datei unter „Was ist neu?“.
 
+## [0.1.4] - 2026-12-30 13:39 UTC - Sicherer auf dem Handy
+
+### Geändert
+
+- Der Knopf „Szene neu“ ist jetzt oben, wo ihn beim Laufen kein Daumen versehentlich trifft.
+
+### Behoben
+
+- Wer die Lampe mit dem Finger bewegt, markiert keine Texte neben der Bühne mehr.
+
 ## [0.1.3] - 2026-12-30 00:01 UTC - Ein richtiges Theater
 
 ### Neu

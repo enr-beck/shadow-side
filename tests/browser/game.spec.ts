@@ -337,6 +337,32 @@ test.describe('on a phone', () => {
     expect((await view(page))[0]).toBeGreaterThan(before! + 40);
   });
 
+  test('nothing else can be hit or selected by mistake while playing', async ({ page }) => {
+    for (const [width, height] of [
+      [360, 740],
+      [740, 360],
+    ] as const) {
+      await page.setViewportSize({ width, height });
+      await open(page);
+      await openScene(page, 'sparks');
+      await expectToFit(page);
+      const right = (await page.locator('#right').boundingBox())!;
+      const help = (await page.locator('#help').boundingBox())!;
+      const restart = (await page.locator('#restart').boundingBox())!;
+      const stage = (await page.locator('#stage').boundingBox())!;
+      expect(restart.y + restart.height).toBeLessThan(stage.y);
+      expect(help.y - right.y - right.height).toBeGreaterThan(60);
+      /* As if a finger had been held on every text */
+      const selected = await page.evaluate(() => {
+        getSelection()?.selectAllChildren(document.getElementById('game')!);
+        return getSelection()?.toString().trim();
+      });
+      expect(selected).toBe('');
+    }
+    await page.locator('#restart').click();
+    expect(await look(page)).toMatchObject({ x: SCENES[4].start[0] });
+  });
+
   test('in landscape format, stage and buttons fit on the screen together', async ({ page }) => {
     await page.setViewportSize({ width: 740, height: 360 });
     await open(page);
