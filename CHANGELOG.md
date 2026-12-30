@@ -2,6 +2,21 @@
 
 What players notice in Shadow Side, newest version first. The game shows this file under “What’s new?”, and [CHANGELOG.de.md](CHANGELOG.de.md) to players who use it in German. The rules for new entries are in [CLAUDE.md](CLAUDE.md).
 
+## [0.1.3] - 2026-12-30 00:01 UTC - A real theatre
+
+### Added
+
+- A curtain that opens for every scene and closes when you have solved it, with confetti. ([#4](https://github.com/enr-beck/shadow-side/pull/4))
+- A small stage on the start screen. Move the pointer over it, and the lamp follows. ([#4](https://github.com/enr-beck/shadow-side/pull/4))
+- Every scene on the start screen has a small picture. ([#4](https://github.com/enr-beck/shadow-side/pull/4))
+
+### Changed
+
+- The stage is now a real theatre with a valance, a wooden floor and footlights. ([#4](https://github.com/enr-beck/shadow-side/pull/4))
+- The lamp glows, and a soft trail leads from every thing to its shadow. ([#4](https://github.com/enr-beck/shadow-side/pull/4))
+- Painted scenery on paper, and moods of their own: evening, forest and night. ([#4](https://github.com/enr-beck/shadow-side/pull/4))
+- The figure bends its knees when it lands, its scarf flutters, and sparks burst when you collect them. ([#4](https://github.com/enr-beck/shadow-side/pull/4))
+
 ## [0.1.2] - 2026-12-29 23:10 UTC - Four more scenes
 
 ### Added

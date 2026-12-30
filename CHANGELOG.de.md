@@ -2,6 +2,21 @@
 
 Was sich für Spieler in Schattenseite ändert, die neueste Version zuerst. Das Spiel zeigt diese Datei unter „Was ist neu?“.
 
+## [0.1.3] - 2026-12-30 00:01 UTC - Ein richtiges Theater
+
+### Neu
+
+- Ein Vorhang, der sich für jede Szene öffnet und schließt, wenn du sie geschafft hast, mit Konfetti.
+- Eine kleine Bühne auf dem Startbildschirm. Fahr mit dem Zeiger darüber, und die Lampe folgt dir.
+- Jede Szene hat auf dem Startbildschirm ein kleines Bild.
+
+### Geändert
+
+- Die Bühne ist jetzt ein richtiges Theater mit Vorhang, Holzboden und Rampenlichtern.
+- Die Lampe leuchtet, und eine weiche Bahn führt von jedem Gegenstand zu seinem Schatten.
+- Gemalte Kulissen auf Papier und eigene Stimmungen: Abend, Wald und Nacht.
+- Die Figur federt beim Landen, ihr Schal flattert, und Funken zerspringen beim Einsammeln.
+
 ## [0.1.2] - 2026-12-29 23:10 UTC - Vier weitere Szenen
 
 ### Neu

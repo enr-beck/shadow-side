@@ -86,7 +86,7 @@ test('the shadow of thorns is deadly', async ({ page }) => {
 test('the door stays locked until all sparks are collected', async ({ page }) => {
   await open(page);
   await openScene(page, 'sparks');
-  const door = page.locator('#door');
+  const door = page.locator('#picture .door');
   const status = page.locator('#status');
   await page.keyboard.down('d');
   await until(page, 'in front of the door', ({ x }) => x > 528);
@@ -101,7 +101,7 @@ test('the door stays locked until all sparks are collected', async ({ page }) =>
   await replay(page, 'sparks', solve(SCENES[4], true)!, async ({ state }) => {
     const found = [0, 1, 2].filter((i) => hasSpark(state, i)).length;
     expect(await status.textContent()).toBe(de.game.sparks(found, 3));
-    expect(await page.locator('.spark.collected').count()).toBe(found);
+    expect(await page.locator('#picture .spark.collected').count()).toBe(found);
     expect((await door.getAttribute('class'))?.includes('locked')).toBe(found < 3);
   });
   await expect(message(page)).toHaveText(de.game.solved);
@@ -204,6 +204,53 @@ test('holding the space bar on arrival does not skip the message', async ({ page
   await page.keyboard.down('Space');
   await page.keyboard.up('Space');
   await expect(page.locator('#scene')).toHaveText(de.game.scene(1, de.scenes.push.name));
+});
+
+test.describe('with animations', () => {
+  test.use({ contextOptions: { reducedMotion: 'no-preference' } });
+
+  test('the curtain opens, closes on success and never keeps anyone waiting', async ({ page }) => {
+    await open(page);
+    await page.locator('#play').click();
+    const left = page.locator('#drapes div').first();
+    const position = async () => (await left.boundingBox())!.x + (await left.boundingBox())!.width;
+    const edge = (await page.locator('#picture').boundingBox())!.x;
+    await expect.poll(position).toBeLessThan(edge + 1);
+    await playFirstScene(page);
+    await expect(page.locator('#confetti i')).not.toHaveCount(0);
+    await expect.poll(position).toBeGreaterThan(edge + 100);
+    await page.locator('#next').click();
+    await expect(page.locator('#scene')).toHaveText(de.game.scene(2, de.scenes.lift.name));
+    await expect(page.locator('#confetti i')).toHaveCount(0);
+    await expect.poll(position).toBeLessThan(edge + 1);
+  });
+
+  test('the figure gives way when it lands', async ({ page }) => {
+    await open(page);
+    await openScene(page, 'push');
+    const height = () =>
+      page.evaluate(() => {
+        const transform = document.querySelector('#picture .body')?.getAttribute('transform');
+        return Number(transform?.match(/[\d.]+(?=\))/)?.[0]);
+      });
+    await page.keyboard.press('Space');
+    await until(page, 'in the air', ({ y }) => y < 380);
+    expect(await height()).toBe(1);
+    await until(page, 'landed', ({ y }) => y === 410);
+    expect(await height()).toBeLessThan(0.9);
+    await pass(page, 20);
+    expect(await height()).toBe(1);
+  });
+});
+
+test('the lamp on the start screen follows the pointer', async ({ page }) => {
+  await open(page);
+  const lamp = page.locator('#hero .lamp');
+  const before = await lamp.getAttribute('transform');
+  const box = (await page.locator('#hero-picture').boundingBox())!;
+  await page.mouse.move(box.x + box.width * 0.7, box.y + box.height * 0.3);
+  expect(await lamp.getAttribute('transform')).not.toBe(before);
+  await expect(page.locator('#scenes button svg')).toHaveCount(SCENES.length);
 });
 
 test.describe('on a phone', () => {

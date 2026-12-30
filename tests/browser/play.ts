@@ -26,8 +26,9 @@ export const openScene = (page: Page, id: SceneId) =>
 /* Where the figure (its left edge and feet) and the lamp are drawn */
 export async function look(page: Page) {
   const [figure, lamp] = await page.evaluate(() =>
-    ['figure', 'lamp'].map((id) => {
-      const transform = document.getElementById(id)?.getAttribute('transform') ?? '';
+    ['figure', 'lamp'].map((part) => {
+      const transform =
+        document.querySelector(`#picture .${part}`)?.getAttribute('transform') ?? '';
       return (transform.match(/-?[\d.]+/g) ?? []).map(Number);
     }),
   );
@@ -46,7 +47,7 @@ export async function until(page: Page, what: string, reached: (now: Look) => bo
 
 /* Drags the lamp with the mouse by this much, in units of the stage. Starts at the lamp. */
 export async function dragLamp(page: Page, x: number, y = 0) {
-  const lamp = (await page.locator('#lamp .glow').boundingBox())!;
+  const lamp = (await page.locator('#picture .lamp .glow').boundingBox())!;
   const size = (await page.locator('#picture svg').boundingBox())!.height / HEIGHT;
   const [fromX, fromY] = [lamp.x + lamp.width / 2, lamp.y + lamp.height / 2];
   await page.mouse.move(fromX, fromY);

@@ -1,0 +1,8 @@
+<!-- One swag of the curtain above the stage -->
+<svg xmlns="http://www.w3.org/2000/svg" width="90" height="40" viewBox="0 0 90 40">
+  <linearGradient id="fold">
+    <stop offset="0" stop-color="#6d1822"/><stop offset=".45" stop-color="#d2473b"/><stop offset="1" stop-color="#6d1822"/>
+  </linearGradient>
+  <path d="M0 0H90V20Q45 52 0 20z" fill="url(#fold)"/>
+  <path d="M0 20Q45 52 90 20" fill="none" stroke="#f0b858" stroke-width="4"/>
+</svg>

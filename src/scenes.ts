@@ -12,8 +12,11 @@ export interface Thing {
   /* How much larger than the thing its shadow is. The further from the wall, the larger and faster. */
   scale: number;
 }
+/* Colours in src/style.css, scenery in src/backdrop.ts */
+export type Mood = 'evening' | 'forest' | 'night';
 export interface Plan {
   id: string;
+  mood: Mood;
   /* Where the lamp starts, and its area: left, top, right, bottom */
   lamp: Point;
   area: Rect;
@@ -31,6 +34,7 @@ export interface Plan {
 export const SCENES = [
   {
     id: 'push',
+    mood: 'evening',
     lamp: [480, 110],
     area: [260, 80, 700, 140],
     ledges: [
@@ -44,6 +48,7 @@ export const SCENES = [
   },
   {
     id: 'lift',
+    mood: 'evening',
     lamp: [480, 90],
     area: [400, 70, 560, 400],
     ledges: [
@@ -57,6 +62,7 @@ export const SCENES = [
   },
   {
     id: 'tempo',
+    mood: 'evening',
     lamp: [480, 100],
     area: [340, 70, 640, 250],
     ledges: [
@@ -73,6 +79,7 @@ export const SCENES = [
   },
   {
     id: 'thorns',
+    mood: 'forest',
     lamp: [480, 110],
     area: [260, 80, 700, 260],
     ledges: [
@@ -90,6 +97,7 @@ export const SCENES = [
   },
   {
     id: 'sparks',
+    mood: 'forest',
     lamp: [480, 110],
     area: [260, 80, 700, 360],
     ledges: [[380, 470, 200, 24]],
@@ -108,6 +116,7 @@ export const SCENES = [
   {
     /* The books and the crate start almost on top of each other and spread out into steps */
     id: 'fan',
+    mood: 'forest',
     lamp: [620, 110],
     area: [260, 90, 640, 130],
     ledges: [
@@ -127,6 +136,7 @@ export const SCENES = [
     /* The thorns are too wide to jump over, unless they rush past at full speed. The quiet way is to let
        them pass below the ledge in the middle. The area is so flat that they cannot be lifted over the figure. */
     id: 'island',
+    mood: 'night',
     lamp: [480, 110],
     area: [280, 95, 680, 120],
     ledges: [
@@ -140,6 +150,7 @@ export const SCENES = [
   },
   {
     id: 'dive',
+    mood: 'night',
     lamp: [480, 200],
     area: [260, 80, 700, 260],
     ledges: [
@@ -154,6 +165,7 @@ export const SCENES = [
   {
     /* The thorns run ahead of the crate and have to be lifted before the end of the ride */
     id: 'curtain',
+    mood: 'night',
     lamp: [480, 100],
     area: [200, 80, 640, 300],
     ledges: [
@@ -170,6 +182,7 @@ export const SCENES = [
   },
   {
     id: 'finale',
+    mood: 'night',
     lamp: [480, 100],
     area: [280, 70, 680, 380],
     ledges: [
