@@ -131,11 +131,13 @@ test('sounds and music start with a scene and can be switched off', async ({ pag
       ...when: (number | undefined)[]
     ) => void;
     AudioBufferSourceNode.prototype.start = function (...when) {
-      count(this.loop ? 'tunes' : 'noises');
+      /* Only the sound at the end of a scene is for both ears */
+      const { numberOfChannels = 1 } = this.buffer ?? {};
+      count(this.loop ? 'tunes' : numberOfChannels > 1 ? 'finales' : 'noises');
       start.apply(this, when);
     };
   });
-  const heard = (what: 'tunes' | 'noises') =>
+  const heard = (what: 'tunes' | 'noises' | 'finales') =>
     page.evaluate((key) => Number(document.documentElement.dataset[key] ?? 0), what);
   const jump = async () => {
     const before = await heard('noises');
@@ -149,6 +151,12 @@ test('sounds and music start with a scene and can be switched off', async ({ pag
   await openScene(page, 'push');
   await expect.poll(() => heard('tunes')).toBe(1);
   expect(await jump()).toBeGreaterThan(0);
+  expect(await heard('finales')).toBe(0);
+  await page.locator('#restart').click();
+  await playFirstScene(page);
+  await expect.poll(() => heard('finales')).toBe(1);
+  await page.locator('#home').click();
+  await openScene(page, 'push');
 
   for (const id of ['sound', 'music']) {
     const button = page.locator(`#${id}`);

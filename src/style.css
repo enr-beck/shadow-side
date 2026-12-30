@@ -239,13 +239,13 @@ body:has(#game:not([hidden], .solved)) #update {
 }
 #scenes i path {
   fill: none;
-  stroke: var(--line);
+  stroke: var(--ink);
   stroke-width: 2;
   stroke-linejoin: round;
 }
 #scenes .starred i path {
   fill: var(--star);
-  stroke: var(--star-edge);
+  stroke: light-dark(var(--star-edge), var(--paper));
 }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   #scenes button {

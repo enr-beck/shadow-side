@@ -2,6 +2,17 @@
 
 Was sich für Spieler in Schattenseite ändert, die neueste Version zuerst. Das Spiel zeigt diese Datei unter „Was ist neu?“.
 
+## [0.1.9] - 2026-12-30 15:57 UTC - Ein Tusch zum Schluss
+
+### Geändert
+
+- Nach einer Szene spielt die Spieluhr einen Tusch statt des Applauses.
+- Das Publikum klatscht nur noch am Ende eines Akts und klingt jetzt nach echten Händen in einem Theater.
+
+### Behoben
+
+- Die Umrandung der Sterne auf dem Startbildschirm hebt sich vom Hintergrund ab.
+
 ## [0.1.8] - 2026-12-30 14:58 UTC - Goldene Sterne und eine Spieluhr
 
 ### Neu

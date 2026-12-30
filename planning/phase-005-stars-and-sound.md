@@ -31,6 +31,7 @@ Out of scope: best times, volume control, the other ideas in the backlog.
 ## Status log
 
 - 2026-12-30: Phase created. The solver reaches every star and then the door, and never passes one on the usual way. Nobody has listened to sounds and music yet, only their level and the point where the music repeats are measured.
+- 2026-12-30: Enrico did not like the applause of random noise and chose from five versions by ear: the music box runs up the scale after a scene, and an audience joins in at the end of an act (`src/finale.ts`).
 
 ## Open items
 
