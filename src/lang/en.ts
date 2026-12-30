@@ -19,9 +19,8 @@ const en: Texts = {
     scene: (n, name) => `${n}. ${name}`,
     stage: (name) => `Stage: ${name}`,
     sparks: (n, all) => `Sparks ${n} of ${all}`,
-    left: 'Left',
-    right: 'Right',
-    jump: 'Jump',
+    figurePad: 'Walk, up: jump',
+    lampPad: 'Lamp',
     restart: 'Restart scene (R)',
     next: 'Next scene',
     fall: 'You fell! Try again.',
@@ -31,8 +30,8 @@ const en: Texts = {
   },
   help: {
     title: 'How to play',
-    move: 'Walk with A and D and jump with W or the space bar, or use the buttons below the stage.',
-    lamp: 'Drag the lamp with the mouse or a finger, or move it with the arrow keys. It stays within the dashed area.',
+    move: 'Walk with A and D and jump with W or the space bar, or swipe with your left thumb on the left pad: sideways, the figure walks for as long as you keep the thumb there, and upwards, it jumps.',
+    lamp: 'Drag the lamp with the mouse or a finger, swipe with your right thumb on the pad “Lamp”, or move it with the arrow keys. It stays within the dashed area.',
     camera:
       'On a phone in portrait format, you only see a part of the stage. Swipe anywhere on the stage to move the lamp. Signs at the edge show where the lamp, the door and the sparks are.',
     shadows:

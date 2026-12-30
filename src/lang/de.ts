@@ -18,9 +18,8 @@ const de = {
     scene: (n: number, name: string) => `${n}. ${name}`,
     stage: (name: string) => `Bühne: ${name}`,
     sparks: (n: number, all: number) => `Funken ${n} von ${all}`,
-    left: 'Links',
-    right: 'Rechts',
-    jump: 'Springen',
+    figurePad: 'Laufen, hoch: Springen',
+    lampPad: 'Lampe',
     restart: 'Szene neu (R)',
     next: 'Nächste Szene',
     fall: 'Abgestürzt! Noch einmal.',
@@ -30,8 +29,8 @@ const de = {
   },
   help: {
     title: 'So geht es',
-    move: 'Laufe mit A und D und springe mit W oder der Leertaste, oder nimm die Knöpfe unter der Bühne.',
-    lamp: 'Ziehe die Lampe mit Maus oder Finger, oder bewege sie mit den Pfeiltasten. Sie bleibt im gestrichelten Feld.',
+    move: 'Laufe mit A und D und springe mit W oder der Leertaste, oder wische mit dem linken Daumen im linken Feld: zur Seite läuft die Figur, solange du den Daumen dort hältst, nach oben springt sie.',
+    lamp: 'Ziehe die Lampe mit Maus oder Finger, wische mit dem rechten Daumen im Feld „Lampe“, oder bewege sie mit den Pfeiltasten. Sie bleibt im gestrichelten Feld.',
     camera:
       'Auf dem Handy im Hochformat siehst du nur einen Teil der Bühne. Wische irgendwo über die Bühne, um die Lampe zu bewegen. Zeichen am Rand zeigen, wo Lampe, Tür und Funken sind.',
     shadows:

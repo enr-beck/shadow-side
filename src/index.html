@@ -73,11 +73,22 @@
             <button type="button" class="go" id="next"></button>
           </div>
         </div>
-        <div id="walk">
-          <button type="button" id="left" data-t="game.left"></button>
-          <button type="button" id="right" data-t="game.right"></button>
+        <!-- One for each thumb. A swipe may leave them, only its start counts. -->
+        <div id="figure-pad" class="pad">
+          <svg viewBox="-50 -34 100 56" aria-hidden="true">
+            <path class="to-left" d="M-42 6l18-13v26z" />
+            <path class="to-top" d="M0-30l13 18h-26z" />
+            <path class="to-right" d="M42 6L24-7v26z" />
+          </svg>
+          <span data-t="game.figurePad"></span>
         </div>
-        <button type="button" class="go" id="jump" data-t="game.jump"></button>
+        <div id="lamp-pad" class="pad">
+          <svg viewBox="-50 -34 100 56" aria-hidden="true">
+            <path d="M-12-20h24l18 24h-60z" />
+            <path d="M-13 9a13 12 0 0 0 26 0z" />
+          </svg>
+          <span data-t="game.lampPad"></span>
+        </div>
       </div>
       <details id="help">
         <summary data-t="help.title"></summary>

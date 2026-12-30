@@ -265,7 +265,7 @@ test.describe('on a phone', () => {
         .map(Number),
     );
 
-  test('several fingers walk, jump and move the lamp at the same time', async ({ page }) => {
+  test('two thumbs walk, jump and move the lamp at the same time', async ({ page }) => {
     await open(page);
     await openScene(page, 'push');
     const cdp = await page.context().newCDPSession(page);
@@ -273,28 +273,50 @@ test.describe('on a phone', () => {
       const box = (await page.locator(selector).boundingBox())!;
       return { x: box.x + box.width / 2, y: box.y + box.height / 2, id };
     };
-    const right = await middle('#right', 1);
-    const stage = await middle('#picture', 2);
-    const jump = await middle('#jump', 3);
+    const left = await middle('#figure-pad', 1);
+    const right = await middle('#lamp-pad', 2);
     const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', ...touchPoints: object[]) =>
       cdp.send('Input.dispatchTouchEvent', {
         type,
         touchPoints: touchPoints as { x: number; y: number }[],
       });
-    await touch('touchStart', right);
-    await touch('touchStart', right, stage);
-    const moved = { ...stage, x: stage.x - 60 };
-    await touch('touchMove', right, moved);
-    await touch('touchStart', right, moved, jump);
+    /* The browser reports a movement a little later, so every step waits until the pad shows it */
+    const pad = page.locator('#figure-pad');
+    await touch('touchStart', left);
+    await touch('touchStart', left, right);
+    const walking = { ...left, x: left.x + 20 };
+    const moved = { ...right, x: right.x - 60 };
+    await touch('touchMove', walking, moved);
+    await expect(pad).toHaveClass(/right/);
+    await pass(page, 4);
+    expect((await look(page)).y, 'walking alone does not jump').toBe(410);
+    const jumping = { ...walking, y: left.y - 40 };
+    await touch('touchMove', jumping, moved);
+    await expect(pad).toHaveClass(/up/);
     await pass(page, 12);
     const now = await look(page);
     expect(now.x).toBeGreaterThan(90);
     expect(now.y).toBeLessThan(380);
     expect(now.lampX).toBeLessThan(440);
-    /* A finger that is missing from the list has been lifted. The other two go on. */
-    await touch('touchMove', right, { ...moved, y: moved.y + 1 });
+    /* A finger that is missing from the list has been lifted. The other one goes on. */
+    await touch('touchMove', jumping);
     await pass(page, 6);
     expect((await look(page)).x).toBeGreaterThan(now.x);
+    /* Still up there after landing: only a new swipe jumps again */
+    await until(page, 'landed', ({ y }) => y === 410);
+    await touch('touchMove', { ...jumping, x: jumping.x - 60, y: jumping.y - 30 });
+    await expect(pad).toHaveClass(/left/);
+    await pass(page, 3);
+    const back = await look(page);
+    expect(back.y).toBe(410);
+    await pass(page, 3);
+    expect((await look(page)).x, 'turns around').toBeLessThan(back.x);
+    await touch('touchMove', { ...jumping, y: jumping.y + 20 });
+    await expect(pad).not.toHaveClass(/up/);
+    await touch('touchMove', { ...jumping, y: jumping.y - 20 });
+    await expect(pad).toHaveClass(/up/);
+    await pass(page, 4);
+    expect((await look(page)).y, 'jumps again').toBeLessThan(400);
     await touch('touchEnd');
     await pass(page, 5);
     const { x } = await look(page);
@@ -346,12 +368,12 @@ test.describe('on a phone', () => {
       await open(page);
       await openScene(page, 'sparks');
       await expectToFit(page);
-      const right = (await page.locator('#right').boundingBox())!;
+      const pad = (await page.locator('#figure-pad').boundingBox())!;
       const help = (await page.locator('#help').boundingBox())!;
       const restart = (await page.locator('#restart').boundingBox())!;
       const stage = (await page.locator('#stage').boundingBox())!;
       expect(restart.y + restart.height).toBeLessThan(stage.y);
-      expect(help.y - right.y - right.height).toBeGreaterThan(60);
+      expect(help.y - pad.y - pad.height).toBeGreaterThan(60);
       /* As if a finger had been held on every text */
       const selected = await page.evaluate(() => {
         getSelection()?.selectAllChildren(document.getElementById('game')!);
@@ -363,11 +385,11 @@ test.describe('on a phone', () => {
     expect(await look(page)).toMatchObject({ x: SCENES[4].start[0] });
   });
 
-  test('in landscape format, stage and buttons fit on the screen together', async ({ page }) => {
+  test('in landscape format, stage and pads fit on the screen together', async ({ page }) => {
     await page.setViewportSize({ width: 740, height: 360 });
     await open(page);
     await openScene(page, 'push');
-    for (const id of ['picture', 'left', 'right', 'jump'])
+    for (const id of ['picture', 'figure-pad', 'lamp-pad'])
       await expect(page.locator(`#${id}`)).toBeInViewport({ ratio: 1 });
     expect((await view(page))[2]).toBeCloseTo(WIDTH, -1);
     await expectToFit(page);
