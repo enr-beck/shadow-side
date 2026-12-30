@@ -28,7 +28,10 @@
     </div>
 
     <main id="start">
-      <h1 data-t="title"></h1>
+      <div id="hero" class="stage">
+        <div id="hero-picture"></div>
+        <h1 data-t="title"></h1>
+      </div>
       <p data-t="start.intro"></p>
       <button type="button" class="go" id="play" data-t="start.play"></button>
       <p id="progress"></p>
@@ -55,8 +58,14 @@
       <h2 id="scene"></h2>
       <p id="hint"></p>
       <div id="field">
-        <div id="stage">
+        <div id="stage" class="stage">
           <div id="picture" tabindex="0" role="img"></div>
+          <!-- Close when the scene is solved, open for the next one -->
+          <div id="drapes">
+            <div></div>
+            <div></div>
+          </div>
+          <div id="confetti"></div>
           <div id="curtain">
             <p id="message" role="status"></p>
             <button type="button" class="go" id="next"></button>

@@ -17,6 +17,7 @@ const read = (file: string) => readFileSync(new URL(file, root), 'utf8');
   /* A ledge at the bottom left, thorns to the right of it, a crate above it and a spark */
   const plan: Plan = {
     id: 'test',
+    mood: 'evening',
     lamp: [480, 100],
     area: [300, 60, 700, 300],
     ledges: [[0, 400, 300, 20]],

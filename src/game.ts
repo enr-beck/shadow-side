@@ -1,8 +1,10 @@
 /* The game on the page: a scene, its time and all input. The rules are in src/rules.ts. */
+import { celebrate, stopCelebrating } from './confetti.ts';
 import { texts } from './i18n.ts';
+import { calm, type Pose } from './picture.ts';
 import { begin, clamp, hasSpark, readScene, type Scene, type State, STEP, tick } from './rules.ts';
 import { type SceneId, SCENES } from './scenes.ts';
-import { buildStage, drawStage, onStage, pixel, type Pose, seesAll } from './stage.ts';
+import { buildStage, drawStage, onStage, pixel, seesAll } from './stage.ts';
 import { load, save } from './store.ts';
 import { $, show } from './view.ts';
 
@@ -23,6 +25,9 @@ const EARLY_JUMP = 0.12;
 const VANISH = 0.55;
 /* After a longer break between two pictures, the game goes on slowly instead of jumping ahead */
 const LONGEST = 0.1;
+/* The figure only gives way when it lands faster than this */
+const SOFT = 250;
+const wantsCalm = matchMedia('(prefers-reduced-motion: reduce)');
 
 let index = 0;
 let scene: Scene;
@@ -101,7 +106,7 @@ function step() {
   const lampY = axis('lampUp', 'lampDown');
   if (lampX || lampY) target = null;
 
-  const { sparks } = state;
+  const before = state;
   jump -= STEP;
   state = tick(scene, state, {
     walk,
@@ -110,15 +115,25 @@ function step() {
     lampY: target ? target.y : state.lampY + lampY * 40,
   });
   if (state.on < 0 && state.speed < 0) jump = 0;
+  if (!wantsCalm.matches) sway(before, walk !== 0);
   pose.walking = walk !== 0;
   if (walk) {
     pose.face = walk;
     pose.stride += STEP * 12;
     $('message').textContent = '';
   }
-  if (state.sparks !== sparks) drawStatus();
+  if (state.sparks !== before.sparks) drawStatus();
   if (state.lost) $('message').textContent = texts.game[state.lost];
   if (state.solved) finish();
+}
+
+/* What moves about the figure only for the eye */
+function sway(before: State, walks: boolean) {
+  pose.time += STEP;
+  const wind = state.on < 0 ? 1 : walks ? 0.8 : 0;
+  pose.wind += (wind - pose.wind) * 0.15;
+  const landed = before.on < 0 && state.on >= 0 && before.speed > SOFT;
+  pose.squash = landed ? 1 : Math.max(0, pose.squash - STEP * 6);
 }
 
 function finish() {
@@ -129,6 +144,7 @@ function finish() {
   $('next').textContent = isLast ? texts.game.home : texts.game.next;
   /* src/style.css then shows the button, and the notice about a new version again */
   $('game').classList.add('solved');
+  celebrate($('confetti'), isLast ? 90 : 30);
   $('next').focus({ preventScroll: true });
   checkTime();
 }
@@ -136,11 +152,12 @@ function finish() {
 /* The message about a fall stays until the figure walks again */
 function restart() {
   state = begin(scene);
-  pose = { face: 1, walking: false, stride: 0, gone: 0 };
+  pose = calm();
   target = null;
   jump = 0;
   fallen = 0;
   $('game').classList.remove('solved');
+  stopCelebrating($('confetti'));
   drawStatus();
 }
 

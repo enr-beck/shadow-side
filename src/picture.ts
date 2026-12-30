@@ -1,0 +1,265 @@
+/* Draws scenes as SVG, for the stage and for the small pictures on the start screen. All colours are in
+   src/style.css. */
+import { backdrop } from './backdrop.ts';
+import {
+  type Box,
+  FIGURE_WIDTH,
+  hasSpark,
+  HEIGHT,
+  isOpen,
+  type Scene,
+  shadowOf,
+  type State,
+  WIDTH,
+} from './rules.ts';
+import type { Thing } from './scenes.ts';
+
+/* What the figure looks like, apart from its position */
+export interface Pose {
+  face: 1 | -1;
+  walking: boolean;
+  /* Moves the legs */
+  stride: number;
+  /* From 0 to 1 while the figure vanishes after a fall */
+  gone: number;
+  /* From 1 to 0 after landing */
+  squash: number;
+  /* From 0 to 1, how much the scarf streams behind the figure */
+  wind: number;
+  /* Seconds, makes the scarf flutter */
+  time: number;
+}
+export const calm = (): Pose => ({
+  face: 1,
+  walking: false,
+  stride: 0,
+  gone: 0,
+  squash: 0,
+  wind: 0,
+  time: 0,
+});
+
+const rect = (kind: string, { x, y, w, h }: Box, radius = 0) =>
+  `<rect class="${kind}" x="${x}" y="${y}" width="${w}" height="${h}" rx="${radius}"/>`;
+
+export function star(size: number) {
+  const points = Array.from({ length: 8 }, (_, i) => {
+    const r = i % 2 ? size * 0.4 : size * 1.25;
+    const angle = (i * Math.PI) / 4;
+    return `${(Math.cos(angle) * r).toFixed(1)} ${(Math.sin(angle) * r).toFixed(1)}`;
+  });
+  return `<path d="M${points.join('L')}z"/>`;
+}
+
+/* What a spark leaves behind when it is collected */
+const BURST = `<g class="burst">${Array.from({ length: 8 }, (_, i) => {
+  const angle = ((i + 0.5) * Math.PI) / 4;
+  const [x, y] = [Math.cos(angle), Math.sin(angle)];
+  return `<circle cx="${(x * 24).toFixed(1)}" cy="${(y * 24).toFixed(1)}" r="${i % 2 ? 3 : 5}"/>`;
+}).join('')}</g>`;
+
+/* A row of spikes, or two rows back to back if the thorns are upright */
+function spikes(w: number, h: number) {
+  const upright = h > w;
+  const length = upright ? h : w;
+  const count = Math.max(3, Math.round(length / (Math.min(w, h) * 0.6)));
+  const step = length / count;
+  return Array.from({ length: count }, (_, i) => {
+    const [a, b, c] = [i * step, (i + 0.5) * step, (i + 1) * step];
+    return upright
+      ? `M${w / 2} ${a}L${w} ${b} ${w / 2} ${c} 0 ${b}z`
+      : `M${a} ${h}L${b} 0 ${c} ${h}z`;
+  }).join('');
+}
+
+function thing({ kind }: Thing, { x, y, w, h }: Box) {
+  const end = kind === 'thorns' ? h / 2 : 0;
+  const strings = `<path class="string" d="M${w * 0.2} ${-y}V${end}M${w * 0.8} ${-y}V${end}"/>`;
+  /* A second, darker layer lifts the thing off the wall like cut paper */
+  const under =
+    kind === 'thorns'
+      ? `<path class="under" transform="translate(2 4)" d="${spikes(w, h)}"/>`
+      : rect('under', { x: 2, y: 4, w, h }, 3);
+  const shapes = {
+    thorns: `<path class="thorns" d="${spikes(w, h)}"/>`,
+    book:
+      rect('book', { x: 0, y: 0, w, h }, 3) +
+      rect('paper', { x: 4, y: h * 0.22, w: w - 4, h: h * 0.56 }, 1) +
+      rect('page', { x: 6, y: h * 0.48, w: w - 6, h: 1.5 }),
+    crate:
+      rect('crate', { x: 0, y: 0, w, h }, 2) +
+      `<path class="boards" d="M2 2H${w - 2}V${h - 2}H2zL${w - 2} ${h - 2}"/>`,
+  };
+  return `<g transform="translate(${x} ${y})">${strings}${under}${shapes[kind]}</g>`;
+}
+
+/* Around its top left corner, because only its position changes: its size does
+   not depend on the lamp. The soft edge is made of layers, because
+   a filter would be slow on phones. It stays off the top, where the figure stands. */
+function shadow({ kind }: Thing, { w, h }: Box) {
+  const shape =
+    kind === 'thorns'
+      ? `<path class="thorn-shadow" d="${spikes(w, h)}"/>`
+      : [12, 8, 4]
+          .map((d) => rect('blur', { x: -d, y: 0, w: w + 2 * d, h: h + d * 1.2 }, d + 2))
+          .join('') + rect('shadow', { x: 0, y: 0, w, h }, 3);
+  return `<g class="cast">${shape}</g>`;
+}
+
+const FIGURE = `<g class="figure"><g class="body">
+  <path class="legs"/>
+  <path class="ink" d="M-6-32H6l6 22h-24z"/>
+  <circle class="ink" cy="-35" r="9"/>
+  <path class="ink" d="M-9-39H9L-7-54z"/>
+  <path class="tail"/>
+  <path class="scarf" d="M-7-30H7l-1 5H-7z"/>
+  <circle class="eye" cx="4" cy="-36" r="2.2"/>
+</g></g>`;
+const LAMP = `<g class="lamp">
+  <path class="cable" d="M0-600V-20"/>
+  <path class="lampshade" d="M-9-24H9L25-4h-50z"/>
+  <circle class="glow" r="12"/>
+  <path class="bulb" d="M-12 0a12 12 0 0 0 24 0z"/>
+</g>`;
+
+export interface Picture {
+  svg: SVGSVGElement;
+  light: Element;
+  halo: Element;
+  casts: Element[];
+  beams: Element[];
+  door: Element;
+  sparks: Element[];
+  figure: Element;
+  body: Element;
+  legs: Element;
+  tail: Element;
+  lamp: Element;
+}
+
+/* key: tells the gradients of several pictures on the page apart. extra: drawn on top. */
+export function buildPicture(place: Element, scene: Scene, key: string, extra = ''): Picture {
+  const { plan, ledges, things } = scene;
+  const [left, top, right, bottom] = plan.area;
+  const [doorX, doorY] = plan.door;
+  const halo = `url(#halo-${key})`;
+  /* Two lists of the same length, so there is always a partner */
+  const both = plan.things.flatMap((t, i) => (things[i] ? [{ t, hanging: things[i] }] : []));
+  place.innerHTML = `<svg class="${plan.mood}" viewBox="0 0 ${WIDTH} ${HEIGHT}" aria-hidden="true">
+    <defs>
+      <radialGradient class="light" id="light-${key}" gradientUnits="userSpaceOnUse" r="820">
+        <stop class="light-near" offset="0"/><stop class="light-middle" offset="0.25"/>
+        <stop class="light-far" offset="0.65"/><stop class="light-edge" offset="1"/>
+      </radialGradient>
+      <radialGradient id="halo-${key}">
+        <stop class="halo-near" offset="0"/><stop class="halo-middle" offset="0.35"/><stop class="halo-far" offset="1"/>
+      </radialGradient>
+    </defs>
+    <rect width="${WIDTH}" height="${HEIGHT}" fill="url(#light-${key})"/>
+    ${backdrop(plan.mood)}
+    <circle class="halo" r="100" fill="${halo}"/>
+    ${rect('area', { x: left, y: top, w: right - left, h: bottom - top })}
+    ${ledges.map((l) => rect('shadow', l, 3) + rect('ledge', { ...l, h: 4 })).join('')}
+    <g class="door" transform="translate(${doorX} ${doorY})">
+      <circle class="door-glow" cy="-34" r="70" fill="${halo}"/>
+      <path class="shadow" d="M-24 0V-46a24 24 0 0 1 48 0V0z"/>
+      <path class="opening" d="M-17 0V-45a17 17 0 0 1 34 0V0z"/>
+      <path class="lock" d="M-5-32a5 5 0 1 1 7 4.6V-17h-4v-10.4A5 5 0 0 1-5-32z"/>
+    </g>
+    ${both.map(() => '<path class="beam"/>').join('')}
+    ${both.map(({ t, hanging }) => shadow(t, shadowOf(hanging, 0, 0))).join('')}
+    ${plan.sparks
+      .map(
+        ([x, y]) =>
+          `<g class="spark" transform="translate(${x} ${y})"><circle class="spark-glow" r="40" fill="${halo}"/><g class="star">${star(12)}</g>${BURST}</g>`,
+      )
+      .join('')}
+    ${both.map(({ t, hanging }) => thing(t, hanging)).join('')}
+    ${FIGURE}${LAMP}${extra}
+  </svg>`;
+  const one = (selector: string) => {
+    const element = place.querySelector(selector);
+    if (!element) throw new Error(`The picture has no ${selector}`);
+    return element;
+  };
+  const all = (selector: string) => [...place.querySelectorAll(selector)];
+  return {
+    svg: one('svg') as SVGSVGElement,
+    light: one('.light'),
+    halo: one('.halo'),
+    casts: all('.cast'),
+    beams: all('.beam'),
+    door: one('.door'),
+    sparks: all('.spark'),
+    figure: one('.figure'),
+    body: one('.body'),
+    legs: one('.legs'),
+    tail: one('.tail'),
+    lamp: one('.lamp'),
+  };
+}
+
+const move = (element: Element | undefined, x: number, y: number) =>
+  element?.setAttribute('transform', `translate(${x.toFixed(2)} ${y.toFixed(2)})`);
+
+/* The outline of a thing and its shadow together: the convex hull of all their corners */
+function outline(a: Box, b: Box) {
+  const corners = [a, b].flatMap(({ x, y, w, h }) => [
+    [x, y] as const,
+    [x + w, y] as const,
+    [x + w, y + h] as const,
+    [x, y + h] as const,
+  ]);
+  corners.sort((p, q) => p[0] - q[0] || p[1] - q[1]);
+  type Corner = (typeof corners)[number];
+  const half = (points: Corner[]) => {
+    const line: Corner[] = [];
+    for (const p of points) {
+      for (;;) {
+        const [q, r] = [line.at(-1), line.at(-2)];
+        if (!q || !r) break;
+        if ((q[0] - r[0]) * (p[1] - r[1]) - (q[1] - r[1]) * (p[0] - r[0]) > 0) break;
+        line.pop();
+      }
+      line.push(p);
+    }
+    return line.slice(0, -1);
+  };
+  const points = [...half(corners), ...half(corners.toReversed())];
+  return `M${points.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join('L')}z`;
+}
+
+/* The tail of the scarf: hangs down in calm air and streams behind the figure when it moves */
+function tail(wind: number, time: number) {
+  const wave = (late: number) => Math.sin(time * 14 - late) * (0.6 + wind * 2.4);
+  const [x1, y1] = [-9 - wind * 6, -20 - wind * 6 + wave(0)];
+  const [x2, y2] = [-11 - wind * 15, -12 - wind * 14 + wave(1.4)];
+  const n = (value: number) => value.toFixed(1);
+  return `M-7-29Q${n(x1)} ${n(y1 - 3)} ${n(x2)} ${n(y2 - 2)}L${n(x2)} ${n(y2 + 4)}Q${n(x1)} ${n(y1 + 4)}-5-25z`;
+}
+
+/* Puts everything where it belongs */
+export function arrange(parts: Picture, scene: Scene, state: State, pose: Pose) {
+  const { lampX, lampY } = state;
+  parts.light.setAttribute('cx', String(lampX));
+  parts.light.setAttribute('cy', String(lampY));
+  move(parts.halo, lampX, lampY);
+  move(parts.lamp, lampX, lampY);
+  scene.things.forEach((hanging, i) => {
+    const cast = shadowOf(hanging, lampX, lampY);
+    move(parts.casts[i], cast.x, cast.y);
+    parts.beams[i]?.setAttribute('d', outline(hanging, cast));
+  });
+  parts.door.classList.toggle('locked', !isOpen(scene, state));
+  parts.sparks.forEach((spark, i) => spark.classList.toggle('collected', hasSpark(state, i)));
+
+  const { face, walking, stride, gone, squash, wind, time } = pose;
+  move(parts.figure, state.x + FIGURE_WIDTH / 2, Math.min(state.y, HEIGHT + 40));
+  const wide = (1 + gone) * (1 + squash * 0.25);
+  const high = (1 - gone * 0.6) * (1 - squash * 0.25);
+  parts.body.setAttribute('transform', `scale(${(face * wide).toFixed(3)} ${high.toFixed(3)})`);
+  parts.body.setAttribute('opacity', String(1 - gone));
+  const step = (state.on < 0 ? 0.7 : walking ? Math.sin(stride) * 0.7 : 0) * 11;
+  parts.legs.setAttribute('d', `M0-15L${step.toFixed(1)}-3M0-15L${(-step).toFixed(1)}-3`);
+  parts.tail.setAttribute('d', tail(wind, time));
+}

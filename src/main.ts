@@ -1,6 +1,9 @@
 import { leaveScene, openScene, prepareGame, sceneAfter, solvedScenes } from './game.ts';
+import { prepareHero } from './hero.ts';
 import { chosenLanguage, fillLanguageMenu, language, texts, useLanguage } from './i18n.ts';
+import { arrange, buildPicture, calm } from './picture.ts';
 import { startServiceWorker, version } from './pwa.ts';
+import { begin, readScene } from './rules.ts';
 import { SCENES } from './scenes.ts';
 import { $ } from './view.ts';
 import { drawUnread } from './whats-new.ts';
@@ -9,12 +12,17 @@ function drawScenes() {
   const solved = solvedScenes();
   $('progress').textContent = texts.start.progress(solved.length, SCENES.length);
   $('scenes').replaceChildren(
-    ...SCENES.map(({ id }, i) => {
+    ...SCENES.map((plan, i) => {
+      const { id } = plan;
       const button = document.createElement('button');
       const done = solved.includes(id);
       button.type = 'button';
       button.className = done ? 'done' : '';
-      button.textContent = String(i + 1);
+      const scene = readScene(plan);
+      arrange(buildPicture(button, scene, id), scene, begin(scene), calm());
+      const number = document.createElement('span');
+      number.textContent = String(i + 1);
+      button.append(number);
       button.setAttribute('aria-label', texts.start.scene(i + 1, texts.scenes[id].name, done));
       button.onclick = () => openScene(i);
       return button;
@@ -37,6 +45,7 @@ function goHome() {
 
 fillLanguageMenu($('language', HTMLSelectElement), drawStart);
 prepareGame();
+prepareHero();
 /* The first unsolved scene, or the first one if all are solved */
 $('play').onclick = () => {
   const solved = solvedScenes();

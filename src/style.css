@@ -1,4 +1,4 @@
-/* All colours are here, so that light and dark stay complete */
+/* All colours are here, so that light and dark stay complete. Only the tiles in src/art/ have their own. */
 :root {
   color-scheme: light dark;
   --back: light-dark(#fff1d8, #43204f);
@@ -8,13 +8,18 @@
   --go: light-dark(#b8392f, #ffc861);
   --go-ink: light-dark(#ffffff, #3a1a45);
   /* The stage looks the same in both */
-  --curtain: #b8392f;
+  --curtain: #c23f35;
+  --fold: #6d1822;
   --gold: #e0a040;
   --veil: #2d1238cc;
   --veil-ink: #ffeed2;
   --light-near: #fff6d8;
   --light-middle: #ffdf95;
-  --light-far: #e8923f;
+  --light-far: #eba552;
+  --light-edge: #d07c3c;
+  --halo: #fff6d0;
+  --scenery: #a3501e;
+  --title: #3a1a45;
   --area: #b8601f;
   --shadow: #4a2358;
   --ledge: #7b4a86;
@@ -35,6 +40,28 @@
   --added: light-dark(#23714a, #7fd8a5);
   --changed: light-dark(#2b56b8, #a3c1ff);
   --fixed: light-dark(#a83a0d, #ffab87);
+}
+.forest {
+  --light-near: #fffde0;
+  --light-middle: #dcebaa;
+  --light-far: #a5c67c;
+  --light-edge: #7cab6c;
+  --scenery: #2c6a43;
+  --area: #255a35;
+  --shadow: #1f2b3a;
+  --ledge: #49707a;
+}
+.night {
+  --light-near: #fffbe6;
+  --light-middle: #bcd4ee;
+  --light-far: #8aaedb;
+  --light-edge: #6d90c6;
+  --scenery: #1d3a78;
+  --area: #16306b;
+  --shadow: #1d1440;
+  --ledge: #5a4a9a;
+  --string: #2a2f55;
+  --cable: #23264a;
 }
 * {
   box-sizing: border-box;
@@ -119,22 +146,86 @@ body:has(#game:not([hidden], .solved)) #update {
 }
 
 /* Start screen */
+#start {
+  max-width: 800px;
+  padding-top: 16px;
+}
+#hero {
+  overflow: hidden;
+  margin-bottom: 20px;
+}
+#hero-picture svg {
+  display: block;
+  width: 100%;
+}
+#hero .area {
+  display: none;
+}
+#hero h1 {
+  position: absolute;
+  inset: 45% 0 auto;
+  margin: 0;
+  color: var(--title);
+  font-size: clamp(34px, 9vw, 76px);
+  line-height: 1;
+  text-align: center;
+  text-shadow: var(--shadow-x) var(--shadow-y) 3px rgb(from var(--shadow) r g b / 0.35);
+  pointer-events: none;
+}
+#play {
+  padding-inline: 32px;
+  font-size: 22px;
+}
 #scenes {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 10px;
   margin-bottom: 24px;
 }
 #scenes button {
-  min-width: 52px;
+  position: relative;
+  overflow: hidden;
+  padding: 0;
+  border-width: 3px;
 }
-#scenes .done::after {
+#scenes svg {
+  display: block;
+  width: 100%;
+}
+#scenes :is(.area, .string, .beam) {
+  display: none;
+}
+#scenes .star path {
+  animation: none;
+}
+#scenes span {
+  position: absolute;
+  top: 0;
+  left: 0;
+  min-width: 32px;
+  padding: 0 8px;
+  border-radius: 0 0 8px 0;
+  background: var(--card);
+  font-weight: 600;
+}
+#scenes .done {
+  border-color: var(--gold);
+}
+#scenes .done span::after {
   content: ' ✓';
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  #scenes button {
+    transition: transform 0.15s;
+  }
+  #scenes button:hover {
+    transform: translateY(-3px);
+  }
 }
 
 /* The game. On a large screen, the stage is as wide as its height allows. */
 #game {
-  max-width: 1080px;
+  max-width: 1160px;
   padding-top: 12px;
 }
 .bar {
@@ -161,16 +252,43 @@ body:has(#game:not([hidden], .solved)) #update {
   margin-bottom: 12px;
   scroll-margin: 8px;
 }
-#stage {
-  --frame: 12px;
-  grid-area: stage;
+/* The theatre around a picture: folds of the curtain at the sides, a valance and a floor with footlights.
+   It never covers the picture, because the figure can be anywhere on it. */
+.stage {
+  --top: 40px;
+  --side: 34px;
+  --bottom: 24px;
   position: relative;
+  padding: var(--top) var(--side) var(--bottom);
+  border: 4px solid var(--gold);
+  border-radius: 14px 14px 4px 4px;
+  background:
+    url('./art/valance.svg') top left / 90px 40px round no-repeat,
+    url('./art/boards.svg') bottom left / 110px 24px round no-repeat,
+    repeating-linear-gradient(90deg, var(--fold), var(--curtain) 8px, var(--fold) 17px);
+  background-repeat:
+    round no-repeat,
+    round no-repeat,
+    repeat;
+  background-origin: padding-box;
+}
+#stage {
+  grid-area: stage;
   justify-self: center;
-  width: min(100%, (100svh - 230px) * 16 / 9);
-  padding: var(--frame);
-  border-radius: 16px 16px 4px 4px;
-  background: var(--curtain);
-  box-shadow: inset 0 0 0 4px var(--gold);
+  /* The rest of the page is 300px high, frame included. 76px are the frame at the sides. */
+  width: min(100%, (100svh - 300px) * 16 / 9 + 76px);
+}
+/* The fibres of the paper lie over the picture and never move, so they cost no time */
+:is(#picture, #hero-picture) {
+  position: relative;
+}
+:is(#picture, #hero-picture)::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: url('./art/paper.svg');
+  opacity: 0.35;
+  pointer-events: none;
 }
 #picture,
 #walk,
@@ -220,8 +338,17 @@ body:has(#game:not([hidden], .solved)) #update {
 }
 /* A phone in portrait format: a higher stage, of which only a part fits. src/stage.ts moves the camera. */
 @media (orientation: portrait) and (max-width: 600px) {
+  .stage {
+    --top: 24px;
+    --side: 6px;
+    --bottom: 14px;
+    border-width: 2px;
+    background-size:
+      54px 24px,
+      64px 14px,
+      auto;
+  }
   #stage {
-    --frame: 8px;
     width: 100%;
   }
   #picture svg {
@@ -236,8 +363,12 @@ body:has(#game:not([hidden], .solved)) #update {
     align-items: end;
   }
   #stage {
-    --frame: 8px;
+    --top: 6px;
+    --side: 6px;
+    --bottom: 6px;
     width: min(100%, (100svh - 16px) * 16 / 9);
+    border-width: 2px;
+    background-image: none, none, linear-gradient(var(--curtain), var(--fold));
   }
   #walk button,
   #jump {
@@ -247,10 +378,68 @@ body:has(#game:not([hidden], .solved)) #update {
   }
 }
 
+/* The curtain is closed while the scene is solved. The next scene is built behind it. */
+#drapes,
+#confetti {
+  position: absolute;
+  inset: var(--top) var(--side) var(--bottom);
+  overflow: hidden;
+  pointer-events: none;
+}
+#drapes {
+  display: flex;
+}
+#drapes div {
+  flex: 1;
+  border: solid var(--gold);
+  border-width: 0 0 6px;
+  background: repeating-linear-gradient(90deg, var(--fold), var(--curtain) 22px, var(--fold) 46px);
+  transition: transform 0.7s ease-in-out;
+}
+#game:not(.solved) #drapes div:first-child {
+  transform: translateX(-101%);
+}
+#game:not(.solved) #drapes div:last-child {
+  transform: translateX(101%);
+}
+/* Also opens when the game itself has just appeared */
+@starting-style {
+  #game:not(.solved) #drapes div:first-child,
+  #game:not(.solved) #drapes div:last-child {
+    transform: none;
+  }
+}
+#confetti i {
+  position: absolute;
+  top: -20px;
+  width: 9px;
+  height: 14px;
+  border-radius: 2px;
+  background: var(--lock);
+  animation: flutter 2.5s linear both;
+}
+#confetti .piece-1 {
+  background: var(--teal);
+}
+#confetti .piece-2 {
+  background: var(--paper);
+}
+#confetti .piece-3 {
+  background: var(--ledge);
+}
+#confetti .piece-4 {
+  background: var(--light-far);
+}
+@keyframes flutter {
+  to {
+    transform: translate(var(--drift), 760px) rotate(var(--turn));
+  }
+}
+
 /* Messages on the stage. They do not take the input from it, until the scene is solved. */
 #curtain {
   position: absolute;
-  inset: var(--frame);
+  inset: var(--top) var(--side) var(--bottom);
   display: grid;
   place-content: start center;
   justify-items: center;
@@ -273,11 +462,10 @@ body:has(#game:not([hidden], .solved)) #update {
 }
 .solved #curtain {
   place-content: center;
-  background: var(--veil);
   pointer-events: auto;
 }
 .solved #message {
-  background: none;
+  padding: 8px 22px;
   font-size: 26px;
   line-height: 1.2;
 }
@@ -308,6 +496,38 @@ body:has(#game:not([hidden], .solved)) #update {
 .light-far {
   stop-color: var(--light-far);
 }
+.light-edge {
+  stop-color: var(--light-edge);
+}
+.halo-near,
+.halo-middle,
+.halo-far {
+  stop-color: var(--halo);
+}
+.halo-near {
+  stop-opacity: 0.9;
+}
+.halo-middle {
+  stop-opacity: 0.4;
+}
+.halo-far {
+  stop-opacity: 0;
+}
+.scenery {
+  fill: var(--scenery);
+  opacity: 0.14;
+}
+.scenery.front {
+  opacity: 0.2;
+}
+.moon {
+  fill: var(--halo);
+  opacity: 0.8;
+}
+.under {
+  fill: var(--figure);
+  opacity: 0.35;
+}
 .area {
   fill: none;
   stroke: var(--area);
@@ -320,21 +540,23 @@ body:has(#game:not([hidden], .solved)) #update {
 }
 .blur {
   fill: var(--shadow);
-  opacity: 0.22;
+  opacity: 0.13;
 }
 .ledge {
   fill: var(--ledge);
 }
-.rays {
-  stroke: var(--shadow);
-  stroke-width: 1.5;
-  opacity: 0.15;
+.beam {
+  fill: var(--shadow);
+  opacity: 0.12;
 }
 .thorn-shadow {
   fill: var(--thorn-shadow);
 }
 .opening {
   fill: var(--opening);
+}
+.locked .door-glow {
+  display: none;
 }
 .locked .opening {
   fill: var(--ledge);
@@ -346,16 +568,37 @@ body:has(#game:not([hidden], .solved)) #update {
 .locked .lock {
   display: block;
 }
-.spark {
+.star,
+.burst {
   fill: var(--spark);
   stroke: var(--red);
   stroke-width: 3;
 }
-.spark path {
+.star path {
   animation: sparkle 0.8s ease-in-out infinite alternate;
 }
-.spark.collected {
+.burst {
   display: none;
+  stroke-width: 2;
+}
+.collected :is(.star, .spark-glow) {
+  display: none;
+}
+.collected .burst {
+  display: block;
+  animation: burst 0.5s ease-out both;
+}
+@keyframes burst {
+  from {
+    transform: scale(0.3);
+  }
+  60% {
+    opacity: 1;
+  }
+  to {
+    transform: scale(1.8);
+    opacity: 0;
+  }
 }
 @keyframes sparkle {
   from {
@@ -390,7 +633,7 @@ body:has(#game:not([hidden], .solved)) #update {
   stroke: var(--crate-edge);
   stroke-width: 2;
 }
-#legs {
+.legs {
   stroke: var(--figure);
   stroke-width: 6;
   stroke-linecap: round;
@@ -398,7 +641,8 @@ body:has(#game:not([hidden], .solved)) #update {
 .ink {
   fill: var(--figure);
 }
-.scarf {
+.scarf,
+.tail {
   fill: var(--red);
 }
 .eye {
@@ -440,8 +684,15 @@ body:has(#game:not([hidden], .solved)) #update {
   fill: var(--red);
 }
 @media (prefers-reduced-motion: reduce) {
-  .spark path {
+  .star path {
     animation: none;
+  }
+  .collected .burst,
+  #confetti {
+    display: none;
+  }
+  #drapes div {
+    transition: none;
   }
 }
 
