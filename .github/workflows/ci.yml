@@ -75,6 +75,9 @@ jobs:
         run: npx playwright install --only-shell chromium
       - name: Build and check in the browser
         run: npm run test:browser
+      # Published with the game. softcapgames.com fetches it every night for the page about the game
+      - name: Prepare texts and pictures for the website
+        run: npm run website
       - name: Save screenshots of failed tests
         if: failure()
         uses: actions/upload-artifact@v7

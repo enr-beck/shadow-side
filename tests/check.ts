@@ -2,7 +2,15 @@
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { ADDRESS } from '../src/address.ts';
-import { entryHtml, HEADING, KINDS, newer, parseChangelog } from '../src/changelog.ts';
+import {
+  entryHtml,
+  HEADING,
+  HIGHLIGHT,
+  highlights,
+  KINDS,
+  newer,
+  parseChangelog,
+} from '../src/changelog.ts';
 import { preferredLanguage } from '../src/i18n.ts';
 import { LANGUAGES } from '../src/lang/index.ts';
 import { begin, type Input, isOpen, readScene, shadowOf, type State, tick } from '../src/rules.ts';
@@ -143,7 +151,11 @@ const read = (file: string) => readFileSync(new URL(file, root), 'utf8');
     const text = read(file);
     const lines = text.split('\n');
     /* Whatever the game would silently leave out is an error */
-    for (const line of lines.slice(lines.findIndex((x) => x.startsWith('## '))))
+    for (const [i, line] of lines.entries()) {
+      if (i < lines.findIndex((x) => x.startsWith('## '))) continue;
+      /* Only in the English file, below a heading */
+      if (line === HIGHLIGHT && names.includes('Added') && lines[i - 2]!.startsWith('## '))
+        continue;
       if (line.startsWith('## '))
         assert.match(
           line,
@@ -153,6 +165,7 @@ const read = (file: string) => readFileSync(new URL(file, root), 'utf8');
       else if (line.startsWith('### '))
         assert.ok(names.includes(line.slice(4)), `${file}: unknown group "${line}"`);
       else assert.match(line, /^(- \S.*)?$/, `${file}: neither a heading nor an entry`);
+    }
 
     const versions = parseChangelog(text);
     assert.equal(versions.at(-1)!.version, '0.1.0', `${file}: the first version`);
@@ -210,6 +223,23 @@ const read = (file: string) => readFileSync(new URL(file, root), 'utf8');
 
   assert.ok(newer('0.1.10', '0.1.9') && newer('0.2.0', '0.1.99'));
   assert.ok(!newer('0.1.9', '0.1.10') && !newer('0.1.9', '0.1.9'));
+}
+
+/* What softcapgames.com shows: the marked versions, in both languages */
+{
+  const [en, de] = [read('CHANGELOG.md'), read('CHANGELOG.de.md')];
+  const shown = highlights(en, de);
+  assert.ok(shown.length > 0 && shown.length <= 3);
+  assert.deepEqual(
+    shown.map(({ time }) => time),
+    highlights(en, en).map(({ time }) => time),
+  );
+  const release = (n: number, mark = '') =>
+    `## [0.1.${n}] - 2026-12-24 09:3${n} UTC - V${n}\n${mark}\n### Added\n\n- **A** [b](c) ${n}\n\n`;
+  const marked = `# Changelog\n\n${release(3)}${release(2, `\n${HIGHLIGHT}\n`)}${release(1)}`;
+  assert.deepEqual(highlights(marked, marked), [
+    { time: '2026-12-24T09:32Z', title: 'V2', text: 'A b 2' },
+  ]);
 }
 
 console.log('Rules and texts are fine.');
