@@ -50,7 +50,7 @@ Every push is checked. On `main`, the checked build is then published, see [Publ
 | `planning/` | Goal and phases, backlog, known problems of the environment |
 | `planning/prototype/` | The first playable version, a single page in German, and the check of its levels |
 
-**Adding a scene:** add it in `src/scenes.ts` with one of the moods, and its name and hint in all files of `src/lang/`. `npm test` then reports if it cannot be solved, or if it can be solved without moving the lamp. The solver reacts faster than people, so also play it yourself.
+**Adding a scene:** add it in `src/scenes.ts` with one of the moods, and its name and hint in all files of `src/lang/`. An act always has as many scenes as `ACT` says. `npm test` then reports if a scene cannot be solved, or if it can be solved without moving the lamp. The solver reacts faster than people, so also play it yourself.
 
 **Adding a language:** copy `src/lang/en.ts`, translate it, add a manifest in `public`, and add the language in `src/lang/index.ts`. The type check and `npm test` report anything missing. “What’s new?” then shows the English changelog.
 

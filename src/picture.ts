@@ -6,9 +6,12 @@ import {
   FIGURE_WIDTH,
   hasSpark,
   HEIGHT,
+  isDark,
   isOpen,
+  isTorn,
   type Scene,
   shadowOf,
+  SILK,
   type State,
   WIDTH,
 } from './rules.ts';
@@ -51,6 +54,17 @@ export function star(size: number) {
   return `<path d="M${points.join('L')}z"/>`;
 }
 
+/* A lock that waits for a shadow */
+export const KEYHOLE = 'M-5-4a5 5 0 1 1 7 4.6V11h-4V.6A5 5 0 0 1-5-4z';
+
+/* A cloth with a wavy hem */
+function cloth(w: number, h: number) {
+  const count = Math.max(2, Math.round(w / 16));
+  const step = w / count;
+  const hem = `q${-step / 4} ${h * 0.5} ${-step / 2} 0t${-step / 2} 0`.repeat(count);
+  return `M0 0H${w}V${h * 0.8}${hem}z`;
+}
+
 /* What a spark leaves behind when it is collected */
 const BURST = `<g class="burst">${Array.from({ length: 8 }, (_, i) => {
   const angle = ((i + 0.5) * Math.PI) / 4;
@@ -79,18 +93,21 @@ function thing({ kind }: Thing, { x, y, w, h }: Box) {
   const under =
     kind === 'thorns'
       ? `<path class="under" transform="translate(2 4)" d="${spikes(w, h)}"/>`
-      : rect('under', { x: 2, y: 4, w, h }, 3);
+      : kind === 'silk'
+        ? `<path class="under" transform="translate(2 4)" d="${cloth(w, h)}"/>`
+        : rect('under', { x: 2, y: 4, w, h }, 3);
   const shapes = {
     thorns: `<path class="thorns" d="${spikes(w, h)}"/>`,
     book:
       rect('book', { x: 0, y: 0, w, h }, 3) +
       rect('paper', { x: 4, y: h * 0.22, w: w - 4, h: h * 0.56 }, 1) +
       rect('page', { x: 6, y: h * 0.48, w: w - 6, h: 1.5 }),
+    silk: `<path class="silk" d="${cloth(w, h)}"/>`,
     crate:
       rect('crate', { x: 0, y: 0, w, h }, 2) +
       `<path class="boards" d="M2 2H${w - 2}V${h - 2}H2zL${w - 2} ${h - 2}"/>`,
   };
-  return `<g transform="translate(${x} ${y})">${strings}${under}${shapes[kind]}</g>`;
+  return `<g class="thing" transform="translate(${x} ${y})">${strings}${under}${shapes[kind]}</g>`;
 }
 
 /* Around its top left corner, because only its position changes: its size does
@@ -126,10 +143,12 @@ export interface Picture {
   svg: SVGSVGElement;
   light: Element;
   halo: Element;
+  things: Element[];
   casts: Element[];
   beams: Element[];
   door: Element;
   sparks: Element[];
+  locks: Element[];
   figure: Element;
   body: Element;
   legs: Element;
@@ -174,6 +193,12 @@ export function buildPicture(place: Element, scene: Scene, key: string, extra = 
           `<g class="spark" transform="translate(${x} ${y})"><circle class="spark-glow" r="40" fill="${halo}"/><g class="star">${star(12)}</g>${BURST}</g>`,
       )
       .join('')}
+    ${(plan.locks ?? [])
+      .map(
+        ([x, y]) =>
+          `<g class="keyhole" transform="translate(${x} ${y})"><circle r="19"/><path d="${KEYHOLE}"/></g>`,
+      )
+      .join('')}
     ${both.map(({ t, hanging }) => thing(t, hanging)).join('')}
     ${FIGURE}${LAMP}${extra}
   </svg>`;
@@ -187,10 +212,12 @@ export function buildPicture(place: Element, scene: Scene, key: string, extra = 
     svg: one('svg') as SVGSVGElement,
     light: one('.light'),
     halo: one('.halo'),
+    things: all('.thing'),
     casts: all('.cast'),
     beams: all('.beam'),
     door: one('.door'),
     sparks: all('.spark'),
+    locks: all('.keyhole'),
     figure: one('.figure'),
     body: one('.body'),
     legs: one('.legs'),
@@ -238,6 +265,9 @@ function tail(wind: number, time: number) {
   return `M-7-29Q${n(x1)} ${n(y1 - 3)} ${n(x2)} ${n(y2 - 2)}L${n(x2)} ${n(y2 + 4)}Q${n(x1)} ${n(y1 + 4)}-5-25z`;
 }
 
+/* How dark the shadow of silk is. It fades until it tears, so everybody sees how much time is left. */
+const silkStrength = (since: number) => (since > SILK ? 0 : 0.8 - (since / SILK) * 0.5);
+
 /* Puts everything where it belongs */
 export function arrange(parts: Picture, scene: Scene, state: State, pose: Pose) {
   const { lampX, lampY } = state;
@@ -249,7 +279,15 @@ export function arrange(parts: Picture, scene: Scene, state: State, pose: Pose) 
     const cast = shadowOf(hanging, lampX, lampY);
     move(parts.casts[i], cast.x, cast.y);
     parts.beams[i]?.setAttribute('d', outline(hanging, cast));
+    if (!hanging.silk) return;
+    const strength = String(silkStrength(state.touched[i] ?? 0));
+    for (const element of [parts.casts[i], parts.beams[i]])
+      element?.setAttribute('opacity', strength);
+    parts.things[i]?.classList.toggle('torn', isTorn(state, i));
   });
+  scene.plan.locks?.forEach((lock, i) =>
+    parts.locks[i]?.classList.toggle('dark', isDark(scene, state, lock)),
+  );
   parts.door.classList.toggle('locked', !isOpen(scene, state));
   parts.sparks.forEach((spark, i) => spark.classList.toggle('collected', hasSpark(state, i)));
 

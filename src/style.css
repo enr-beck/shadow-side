@@ -29,6 +29,7 @@
   --spark: #ffffff;
   --red: #c2342b;
   --teal: #1f7a78;
+  --silk: #f4a9b8;
   --paper: #fff3d6;
   --page: #d8c49a;
   --crate: #c97b34;
@@ -50,6 +51,16 @@
   --area: #255a35;
   --shadow: #1f2b3a;
   --ledge: #49707a;
+}
+.morning {
+  --light-near: #fffdf0;
+  --light-middle: #ffe3d3;
+  --light-far: #f0b7b4;
+  --light-edge: #c993b4;
+  --scenery: #2f6f8f;
+  --area: #8a3f63;
+  --shadow: #2b2450;
+  --ledge: #6a5a94;
 }
 .night {
   --light-near: #fffbe6;
@@ -176,7 +187,7 @@ body:has(#game:not([hidden], .solved)) #update {
   padding-inline: 32px;
   font-size: 22px;
 }
-#scenes {
+.act {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
   gap: 10px;
@@ -552,6 +563,10 @@ body:has(#game:not([hidden], .solved)) #update {
 .scenery.front {
   opacity: 0.2;
 }
+.sun {
+  fill: var(--opening);
+  opacity: 0.6;
+}
 .moon {
   fill: var(--halo);
   opacity: 0.8;
@@ -648,6 +663,25 @@ body:has(#game:not([hidden], .solved)) #update {
 .thorns {
   fill: var(--red);
 }
+.silk {
+  fill: var(--silk);
+}
+.torn {
+  opacity: 0.35;
+}
+.keyhole {
+  fill: var(--red);
+}
+.keyhole circle {
+  fill: var(--paper);
+  stroke: var(--red);
+  stroke-width: 3;
+  stroke-dasharray: 6 4;
+}
+.keyhole.dark circle {
+  fill: var(--lock);
+  stroke-dasharray: none;
+}
 .book {
   fill: var(--teal);
 }
@@ -711,6 +745,9 @@ body:has(#game:not([hidden], .solved)) #update {
 }
 .to-door {
   fill: var(--shadow);
+}
+.to-lock {
+  fill: var(--red);
 }
 .to-spark {
   fill: var(--red);

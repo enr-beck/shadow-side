@@ -45,6 +45,7 @@ export const inputFor = ({ walk, jump, lamp }: Action, state: State, step: numbe
    tried) is only strong evidence that there is none. */
 const nearly = (s: State) =>
   [s.x / 14, s.y / 14, s.speed / 180, s.on, s.lampX / 30, s.lampY / 30, s.sparks]
+    .concat(s.touched.map(Math.ceil))
     .map(Math.trunc)
     .join();
 

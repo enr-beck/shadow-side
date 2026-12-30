@@ -6,14 +6,15 @@ export type Rect = readonly [number, number, number, number];
 export type Point = readonly [number, number];
 
 export interface Thing {
-  kind: 'crate' | 'book' | 'thorns';
+  /* The shadow of silk only carries for a moment */
+  kind: 'crate' | 'book' | 'thorns' | 'silk';
   /* Its shadow while the lamp is at its start */
   shadow: Rect;
   /* How much larger than the thing its shadow is. The further from the wall, the larger and faster. */
   scale: number;
 }
 /* Colours in src/style.css, scenery in src/backdrop.ts */
-export type Mood = 'evening' | 'forest' | 'night';
+export type Mood = 'evening' | 'forest' | 'night' | 'morning';
 export interface Plan {
   id: string;
   mood: Mood;
@@ -29,7 +30,11 @@ export interface Plan {
   things: readonly Thing[];
   /* All of them have to be collected before the door opens */
   sparks: readonly Point[];
+  /* The door is only open while there is a shadow on each of them */
+  locks?: readonly Point[];
 }
+/* So many scenes make an act */
+export const ACT = 10;
 
 export const SCENES = [
   {
@@ -200,6 +205,194 @@ export const SCENES = [
       [290, 200],
       [545, 445],
     ],
+  },
+  {
+    /* A shadow that carries, and another one that opens the door */
+    id: 'keyhole',
+    mood: 'morning',
+    lamp: [480, 110],
+    area: [260, 80, 700, 300],
+    ledges: [
+      [30, 430, 210, 24],
+      [740, 430, 190, 24],
+    ],
+    start: [60, 430],
+    door: [870, 430],
+    things: [
+      { kind: 'book', shadow: [380, 430, 110, 34], scale: 1.8 },
+      { kind: 'crate', shadow: [560, 250, 80, 80], scale: 1.4 },
+    ],
+    sparks: [],
+    locks: [[520, 230]],
+  },
+  {
+    id: 'silk',
+    mood: 'morning',
+    lamp: [480, 110],
+    area: [340, 80, 620, 200],
+    ledges: [
+      [20, 430, 170, 24],
+      [800, 330, 140, 24],
+    ],
+    start: [50, 430],
+    door: [885, 330],
+    things: [
+      { kind: 'silk', shadow: [370, 410, 110, 18], scale: 1.5 },
+      { kind: 'silk', shadow: [400, 380, 110, 18], scale: 2.1 },
+      { kind: 'silk', shadow: [590, 360, 110, 18], scale: 1.3 },
+    ],
+    sparks: [],
+  },
+  {
+    /* The lift is also the key: it has to go back down once the figure has left it */
+    id: 'return',
+    mood: 'morning',
+    lamp: [480, 90],
+    area: [380, 70, 580, 380],
+    ledges: [
+      [30, 460, 230, 24],
+      [700, 200, 230, 24],
+    ],
+    start: [60, 460],
+    door: [870, 200],
+    things: [{ kind: 'crate', shadow: [390, 460, 130, 40], scale: 1.85 }],
+    sparks: [],
+    locks: [[340, 440]],
+  },
+  {
+    /* Both locks at once, with shadows of different speeds. The book is also the step up to the door. */
+    id: 'pair',
+    mood: 'morning',
+    lamp: [480, 110],
+    area: [260, 80, 700, 320],
+    ledges: [
+      [20, 450, 620, 24],
+      [760, 300, 180, 24],
+    ],
+    start: [50, 450],
+    door: [880, 300],
+    things: [
+      { kind: 'crate', shadow: [180, 330, 90, 60], scale: 1.9 },
+      { kind: 'book', shadow: [560, 380, 110, 34], scale: 1.4 },
+    ],
+    sparks: [],
+    locks: [
+      [360, 180],
+      [640, 330],
+    ],
+  },
+  {
+    /* Only the thorns reach the lock, and there they bar the way. So first pass, then lower them. */
+    id: 'guard',
+    mood: 'forest',
+    lamp: [480, 110],
+    area: [280, 80, 680, 300],
+    ledges: [
+      [20, 430, 360, 24],
+      [560, 430, 380, 24],
+    ],
+    start: [50, 430],
+    door: [890, 430],
+    things: [
+      { kind: 'thorns', shadow: [560, 300, 60, 130], scale: 1.7 },
+      { kind: 'crate', shadow: [420, 430, 100, 30], scale: 1.25 },
+    ],
+    sparks: [],
+    locks: [[590, 370]],
+  },
+  {
+    /* The silk on the left only lasts for a quick way out and back, or has to be waited for */
+    id: 'embers',
+    mood: 'forest',
+    lamp: [480, 110],
+    area: [360, 80, 600, 180],
+    ledges: [[350, 460, 230, 24]],
+    start: [440, 460],
+    door: [530, 460],
+    things: [
+      { kind: 'silk', shadow: [190, 430, 130, 18], scale: 1.6 },
+      { kind: 'book', shadow: [650, 410, 110, 28], scale: 1.4 },
+    ],
+    sparks: [
+      [120, 330],
+      [850, 280],
+    ],
+  },
+  {
+    /* No silk lasts for the whole way up, so the figure changes from one to the other */
+    id: 'relay',
+    mood: 'evening',
+    lamp: [480, 90],
+    area: [380, 70, 580, 400],
+    ledges: [
+      [20, 480, 200, 24],
+      [740, 120, 200, 24],
+    ],
+    start: [50, 480],
+    door: [885, 120],
+    things: [
+      { kind: 'silk', shadow: [300, 480, 120, 18], scale: 1.6 },
+      { kind: 'silk', shadow: [470, 440, 120, 18], scale: 1.7 },
+      { kind: 'silk', shadow: [600, 400, 120, 18], scale: 1.6 },
+    ],
+    sparks: [],
+  },
+  {
+    /* The gate between the thorns moves with the crate, but faster */
+    id: 'gate',
+    mood: 'evening',
+    lamp: [480, 110],
+    area: [240, 80, 680, 260],
+    ledges: [
+      [20, 400, 180, 24],
+      [730, 400, 210, 24],
+    ],
+    start: [50, 400],
+    door: [890, 400],
+    things: [
+      { kind: 'crate', shadow: [240, 400, 130, 30], scale: 1.8 },
+      { kind: 'thorns', shadow: [560, 60, 56, 185], scale: 1.4 },
+      { kind: 'thorns', shadow: [560, 405, 56, 150], scale: 1.4 },
+    ],
+    sparks: [],
+  },
+  {
+    /* The only bridge is also the only key. Once it has torn, it takes a moment to come back. */
+    id: 'patience',
+    mood: 'night',
+    lamp: [480, 110],
+    area: [260, 80, 700, 280],
+    ledges: [
+      [20, 420, 250, 24],
+      [600, 420, 340, 24],
+    ],
+    start: [50, 420],
+    door: [890, 420],
+    things: [
+      { kind: 'silk', shadow: [390, 420, 120, 24], scale: 1.7 },
+      { kind: 'thorns', shadow: [640, 370, 60, 50], scale: 1.4 },
+    ],
+    sparks: [],
+    locks: [[270, 325]],
+  },
+  {
+    id: 'encore',
+    mood: 'night',
+    lamp: [480, 100],
+    area: [280, 70, 680, 380],
+    ledges: [
+      [20, 480, 160, 24],
+      [780, 160, 160, 24],
+    ],
+    start: [50, 480],
+    door: [885, 160],
+    things: [
+      { kind: 'crate', shadow: [240, 480, 120, 34], scale: 1.8 },
+      { kind: 'silk', shadow: [540, 340, 120, 18], scale: 1.4 },
+      { kind: 'thorns', shadow: [785, 70, 44, 90], scale: 1.6 },
+    ],
+    sparks: [[330, 180]],
+    locks: [[250, 460]],
   },
 ] as const satisfies readonly Plan[];
 

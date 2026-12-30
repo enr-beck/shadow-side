@@ -4,30 +4,37 @@ import { chosenLanguage, fillLanguageMenu, language, texts, useLanguage } from '
 import { arrange, buildPicture, calm } from './picture.ts';
 import { startServiceWorker, version } from './pwa.ts';
 import { begin, readScene } from './rules.ts';
-import { SCENES } from './scenes.ts';
+import { ACT, SCENES } from './scenes.ts';
 import { $ } from './view.ts';
 import { drawUnread } from './whats-new.ts';
 
 function drawScenes() {
   const solved = solvedScenes();
   $('progress').textContent = texts.start.progress(solved.length, SCENES.length);
-  $('scenes').replaceChildren(
-    ...SCENES.map((plan, i) => {
-      const { id } = plan;
-      const button = document.createElement('button');
-      const done = solved.includes(id);
-      button.type = 'button';
-      button.className = done ? 'done' : '';
-      const scene = readScene(plan);
-      arrange(buildPicture(button, scene, id), scene, begin(scene), calm());
-      const number = document.createElement('span');
-      number.textContent = String(i + 1);
-      button.append(number);
-      button.setAttribute('aria-label', texts.start.scene(i + 1, texts.scenes[id].name, done));
-      button.onclick = () => openScene(i);
-      return button;
-    }),
-  );
+  const buttons = SCENES.map((plan, i) => {
+    const { id } = plan;
+    const button = document.createElement('button');
+    const done = solved.includes(id);
+    button.type = 'button';
+    button.className = done ? 'done' : '';
+    const scene = readScene(plan);
+    arrange(buildPicture(button, scene, id), scene, begin(scene), calm());
+    const number = document.createElement('span');
+    number.textContent = String(i + 1);
+    button.append(number);
+    button.setAttribute('aria-label', texts.start.scene(i + 1, texts.scenes[id].name, done));
+    button.onclick = () => openScene(i);
+    return button;
+  });
+  $('scenes').replaceChildren();
+  for (let i = 0; i < buttons.length; i += ACT) {
+    const title = document.createElement('h2');
+    title.textContent = texts.start.act(i / ACT + 1);
+    const act = document.createElement('div');
+    act.className = 'act';
+    act.append(...buttons.slice(i, i + ACT));
+    $('scenes').append(title, act);
+  }
 }
 
 function drawStart() {

@@ -2,7 +2,7 @@
 import { expect, type Page, test } from '@playwright/test';
 import { LANGUAGES } from '../../src/lang/index.ts';
 import { hasSpark, WIDTH } from '../../src/rules.ts';
-import { SCENES } from '../../src/scenes.ts';
+import { ACT, SCENES } from '../../src/scenes.ts';
 import { solve } from '../solver.ts';
 import { expectToFit, KEY, watchErrors } from './helpers.ts';
 import { dragLamp, look, open, openScene, pass, playFirstScene, replay, until } from './play.ts';
@@ -39,21 +39,80 @@ test('the first scene can be solved and stays solved', async ({ page }) => {
   await expect(page.locator('#progress')).toHaveText(de.start.progress(0, SCENES.length));
 });
 
-test('all scenes can be solved one after the other', async ({ page }) => {
-  test.slow();
+for (let from = 0; from < SCENES.length; from += ACT) {
+  const act = from / ACT + 1;
+  test(`act ${act} can be solved one scene after the other`, async ({ page }) => {
+    test.slow();
+    await page.addInitScript(
+      ([key, ids]) => {
+        if (!localStorage.getItem(key)) localStorage.setItem(key, ids);
+      },
+      [KEY + 'solved', JSON.stringify(SCENES.slice(0, from).map(({ id }) => id))] as const,
+    );
+    await open(page);
+    await page.locator('#play').click();
+    for (const [offset, plan] of SCENES.slice(from, from + ACT).entries()) {
+      const i = from + offset;
+      await expect(page.locator('#scene')).toHaveText(
+        de.game.scene(i + 1, de.scenes[plan.id].name),
+      );
+      await replay(page, plan.id, solve(plan, true)!);
+      const last = i === SCENES.length - 1;
+      const endsAct = offset === ACT - 1;
+      await expect(message(page)).toHaveText(
+        last ? de.game.allSolved : endsAct ? de.game.actSolved(act) : de.game.solved,
+      );
+      await expect(page.locator('#next')).toBeFocused();
+      if (endsAct) await page.locator('#home').click();
+      else await page.keyboard.press('Enter');
+    }
+    await expect(page.locator('#progress')).toHaveText(
+      de.start.progress(from + ACT, SCENES.length),
+    );
+  });
+}
+
+test('the door is only open while there is a shadow on the lock', async ({ page }) => {
   await open(page);
-  await page.locator('#play').click();
-  for (const [i, plan] of SCENES.entries()) {
-    await expect(page.locator('#scene')).toHaveText(de.game.scene(i + 1, de.scenes[plan.id].name));
-    await replay(page, plan.id, solve(plan, true)!);
-    const last = i === SCENES.length - 1;
-    await expect(message(page)).toHaveText(last ? de.game.allSolved : de.game.solved);
-    await expect(page.locator('#next')).toBeFocused();
-    await page.keyboard.press('Enter');
-  }
-  await expect(page.locator('#progress')).toHaveText(
-    de.start.progress(SCENES.length, SCENES.length),
-  );
+  await expect(page.locator('#scenes h2')).toHaveText([de.start.act(1), de.start.act(2)]);
+  await openScene(page, 'keyhole');
+  const door = page.locator('#picture .door');
+  const lock = page.locator('#picture .keyhole');
+  const status = page.locator('#status');
+  await pass(page, 2);
+  await expect(door).toHaveClass(/locked/);
+  await expect(status).toHaveText(de.game.locks(0, 1));
+  await page.keyboard.down('ArrowRight');
+  await page.keyboard.down('ArrowDown');
+  for (let i = 0; i < 60 && (await status.textContent()) !== de.game.locks(1, 1); i++)
+    await pass(page, 2);
+  await expect(status).toHaveText(de.game.locks(1, 1));
+  await expect(lock).toHaveClass(/dark/);
+  await expect(door).not.toHaveClass(/locked/);
+  await page.keyboard.up('ArrowRight');
+  await page.keyboard.up('ArrowDown');
+  await page.keyboard.down('ArrowLeft');
+  await pass(page, 60);
+  await page.keyboard.up('ArrowLeft');
+  await expect(lock).not.toHaveClass(/dark/);
+  await expect(door).toHaveClass(/locked/);
+});
+
+test('silk tears under the figure and is whole again after a while', async ({ page }) => {
+  await open(page);
+  await openScene(page, 'embers');
+  const torn = page.locator('#picture .thing.torn');
+  await page.keyboard.down('a');
+  await until(page, 'at the edge', ({ x }) => x < 345);
+  await page.keyboard.press('Space');
+  await until(page, 'on the silk', ({ x, y }) => x < 300 && y === 430);
+  await page.keyboard.up('a');
+  await expect(torn).toHaveCount(0);
+  await until(page, 'falling', ({ y }) => y > 440);
+  await expect(torn).toHaveCount(1);
+  await until(page, 'back at the start', ({ y }) => y === 460);
+  await expect(message(page)).toHaveText(de.game.fall);
+  await expect(torn).toHaveCount(0);
 });
 
 test('after a fall, the figure is back at the start', async ({ page }) => {

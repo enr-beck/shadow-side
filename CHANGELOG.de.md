@@ -2,6 +2,19 @@
 
 Was sich für Spieler in Schattenseite ändert, die neueste Version zuerst. Das Spiel zeigt diese Datei unter „Was ist neu?“.
 
+## [0.1.6] - 2026-12-30 14:21 UTC - Akt 2
+
+### Neu
+
+- Akt 2 mit zehn neuen Szenen, vom Schlüsselloch bis zum großen Finale.
+- Schlösser an der Wand: Die Tür ist nur offen, solange ein Schatten darauf liegt.
+- Seide: Ihr Schatten trägt dich nur einen Moment.
+- Eine neue Stimmung: Morgen am Meer.
+
+### Geändert
+
+- Der Startbildschirm zeigt die Szenen nach Akten, und jeder Akt endet mit Applaus.
+
 ## [0.1.5] - 2026-12-30 14:04 UTC - Zwei Daumen genügen
 
 ### Geändert

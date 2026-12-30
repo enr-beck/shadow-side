@@ -17,5 +17,6 @@ One file per phase, created with the skill `new-phase`. Small changes need none.
 | No. | File | Goal | Status |
 |---|---|---|---|
 | 001 | [phase-001-prototype-into-src.md](phase-001-prototype-into-src.md) | Shadow Side replaces the example game | done |
-| 002 | [phase-002-more-scenes.md](phase-002-more-scenes.md) | Four more scenes with the existing shapes | in progress |
-| 003 | [phase-003-stage-makeover.md](phase-003-stage-makeover.md) | A real theatre: light, scenery, moods, movement, start screen | in progress |
+| 002 | [phase-002-more-scenes.md](phase-002-more-scenes.md) | Four more scenes with the existing shapes | done |
+| 003 | [phase-003-stage-makeover.md](phase-003-stage-makeover.md) | A real theatre: light, scenery, moods, movement, start screen | done |
+| 004 | [phase-004-second-act.md](phase-004-second-act.md) | Ten more scenes with locks and silk | in progress |

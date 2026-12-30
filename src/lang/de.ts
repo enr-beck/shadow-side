@@ -11,6 +11,7 @@ const de = {
     progress: (n: number, all: number) => `${n} von ${all} Szenen geschafft`,
     scene: (n: number, name: string, solved: boolean) =>
       solved ? `Szene ${n}: ${name}, geschafft` : `Szene ${n}: ${name}`,
+    act: (n: number) => `Akt ${n}`,
     version: (v: string) => `Version ${v}`,
   },
   game: {
@@ -18,6 +19,7 @@ const de = {
     scene: (n: number, name: string) => `${n}. ${name}`,
     stage: (name: string) => `Bühne: ${name}`,
     sparks: (n: number, all: number) => `Funken ${n} von ${all}`,
+    locks: (n: number, all: number) => `Schlösser ${n} von ${all}`,
     figurePad: 'Laufen, hoch: Springen',
     lampPad: 'Lampe',
     restart: 'Szene neu (R)',
@@ -25,6 +27,7 @@ const de = {
     fall: 'Abgestürzt! Noch einmal.',
     thorns: 'Autsch, Dornen! Noch einmal.',
     solved: 'Szene geschafft!',
+    actSolved: (n: number) => `Applaus! Akt ${n} ist geschafft.`,
     allSolved: 'Applaus! Das war die letzte Szene.',
   },
   help: {
@@ -36,6 +39,9 @@ const de = {
     shadows:
       'Schatten wandern immer entgegen der Lampe. Je weiter ein Gegenstand von der Wand entfernt hängt, desto schneller. Stehst du auf einem Schatten, trägt er dich mit. Von unten kannst du hindurchspringen.',
     sparks: 'Die Tür ist verschlossen, bis du alle Funken der Szene hast.',
+    locks:
+      'Hängt ein Schloss an der Wand, ist die Tür nur offen, solange ein Schatten darauf liegt.',
+    silk: 'Der Schatten von Seide trägt dich nur einen Moment, dann reißt sie. Kurz darauf ist sie wieder ganz.',
   },
   scenes: {
     push: {
@@ -72,6 +78,40 @@ const de = {
       hint: 'Der Dornenvorhang läuft vor dir her. Heb ihn an, bevor du ankommst.',
     },
     finale: { name: 'Schlussvorhang', hint: 'Alles zusammen: Aufzug, Dornen und Funken.' },
+    keyhole: {
+      name: 'Schlüsselloch',
+      hint: 'Die Tür ist nur offen, solange ein Schatten auf dem Schloss liegt.',
+    },
+    silk: { name: 'Seide', hint: 'Seide trägt dich nur einen Moment. Bleib nicht stehen.' },
+    return: {
+      name: 'Zurück auf Anfang',
+      hint: 'Der Aufzug ist auch der Schlüssel. Bist du oben, wird er unten gebraucht.',
+    },
+    pair: {
+      name: 'Zwei Schlösser',
+      hint: 'Beide zugleich, und jeder Schatten hat sein eigenes Tempo.',
+    },
+    guard: {
+      name: 'Dornenschloss',
+      hint: 'Nur die Dornen passen auf das Schloss. Überleg dir, auf welcher Seite du dann stehst.',
+    },
+    embers: {
+      name: 'Eilige Funken',
+      hint: 'Links trägt dich nur Seide. Hol den Funken und dreh sofort um.',
+    },
+    relay: {
+      name: 'Staffellauf',
+      hint: 'Keine Seide hält bis ganz nach oben. Steig rechtzeitig um.',
+    },
+    gate: { name: 'Dornentor', hint: 'Zwischen den Dornen ist eine Lücke, und auch sie wandert.' },
+    patience: {
+      name: 'Geduld',
+      hint: 'Eine Brücke und ein Schlüssel, aber beides ist dieselbe Seide.',
+    },
+    encore: {
+      name: 'Großes Finale',
+      hint: 'Seide, Schloss und Dornen. Oben zählt, welchen Weg die Lampe zurück nimmt.',
+    },
   },
   changelog: {
     title: 'Was ist neu?',

@@ -2,6 +2,21 @@
 
 What players notice in Shadow Side, newest version first. The game shows this file under “What’s new?”, and [CHANGELOG.de.md](CHANGELOG.de.md) to players who use it in German. The rules for new entries are in [CLAUDE.md](CLAUDE.md).
 
+## [0.1.6] - 2026-12-30 14:21 UTC - Act 2
+
+<!-- highlight -->
+
+### Added
+
+- Act 2 with ten new scenes, from the keyhole to the grand finale. ([#8](https://github.com/enr-beck/shadow-side/pull/8))
+- Locks on the wall: the door is only open while a shadow lies on them. ([#8](https://github.com/enr-beck/shadow-side/pull/8))
+- Silk: its shadow only carries you for a moment. ([#8](https://github.com/enr-beck/shadow-side/pull/8))
+- A new mood: morning by the sea. ([#8](https://github.com/enr-beck/shadow-side/pull/8))
+
+### Changed
+
+- The start screen shows the scenes in acts, and every act ends with applause. ([#8](https://github.com/enr-beck/shadow-side/pull/8))
+
 ## [0.1.5] - 2026-12-30 14:04 UTC - Two thumbs are enough
 
 ### Changed

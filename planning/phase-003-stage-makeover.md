@@ -26,11 +26,12 @@ Out of scope: rules, controls, timing and the layout of the scenes.
 - [x] Browser tests for curtain, landing and the lamp on the start screen
 - [x] Both changelogs
 - [x] `README.md` still right
-- [ ] Enrico has looked at it on a computer and on a real phone
+- [x] Enrico has looked at it on a computer and on a real phone
 
 ## Status log
 
 - 2026-12-30: Phase created from six proposals that Enrico chose together. With a processor slowed down four times, a picture still takes the usual 16.7 ms in a simulated phone, as before the change.
+- 2026-12-30: Enrico tried it on a computer and on a real phone. Two problems in landscape format are fixed.
 
 ## Open items
 
