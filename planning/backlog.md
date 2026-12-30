@@ -10,7 +10,6 @@ Format: `- [ ] **Short title** (origin): what and why, in 1–3 sentences; open 
 - [ ] **Timing** (prototype): the solver reacts faster than people, so all scenes have to be tried by hand.
 - [ ] **More shapes** (prototype): slopes or round objects would need a different collision.
 - [ ] **Pendulum** (ideas 2026-12-30): a thing that swings on its strings, and the lamp moves the whole swing. Tried in a copy, the solver finds a way. Brings waiting into the game, so better for a third act.
-- [ ] **Prompter** (ideas 2026-12-30): after several falls, a clearer hint, and on request a pale figure that shows the first seconds of a way.
 - [ ] **Workshop** (ideas 2026-12-30): players build their own scenes and send them as a link that contains the whole scene. The solver checks them first. The largest idea, worthwhile with more kinds of shadows.
 
 ## Done and discarded
@@ -18,3 +17,4 @@ Format: `- [ ] **Short title** (origin): what and why, in 1–3 sentences; open 
 - [x] **Bring the prototype into `src/`** (prototype) → Phase 001
 - [x] **Phone in portrait format** (prototype): the camera follows the figure → Phase 001
 - [x] **Stars** and **Sound** (ideas 2026-12-30) → Phase 005
+- [x] **Prompter** (ideas 2026-12-30) → Phase 006

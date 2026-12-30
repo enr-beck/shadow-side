@@ -2,6 +2,13 @@
 
 Was sich für Spieler in Schattenseite ändert, die neueste Version zuerst. Das Spiel zeigt diese Datei unter „Was ist neu?“.
 
+## [0.1.10] - 2026-12-30 22:35 UTC - Hilfe vom Souffleur
+
+### Neu
+
+- Nach drei missglückten Versuchen in einer Szene flüstert dir der Souffleur einen deutlicheren Tipp zu.
+- Auf Wunsch macht dir dann eine blasse Figur den Anfang vor. Sobald du selbst spielst, bist du wieder dran.
+
 ## [0.1.9] - 2026-12-30 15:57 UTC - Ein Tusch zum Schluss
 
 ### Geändert

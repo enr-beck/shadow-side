@@ -316,6 +316,18 @@ body:has(#game:not([hidden], .solved)) #update {
   margin-bottom: 12px;
   scroll-margin: 8px;
 }
+#prompter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 16px;
+}
+#tip {
+  margin: 0;
+}
+#show-way {
+  flex: none;
+}
 /* The theatre around a picture: folds of the curtain at the sides, a valance and a floor with footlights.
    It never covers the picture, because the figure can be anywhere on it. */
 .stage {
@@ -474,6 +486,51 @@ body:has(#game:not([hidden], .solved)) #update {
   .pad {
     padding: 4px;
     font-size: 15px;
+  }
+}
+
+/* Where there is room, the prompter takes the place of the hint */
+@media not (((orientation: portrait) and (max-width: 600px)) or ((orientation: landscape) and (max-height: 500px) and (pointer: coarse))) {
+  #hint:has(+ #field > #prompter:not([hidden])) {
+    display: none;
+  }
+  #field:has(> #prompter:not([hidden])) {
+    grid-template: 'prompter prompter' 'stage stage' 'figure lamp' / 1fr 1fr;
+  }
+  #prompter {
+    grid-area: prompter;
+  }
+}
+/* On a phone, it would push the pads off the screen, so it lies on the stage until something moves */
+@media ((orientation: portrait) and (max-width: 600px)) or ((orientation: landscape) and (max-height: 500px) and (pointer: coarse)) {
+  #prompter {
+    z-index: 1;
+    grid-area: stage;
+    align-self: end;
+    justify-self: center;
+    max-width: 560px;
+    margin: 12px;
+    padding: 6px 6px 6px 14px;
+    border-radius: 10px;
+    background: var(--veil);
+    color: var(--veil-ink);
+    font-size: 15px;
+    line-height: 1.3;
+    pointer-events: none;
+  }
+  #show-way {
+    pointer-events: auto;
+    color: var(--ink);
+  }
+  #game:is(.moving, .solved) #prompter {
+    display: none;
+  }
+}
+@media (orientation: portrait) and (max-width: 600px) {
+  #prompter {
+    flex-direction: column;
+    margin: 20px 12px;
+    padding: 8px 12px;
   }
 }
 
@@ -770,6 +827,10 @@ body:has(#game:not([hidden], .solved)) #update {
   stroke: var(--figure);
   stroke-width: 6;
   stroke-linecap: round;
+}
+/* The prompter shows how it is done */
+.pale .figure {
+  opacity: 0.5;
 }
 .ink {
   fill: var(--figure);

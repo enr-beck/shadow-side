@@ -1,18 +1,11 @@
 /* Searches for a way to the door, for npm test and the browser tests. */
-import { begin, hasSpark, type Input, readScene, type State, tick } from '../src/rules.ts';
+import { type Action, ACTION, inputFor } from '../src/prompter.ts';
+import { begin, hasSpark, readScene, type State, tick } from '../src/rules.ts';
 import type { Plan } from '../src/scenes.ts';
 
-/* Every action lasts this many steps */
-export const ACTION = 8;
 /* The search gives up after this many positions. It needs about a thousand. */
 const LIMIT = 200_000;
 
-export interface Action {
-  walk: -1 | 0 | 1;
-  jump: boolean;
-  /* Direction of the lamp, as with the arrow keys */
-  lamp: readonly [number, number];
-}
 /* An action and where it leads */
 export interface Turn {
   action: Action;
@@ -33,14 +26,6 @@ const LAMP = [
   [0, 1],
 ] as const;
 
-/* What the arrow keys do in src/game.ts */
-export const inputFor = ({ walk, jump, lamp }: Action, state: State, step: number): Input => ({
-  walk,
-  jump: jump && step === 0,
-  lampX: state.lampX + lamp[0] * 40,
-  lampY: state.lampY + lamp[1] * 40,
-});
-
 /* Positions that are nearly the same count as one. So a solution is certain, but "null" (all positions
    tried) is only strong evidence that there is none. */
 const nearly = (s: State) =>
@@ -58,7 +43,8 @@ function toGo({ sparks, door }: Plan, state: State) {
   return Math.hypot(door[0] - state.x, door[1] - state.y);
 }
 
-export function solve(plan: Plan, moveLamp: boolean): Turn[] | null {
+/* from: where the search starts, if not at the start of the scene */
+export function solve(plan: Plan, moveLamp: boolean, from?: State): Turn[] | null {
   const scene = readScene(plan);
   const actions: Action[] = [];
   for (const walk of [1, 0, -1] as const)
@@ -74,7 +60,7 @@ export function solve(plan: Plan, moveLamp: boolean): Turn[] | null {
     (shelves[shelf] ??= []).push(entry);
     lowest = Math.min(lowest, shelf);
   };
-  add({ state: begin(scene), length: 0 });
+  add({ state: from ?? begin(scene), length: 0 });
   for (let tried = 0; lowest < shelves.length;) {
     const entry = shelves[lowest]?.pop();
     if (!entry) {

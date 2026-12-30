@@ -37,6 +37,13 @@ const en: Texts = {
     actSolved: (n) => `Applause! Act ${n} is complete.`,
     allSolved: 'Applause! That was the last scene.',
   },
+  prompter: {
+    offer: 'The prompter helps you.',
+    show: 'Show the start',
+    stop: 'Play yourself',
+    showing: 'This is how it starts …',
+    yourTurn: 'Your turn!',
+  },
   help: {
     title: 'How to play',
     move: 'Walk with A and D and jump with W or the space bar, or swipe with your left thumb on the left pad: sideways, the figure walks for as long as you keep the thumb there, and upwards, it jumps.',
@@ -49,69 +56,109 @@ const en: Texts = {
     locks: 'If there is a lock on the wall, the door is only open while a shadow lies on it.',
     silk: 'The shadow of silk only carries you for a moment, then it tears. Shortly after, it is whole again.',
     star: 'There is a golden star in every scene. The door does not need it, but it only counts if you take it through the door.',
+    prompter:
+      'If you fail several times in a scene, the prompter whispers a clearer hint to you. If you like, a pale figure shows you how to start.',
   },
   scenes: {
     push: {
       name: 'The lamp pushes',
       hint: 'The jump is too far. Drag the lamp to the left, and the shadow moves to the right.',
+      tip: 'Jump onto the shadow of the book and stay there. Drag the lamp all the way to the left, and it carries you across. From its right edge, jump to the door.',
     },
-    lift: { name: 'Lift', hint: 'Lamp down, shadow up. Stand on it and ride along.' },
+    lift: {
+      name: 'Lift',
+      hint: 'Lamp down, shadow up. Stand on it and ride along.',
+      tip: 'Jump onto the shadow of the crate. Drag the lamp to the left first and then down, and you ride up to the right. Once you are level with the door, jump across.',
+    },
     tempo: {
       name: 'Two speeds',
       hint: 'The crate hangs far in front and its shadow is fast. The book hangs close to the wall and hardly moves.',
+      tip: 'Drag the lamp down a little, or the book hangs too low. Jump onto the crate and ride to the right by dragging the lamp to the left. From the book, jump to the door.',
     },
     thorns: {
       name: 'Thorns',
       hint: 'Thorns cast a shadow too, and it is dangerous. Get it out of the way.',
+      tip: 'Drag the lamp down until the thorns hang so high that you can walk below them. After that, the book helps you across the last gap.',
     },
     sparks: {
       name: 'Three sparks',
       hint: 'The door only opens once you have collected all sparks.',
+      tip: 'Stand on the crate and drag the lamp all the way down to reach the spark in the middle. Up there, drag it to the right, and the crate carries you to the left one. The book takes you to the right one.',
     },
     fan: {
       name: 'The fan',
       hint: 'Three shadows in one heap, but each has its own speed. Pull them apart.',
+      tip: 'Jump across both books and onto the crate at the very top. Only then drag the lamp all the way to the left: the crate is the fastest and carries you right up to the door.',
     },
     island: {
       name: 'Tide of thorns',
       hint: 'The thorns are too wide to jump over. But they cannot get everywhere.',
+      tip: 'Drag the lamp to the left, and the thorns flow to the right. Follow them and jump onto the platform. Now drag the lamp all the way to the right, and the thorns pass below you.',
     },
     dive: {
       name: 'Leap into the void',
       hint: 'There is nothing below to catch you. Not yet.',
+      tip: 'Jump off to the right and drag the lamp up at once. The crate sinks and catches you down by the spark. Drag the lamp to the left, and it carries you to the door.',
     },
     curtain: {
       name: 'Raise the curtain',
       hint: 'The curtain of thorns runs ahead of you. Lift it before you arrive.',
+      tip: 'Ride the crate to the right and stop shortly before the other side. Then drag the lamp down: the curtain rises faster than the crate, and you get through below it.',
     },
-    finale: { name: 'Final curtain', hint: 'Everything together: lift, thorns and sparks.' },
-    keyhole: { name: 'Keyhole', hint: 'The door is only open while a shadow lies on the lock.' },
-    silk: { name: 'Silk', hint: 'Silk only carries you for a moment. Do not stand still.' },
+    finale: {
+      name: 'Final curtain',
+      hint: 'Everything together: lift, thorns and sparks.',
+      tip: 'Ride the crate up to the first spark. Let it sink again and ride to the right to the second one. Then drag the lamp all the way down: the thorns rise out of the way, and the book takes you to the door.',
+    },
+    keyhole: {
+      name: 'Keyhole',
+      hint: 'The door is only open while a shadow lies on the lock.',
+      tip: 'Ride across on the book, as in the first scene. Once you are at the door, drag the lamp to the right and down a little until the shadow of the crate covers the lock.',
+    },
+    silk: {
+      name: 'Silk',
+      hint: 'Silk only carries you for a moment. Do not stand still.',
+      tip: 'Drag the lamp to the right a little first, and the cloths are closer together. Then run without a break: onto the first cloth, onto the last one, to the door.',
+    },
     return: {
       name: 'Back to the beginning',
       hint: 'The lift is also the key. Once you are at the top, it is needed at the bottom.',
+      tip: 'Ride up on the crate and jump to the door. Then drag the lamp back up and to the right a little until the crate lies on the lock at the bottom.',
     },
-    pair: { name: 'Two locks', hint: 'Both at once, and each shadow has its own speed.' },
+    pair: {
+      name: 'Two locks',
+      hint: 'Both at once, and each shadow has its own speed.',
+      tip: 'Get on the book and drag the lamp down. Then drag it to the left a little until there is a shadow on both locks. Leave it there and jump from the book to the door.',
+    },
     guard: {
       name: 'Lock of thorns',
       hint: 'Only the thorns fit the lock. Think about which side you will be on then.',
+      tip: 'Jump across and drag the lamp down until you fit through below the thorns. Once you are on the right side, drag it back up until the thorns lie on the lock.',
     },
     embers: {
       name: 'Hasty sparks',
       hint: 'On the left, only silk carries you. Get the spark and turn back at once.',
+      tip: 'Jump onto the silk, from its left edge up to the spark, and run back at once. You reach the right spark with a jump from the book, best with the lamp further to the left.',
     },
     relay: {
       name: 'Relay race',
       hint: 'No silk lasts all the way to the top. Change over in time.',
+      tip: 'Jump from the first cloth straight onto the second, and only drag the lamp down there. All cloths rise together. Jump onto the third before yours tears, and from there to the door.',
     },
     gate: {
       name: 'Gate of thorns',
       hint: 'There is a gap between the thorns, and it wanders too.',
+      tip: 'Ride the crate to the right and keep the lamp at its height. The crate is faster than the gate. Once you are close enough, jump from its right edge through the gap.',
     },
-    patience: { name: 'Patience', hint: 'One bridge and one key, but both are the same silk.' },
+    patience: {
+      name: 'Patience',
+      hint: 'One bridge and one key, but both are the same silk.',
+      tip: 'Jump onto the silk and drag the lamp down. The thorns rise too, and you get through below them. On the other side, wait until the silk is whole again and drag the lamp to the right until its shadow lies on the lock.',
+    },
     encore: {
       name: 'Grand finale',
       hint: 'Silk, lock and thorns. At the top, it matters which way the lamp goes back.',
+      tip: 'Ride the crate up to the spark and jump across the silk to the door. There, drag the lamp to the right a little first and then up until the crate lies on the lock. That way, the thorns come down next to you.',
     },
   },
   changelog: {

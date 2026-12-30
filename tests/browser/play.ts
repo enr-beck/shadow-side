@@ -1,9 +1,10 @@
 /* Plays on the page. The time of the page stands still and only passes here, so that a slow computer does
    not change what happens. */
 import { expect, type Page } from '@playwright/test';
+import { ACTION } from '../../src/prompter.ts';
 import { begin, FIGURE_WIDTH, HEIGHT, readScene, STEP } from '../../src/rules.ts';
 import { type SceneId, SCENES } from '../../src/scenes.ts';
-import { ACTION, type Turn } from '../solver.ts';
+import type { Turn } from '../solver.ts';
 
 /* A picture of the page, in milliseconds. Playwright's clock always uses this value. */
 const PICTURE = 16;

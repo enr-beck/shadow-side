@@ -11,6 +11,7 @@ import {
   newer,
   parseChangelog,
 } from '../src/changelog.ts';
+import { ACTION, inputFor, readWay, WAYS } from '../src/prompter.ts';
 import { preferredLanguage } from '../src/i18n.ts';
 import { LANGUAGES } from '../src/lang/index.ts';
 import {
@@ -26,8 +27,8 @@ import {
 import { buildFinale, FINALE_RATE } from '../src/finale.ts';
 import { MUSIC, noteToHertz } from '../src/music.ts';
 import { hasReason, newEntries, reminder, TEXTS } from '../scripts/website-reminder.ts';
-import { ACT, type Plan, SCENES } from '../src/scenes.ts';
-import { ACTION, inputFor, solve } from './solver.ts';
+import { ACT, type Plan, type SceneId, SCENES } from '../src/scenes.ts';
+import { solve } from './solver.ts';
 
 const root = new URL('../', import.meta.url);
 const read = (file: string) => readFileSync(new URL(file, root), 'utf8');
@@ -145,6 +146,16 @@ const read = (file: string) => readFileSync(new URL(file, root), 'utf8');
     assert.ok(!state.star, `${plan.id}: the star hangs on the usual way`);
     const withStar = { ...plan, sparks: [...plan.sparks, plan.star] };
     assert.ok(solve(withStar, true), `${plan.id}: the star cannot be reached`);
+    /* What the prompter shows: only the start, and the rest has to be possible from there */
+    let shown = begin(scene);
+    for (const action of readWay(WAYS[plan.id as SceneId]))
+      for (let i = 0; i < ACTION; i++) {
+        shown = tick(scene, shown, inputFor(action, shown, i));
+        assert.ok(!shown.lost && !shown.solved, `${plan.id}: the prompter goes too far`);
+      }
+    assert.ok(shown.on >= 0, `${plan.id}: the prompter stops in the air`);
+    assert.ok(!shown.star, `${plan.id}: the prompter gives the star away`);
+    assert.ok(solve(plan, true, shown), `${plan.id}: the prompter leads into a dead end`);
   }
 }
 

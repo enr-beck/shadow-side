@@ -79,6 +79,11 @@
       </div>
       <p id="hint"></p>
       <div id="field">
+        <!-- Takes the place of the hint after several falls -->
+        <div id="prompter" hidden>
+          <p id="tip"></p>
+          <button type="button" id="show-way"></button>
+        </div>
         <div id="stage" class="stage">
           <div id="picture" tabindex="0" role="img"></div>
           <!-- Close when the scene is solved, open for the next one -->
@@ -119,6 +124,7 @@
         <p data-t="help.locks"></p>
         <p data-t="help.silk"></p>
         <p data-t="help.star"></p>
+        <p data-t="help.prompter"></p>
       </details>
     </main>
 

@@ -209,6 +209,74 @@ test('after a fall, the figure is back at the start', async ({ page }) => {
   await expect(message(page)).toBeHidden();
 });
 
+/* Walks off the first ledge until the figure is back at the start */
+async function fall(page: Page) {
+  await page.keyboard.down('d');
+  await until(page, 'falling', ({ y }) => y > 500);
+  await page.keyboard.up('d');
+  await until(page, 'back at the start', ({ x }) => x === first.start[0]);
+}
+
+test('after several failed attempts, the prompter has a clearer hint and shows the start', async ({
+  page,
+  isMobile,
+}) => {
+  await open(page);
+  await openScene(page, 'push');
+  const prompter = page.locator('#prompter');
+  const button = page.locator('#show-way');
+  const pale = page.locator('#picture.pale');
+  await fall(page);
+  /* Starting over without having tried anything does not count, but giving up does */
+  await page.keyboard.press('r');
+  await dragLamp(page, -50);
+  await pass(page, 10);
+  await page.keyboard.press('r');
+  await expect(prompter).toBeHidden();
+  await expect(page.locator('#hint')).toHaveText(de.scenes.push.hint);
+  await fall(page);
+  await expect(message(page)).toHaveText(`${de.game.fall} ${de.prompter.offer}`);
+  await expect(page.locator('#tip')).toHaveText(de.scenes.push.tip);
+  await expect(page.locator('#hint')).toBeVisible({ visible: isMobile });
+  await expectToFit(page);
+  if (isMobile)
+    for (const id of ['show-way', 'picture', 'figure-pad', 'lamp-pad'])
+      await expect(page.locator(`#${id}`)).toBeInViewport({ ratio: 1 });
+
+  await button.click();
+  await expect(pale).toHaveCount(1);
+  await expect(message(page)).toHaveText(de.prompter.showing);
+  await expect(button).toHaveText(de.prompter.stop);
+  await expect(button).toBeVisible({ visible: !isMobile });
+  await until(page, 'carried by the shadow', ({ x, lampX }) => x > 600 && lampX === 260);
+  await until(page, 'back at the start', ({ x }) => x === first.start[0]);
+  await expect(message(page)).toHaveText(de.prompter.yourTurn);
+  await expect(pale).toHaveCount(0);
+  await expect(button).toHaveText(de.prompter.show);
+  expect(await look(page)).toMatchObject({ y: 410, lampX: 480, lampY: 110 });
+
+  /* Whoever starts to play takes over at once, from the start */
+  await button.click();
+  await until(page, 'on its way', ({ x }) => x > 150);
+  await page.keyboard.down('a');
+  await pass(page, 5);
+  await page.keyboard.up('a');
+  await expect(pale).toHaveCount(0);
+  expect((await look(page)).x).toBeLessThan(first.start[0]);
+
+  /* It stays until the scene is solved */
+  await page.locator('#home').click();
+  await openScene(page, 'lift');
+  await expect(prompter).toBeHidden();
+  await page.locator('#home').click();
+  await openScene(page, 'push');
+  await expect(prompter).toBeVisible();
+  await playFirstScene(page);
+  await page.locator('#home').click();
+  await openScene(page, 'push');
+  await expect(prompter).toBeHidden();
+});
+
 test('the shadow of thorns is deadly', async ({ page }) => {
   await open(page);
   await openScene(page, 'thorns');
@@ -529,7 +597,21 @@ test.describe('on a phone', () => {
     for (const id of ['picture', 'figure-pad', 'lamp-pad'])
       await expect(page.locator(`#${id}`)).toBeInViewport({ ratio: 1 });
     expect((await view(page))[2]).toBeCloseTo(WIDTH, -1);
+    /* The stage takes all the room between the pads */
+    expect((await page.locator('#stage').boundingBox())!.width).toBeGreaterThan(500);
     await expectToFit(page);
+
+    /* The prompter lies on the stage and gives way once the figure walks */
+    for (let i = 0; i < 3; i++) await fall(page);
+    await expect(page.locator('#show-way')).toBeInViewport({ ratio: 1 });
+    for (const id of ['picture', 'figure-pad', 'lamp-pad'])
+      await expect(page.locator(`#${id}`)).toBeInViewport({ ratio: 1 });
+    await page.locator('#show-way').tap();
+    await expect(page.locator('#picture.pale')).toHaveCount(1);
+    await expect(page.locator('#prompter')).toBeHidden();
+    await page.locator('#figure-pad').tap();
+    await expect(page.locator('#picture.pale')).toHaveCount(0);
+    await expect(page.locator('#prompter')).toBeVisible();
   });
 });
 

@@ -2,6 +2,13 @@
 
 What players notice in Shadow Side, newest version first. The game shows this file under “What’s new?”, and [CHANGELOG.de.md](CHANGELOG.de.md) to players who use it in German. The rules for new entries are in [CLAUDE.md](CLAUDE.md).
 
+## [0.1.10] - 2026-12-30 22:35 UTC - Help from the prompter
+
+### Added
+
+- After three failed attempts at a scene, the prompter whispers a clearer hint to you. ([#16](https://github.com/enr-beck/shadow-side/pull/16))
+- If you like, a pale figure then shows you how to start. As soon as you play yourself, it is your turn again. ([#16](https://github.com/enr-beck/shadow-side/pull/16))
+
 ## [0.1.9] - 2026-12-30 15:57 UTC - A flourish at the end
 
 ### Changed
