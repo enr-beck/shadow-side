@@ -275,8 +275,8 @@ body:has(#game:not([hidden], .solved)) #update {
 #stage {
   grid-area: stage;
   justify-self: center;
-  /* The rest of the page is 300px high, frame included. 76px are the frame at the sides. */
-  width: min(100%, (100svh - 300px) * 16 / 9 + 76px);
+  /* The rest of the page is 240px high, frame included. 76px are the frame at the sides. */
+  width: min(100%, (100svh - 240px) * 16 / 9 + 76px);
 }
 /* The fibres of the paper lie over the picture and never move, so they cost no time */
 :is(#picture, #hero-picture) {
@@ -294,6 +294,9 @@ body:has(#game:not([hidden], .solved)) #update {
 #walk,
 #jump {
   touch-action: none;
+}
+/* The whole page of the game: a finger that lands next to the stage must not select the texts around it */
+#game {
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
@@ -336,6 +339,15 @@ body:has(#game:not([hidden], .solved)) #update {
     display: none;
   }
 }
+#help {
+  margin-top: 16px;
+}
+/* Keeps the help away from the thumb on the buttons for walking */
+@media not ((hover: hover) and (pointer: fine)) {
+  #help {
+    margin-top: 72px;
+  }
+}
 /* A phone in portrait format: a higher stage, of which only a part fits. src/stage.ts moves the camera. */
 @media (orientation: portrait) and (max-width: 600px) {
   .stage {
@@ -347,6 +359,13 @@ body:has(#game:not([hidden], .solved)) #update {
       54px 24px,
       64px 14px,
       auto;
+  }
+  /* Below the two buttons, all three do not fit next to each other */
+  #status {
+    order: 1;
+  }
+  #status:empty {
+    display: none;
   }
   #stage {
     width: 100%;
@@ -473,9 +492,6 @@ body:has(#game:not([hidden], .solved)) #update {
   border-color: transparent;
   background: var(--lock);
   color: var(--figure);
-}
-#help {
-  margin-top: 16px;
 }
 #help summary {
   padding: 8px 0;

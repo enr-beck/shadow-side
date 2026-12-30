@@ -54,6 +54,8 @@
       <p class="bar">
         <button type="button" id="home" data-t="game.home"></button>
         <span id="status" role="status"></span>
+        <!-- Up here, no thumb hits it by mistake while walking -->
+        <button type="button" id="restart" data-t="game.restart"></button>
       </p>
       <h2 id="scene"></h2>
       <p id="hint"></p>
@@ -77,7 +79,6 @@
         </div>
         <button type="button" class="go" id="jump" data-t="game.jump"></button>
       </div>
-      <button type="button" id="restart" data-t="game.restart"></button>
       <details id="help">
         <summary data-t="help.title"></summary>
         <p data-t="help.move"></p>
