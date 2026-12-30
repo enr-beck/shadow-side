@@ -57,7 +57,26 @@
         <!-- Up here, no thumb hits it by mistake while walking -->
         <button type="button" id="restart" data-t="game.restart"></button>
       </p>
-      <h2 id="scene"></h2>
+      <div class="bar title">
+        <h2 id="scene"></h2>
+        <div class="switches">
+          <button type="button" id="sound" data-label="game.sound">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path class="full" d="M3 9.5h4l5-4.5v14l-5-4.5H3z" />
+              <path class="on" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11" />
+              <path class="off" d="M16 9.5l5 5M21 9.5l-5 5" />
+            </svg>
+          </button>
+          <button type="button" id="music" data-label="game.music">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path class="full" d="M4.5 17.5a2.5 2 0 1 0 5 0a2.5 2 0 1 0-5 0" />
+              <path class="full" d="M14.5 15.5a2.5 2 0 1 0 5 0a2.5 2 0 1 0-5 0" />
+              <path d="M9.5 17.5V6.5l10-2v11" />
+              <path class="off" d="M3 3l18 18" />
+            </svg>
+          </button>
+        </div>
+      </div>
       <p id="hint"></p>
       <div id="field">
         <div id="stage" class="stage">
@@ -99,6 +118,7 @@
         <p data-t="help.sparks"></p>
         <p data-t="help.locks"></p>
         <p data-t="help.silk"></p>
+        <p data-t="help.star"></p>
       </details>
     </main>
 

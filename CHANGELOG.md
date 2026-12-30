@@ -2,6 +2,18 @@
 
 What players notice in Shadow Side, newest version first. The game shows this file under “What’s new?”, and [CHANGELOG.de.md](CHANGELOG.de.md) to players who use it in German. The rules for new entries are in [CLAUDE.md](CLAUDE.md).
 
+## [0.1.8] - 2026-12-30 14:58 UTC - Golden stars and a music box
+
+<!-- highlight -->
+
+### Added
+
+- A golden star in every scene, in a place that is hard to reach. Take it through the door, and it is yours. ([#10](https://github.com/enr-beck/shadow-side/pull/10))
+- The start screen shows which stars you are still missing. ([#10](https://github.com/enr-beck/shadow-side/pull/10))
+- Sounds for the figure, the lamp and everything that happens on the stage, with applause at the end. ([#10](https://github.com/enr-beck/shadow-side/pull/10))
+- A music box that plays a little faster or slower in every mood. ([#10](https://github.com/enr-beck/shadow-side/pull/10))
+- Two buttons next to the name of the scene switch sounds and music off. ([#10](https://github.com/enr-beck/shadow-side/pull/10))
+
 ## [0.1.7] - 2026-12-30 14:44 UTC - More room for the lock
 
 ### Fixed

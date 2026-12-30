@@ -20,3 +20,4 @@ One file per phase, created with the skill `new-phase`. Small changes need none.
 | 002 | [phase-002-more-scenes.md](phase-002-more-scenes.md) | Four more scenes with the existing shapes | done |
 | 003 | [phase-003-stage-makeover.md](phase-003-stage-makeover.md) | A real theatre: light, scenery, moods, movement, start screen | done |
 | 004 | [phase-004-second-act.md](phase-004-second-act.md) | Ten more scenes with locks and silk | in progress |
+| 005 | [phase-005-stars-and-sound.md](phase-005-stars-and-sound.md) | A golden star in every scene, sounds and a music box | in progress |

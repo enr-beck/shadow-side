@@ -29,7 +29,7 @@ test('the first scene can be solved and stays solved', async ({ page }) => {
   await expectToFit(page);
 
   await page.reload();
-  await expect(page.locator('#progress')).toHaveText(de.start.progress(1, SCENES.length));
+  await expect(page.locator('#progress')).toContainText(de.start.progress(1, SCENES.length));
   await expect(page.locator('#scenes .done')).toHaveCount(1);
   await page.locator('#play').click();
   await expect(page.locator('#scene')).toHaveText(de.game.scene(2, de.scenes.lift.name));
@@ -66,7 +66,7 @@ for (let from = 0; from < SCENES.length; from += ACT) {
       if (endsAct) await page.locator('#home').click();
       else await page.keyboard.press('Enter');
     }
-    await expect(page.locator('#progress')).toHaveText(
+    await expect(page.locator('#progress')).toContainText(
       de.start.progress(from + ACT, SCENES.length),
     );
   });
@@ -96,6 +96,74 @@ test('the door is only open while there is a shadow on the lock', async ({ page 
   await page.keyboard.up('ArrowLeft');
   await expect(lock).not.toHaveClass(/dark/);
   await expect(door).toHaveClass(/locked/);
+});
+
+test('a star counts once it is taken through the door, and stays won', async ({ page }) => {
+  await open(page);
+  await openScene(page, 'push');
+  const star = page.locator('#picture .gold-star');
+  await expect(star).not.toHaveClass(/owned/);
+  await replay(page, 'push', solve({ ...first, sparks: [first.star] }, true)!);
+  await expect(star).toHaveClass(/collected/);
+  await expect(message(page)).toHaveText(`${de.game.solved} ${de.game.withStar}`);
+  await page.locator('#next').click();
+  await replay(page, 'lift', solve(SCENES[1], true)!);
+  await expect(message(page)).toHaveText(de.game.solved);
+
+  await page.reload();
+  await expect(page.locator('#progress')).toContainText(de.start.stars(1, SCENES.length));
+  await expect(page.locator('#scenes .done i')).toHaveCount(2);
+  await expect(page.locator('#scenes .starred')).toHaveCount(1);
+  await openScene(page, 'push');
+  await expect(star).toHaveClass(/owned/);
+  await replay(page, 'push', solve(first, true)!);
+  await page.locator('#home').click();
+  await expect(page.locator('#scenes .starred')).toHaveCount(1);
+});
+
+test('sounds and music start with a scene and can be switched off', async ({ page }) => {
+  await page.addInitScript(() => {
+    const count = (what: string) => {
+      const { dataset } = document.documentElement;
+      dataset[what] = String(Number(dataset[what] ?? 0) + 1);
+    };
+    const start = Reflect.get(AudioBufferSourceNode.prototype, 'start') as (
+      ...when: (number | undefined)[]
+    ) => void;
+    AudioBufferSourceNode.prototype.start = function (...when) {
+      count(this.loop ? 'tunes' : 'noises');
+      start.apply(this, when);
+    };
+  });
+  const heard = (what: 'tunes' | 'noises') =>
+    page.evaluate((key) => Number(document.documentElement.dataset[key] ?? 0), what);
+  const jump = async () => {
+    const before = await heard('noises');
+    await page.keyboard.press('Space');
+    await until(page, 'in the air', ({ y }) => y < 380);
+    await until(page, 'landed', ({ y }) => y === 410);
+    return (await heard('noises')) - before;
+  };
+  await open(page);
+  expect(await heard('tunes')).toBe(0);
+  await openScene(page, 'push');
+  await expect.poll(() => heard('tunes')).toBe(1);
+  expect(await jump()).toBeGreaterThan(0);
+
+  for (const id of ['sound', 'music']) {
+    const button = page.locator(`#${id}`);
+    await expect(button).toHaveAttribute('aria-pressed', 'true');
+    await button.click();
+    await expect(button).toHaveAttribute('aria-pressed', 'false');
+  }
+  expect(await jump()).toBe(0);
+  await page.reload();
+  await openScene(page, 'push');
+  await expect(page.locator('#music')).toHaveAttribute('aria-pressed', 'false');
+  expect(await jump()).toBe(0);
+  expect(await heard('tunes')).toBe(0);
+  await page.locator('#music').click();
+  await expect.poll(() => heard('tunes')).toBe(1);
 });
 
 test('silk tears under the figure and is whole again after a while', async ({ page }) => {

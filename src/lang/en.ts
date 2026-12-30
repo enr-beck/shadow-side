@@ -11,7 +11,9 @@ const en: Texts = {
     play: 'Play',
     language: 'Language',
     progress: (n, all) => `${n} of ${all} scenes solved`,
-    scene: (n, name, solved) => (solved ? `Scene ${n}: ${name}, solved` : `Scene ${n}: ${name}`),
+    stars: (n, all) => `${n} of ${all} stars`,
+    scene: (n, name, solved, star) =>
+      `Scene ${n}: ${name}` + (solved ? `, solved, star ${star ? 'won' : 'still missing'}` : ''),
     act: (n) => `Act ${n}`,
     version: (v) => `Version ${v}`,
   },
@@ -21,6 +23,9 @@ const en: Texts = {
     stage: (name) => `Stage: ${name}`,
     sparks: (n, all) => `Sparks ${n} of ${all}`,
     locks: (n, all) => `Locks ${n} of ${all}`,
+    star: 'Star collected',
+    sound: 'Sounds',
+    music: 'Music',
     figurePad: 'Walk, up: jump',
     lampPad: 'Lamp',
     restart: 'Restart scene (R)',
@@ -28,6 +33,7 @@ const en: Texts = {
     fall: 'You fell! Try again.',
     thorns: 'Ouch, thorns! Try again.',
     solved: 'Scene solved!',
+    withStar: 'With the star!',
     actSolved: (n) => `Applause! Act ${n} is complete.`,
     allSolved: 'Applause! That was the last scene.',
   },
@@ -42,6 +48,7 @@ const en: Texts = {
     sparks: 'The door is locked until you have all sparks of the scene.',
     locks: 'If there is a lock on the wall, the door is only open while a shadow lies on it.',
     silk: 'The shadow of silk only carries you for a moment, then it tears. Shortly after, it is whole again.',
+    star: 'There is a golden star in every scene. The door does not need it, but it only counts if you take it through the door.',
   },
   scenes: {
     push: {

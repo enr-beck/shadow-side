@@ -7,6 +7,8 @@ import {
   clamp,
   hasSpark,
   isDark,
+  isTorn,
+  LAMP_SPEED,
   readScene,
   type Scene,
   type State,
@@ -15,6 +17,7 @@ import {
 } from './rules.ts';
 import { ACT, type SceneId, SCENES } from './scenes.ts';
 import { buildStage, drawStage, onStage, pixel, seesAll } from './stage.ts';
+import { hum, isOn, play, soundFor, type Switch, toggle } from './sound.ts';
 import { load, save } from './store.ts';
 import { $, show } from './view.ts';
 
@@ -67,10 +70,13 @@ let frame = 0;
 let last: number | null = null;
 let rest = 0;
 
-export function solvedScenes(): SceneId[] {
-  const saved = load('solved');
+function savedScenes(key: 'solved' | 'stars'): SceneId[] {
+  const saved = load(key);
   return Array.isArray(saved) ? SCENES.map((s) => s.id).filter((id) => saved.includes(id)) : [];
 }
+export const solvedScenes = () => savedScenes('solved');
+/* The scenes whose star is won */
+export const starredScenes = () => savedScenes('stars');
 
 /* The scene after the current one, null after the last */
 export const sceneAfter = () => (index < SCENES.length - 1 ? index + 1 : null);
@@ -83,6 +89,7 @@ function drawStatus() {
   const status = [
     all ? texts.game.sparks(found, all) : '',
     locks.length ? texts.game.locks(dark, locks.length) : '',
+    state.star ? texts.game.star : '',
   ]
     .filter(Boolean)
     .join(' · ');
@@ -144,15 +151,37 @@ function step() {
   });
   if (state.on < 0 && state.speed < 0) jump = 0;
   if (!wantsCalm.matches) sway(before, walk !== 0);
+  const strides = Math.floor(pose.stride / Math.PI);
   pose.walking = walk !== 0;
   if (walk) {
     pose.face = walk;
     pose.stride += STEP * 12;
     $('message').textContent = '';
   }
+  if (Math.floor(pose.stride / Math.PI) > strides && state.on >= 0) play('step');
+  listen(before);
   drawStatus();
   if (state.lost) $('message').textContent = texts.game[state.lost];
   if (state.solved) finish();
+}
+
+/* Plays the sounds for whatever has just happened */
+function listen(before: State) {
+  if (state.lost) {
+    hum(0);
+    play('lost');
+    return;
+  }
+  hum(Math.hypot(state.lampX - before.lampX, state.lampY - before.lampY) / (LAMP_SPEED * STEP));
+  if (state.on < 0 && state.speed < 0 && before.speed >= 0) play('jump');
+  if (before.on < 0 && state.on >= 0 && before.speed > SOFT) play('land');
+  if (state.sparks !== before.sparks) play('spark');
+  if (state.star && !before.star) play('star');
+  if (scene.things.some((_, i) => isTorn(state, i) && !isTorn(before, i))) play('tear');
+  for (const lock of scene.plan.locks ?? []) {
+    const dark = isDark(scene, state, lock);
+    if (dark !== isDark(scene, before, lock)) play(dark ? 'lock' : 'unlock');
+  }
 }
 
 /* What moves about the figure only for the eye */
@@ -167,6 +196,8 @@ function sway(before: State, walks: boolean) {
 function finish() {
   const { id } = SCENES[index] ?? SCENES[0];
   save('solved', [...new Set([...solvedScenes(), id])]);
+  if (state.star) save('stars', [...new Set([...starredScenes(), id])]);
+  hum(0);
   const isLast = sceneAfter() === null;
   const endsAct = (index + 1) % ACT === 0;
   $('message').textContent = isLast
@@ -174,6 +205,8 @@ function finish() {
     : endsAct
       ? texts.game.actSolved((index + 1) / ACT)
       : texts.game.solved;
+  if (state.star) $('message').textContent += ` ${texts.game.withStar}`;
+  play(endsAct ? 'act' : 'solved');
   $('next').textContent = isLast ? texts.game.home : texts.game.next;
   /* src/style.css then shows the button, and the notice about a new version again */
   $('game').classList.add('solved');
@@ -203,7 +236,8 @@ export function openScene(i: number) {
   $('scene').textContent = texts.game.scene(i + 1, name);
   $('hint').textContent = hint;
   $('picture').setAttribute('aria-label', texts.game.stage(name));
-  buildStage(scene);
+  buildStage(scene, starredScenes().includes(plan.id));
+  soundFor(plan.mood);
   show('game');
   startAgain();
   /* On a phone in landscape format, the stage alone fills the screen */
@@ -219,6 +253,7 @@ function startAgain() {
 }
 
 export function leaveScene() {
+  soundFor(null);
   show('start');
   checkTime();
 }
@@ -346,7 +381,20 @@ function prepareLamp(element: HTMLElement, isPad: boolean) {
   element.oncontextmenu = (e) => e.preventDefault();
 }
 
+function prepareSwitch(which: Switch) {
+  const button = $(which);
+  const draw = () => button.setAttribute('aria-pressed', String(isOn(which)));
+  button.onclick = () => {
+    toggle(which);
+    draw();
+    $('picture').focus({ preventScroll: true });
+  };
+  draw();
+}
+
 export function prepareGame() {
+  prepareSwitch('sound');
+  prepareSwitch('music');
   addEventListener('keydown', onKey);
   addEventListener('keyup', (e) => held.delete(keyOf(e)));
   /* Whatever is let go of in another window is not reported here */

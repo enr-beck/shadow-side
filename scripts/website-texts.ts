@@ -38,11 +38,11 @@ export const texts: Record<LanguageId, WebsiteTexts> = {
       },
       {
         title: 'Zum Ausprobieren',
-        text: 'Nach einem Sturz stehst du sofort wieder am Anfang der Szene. Ein kurzer Hinweis sagt dir, worum es geht.',
+        text: 'Nach einem Sturz stehst du sofort wieder am Anfang der Szene. Wer mehr will, holt sich in jeder Szene den goldenen Stern.',
       },
       {
         title: 'Ein richtiges Theater',
-        text: 'Vorhang, Holzboden und gemalte Kulissen aus Papier. Für jede geschaffte Szene fällt der Vorhang.',
+        text: 'Vorhang, Holzboden und gemalte Kulissen aus Papier. Dazu spielt eine Spieluhr, und für jede geschaffte Szene fällt der Vorhang.',
       },
       {
         title: 'Auch auf dem Handy und ohne Netz',
@@ -82,11 +82,11 @@ export const texts: Record<LanguageId, WebsiteTexts> = {
       },
       {
         title: 'Made for trying things out',
-        text: 'After a fall, you are back at the start of the scene at once. A short hint tells you what it is about.',
+        text: 'After a fall, you are back at the start of the scene at once. If you want more, get the golden star in every scene.',
       },
       {
         title: 'A real theatre',
-        text: 'A curtain, a wooden floor and painted scenery made of paper. The curtain falls for every scene you solve.',
+        text: 'A curtain, a wooden floor and painted scenery made of paper. A music box plays along, and the curtain falls for every scene you solve.',
       },
       {
         title: 'On your phone and offline, too',

@@ -1,5 +1,13 @@
 /* The stage: the picture of the current scene with the camera and the markers at its edges. */
-import { arrange, buildPicture, KEYHOLE, type Picture, type Pose, star } from './picture.ts';
+import {
+  arrange,
+  buildPicture,
+  goldStar,
+  KEYHOLE,
+  type Picture,
+  type Pose,
+  star,
+} from './picture.ts';
 import {
   clamp,
   FIGURE_WIDTH,
@@ -28,6 +36,7 @@ const MARKERS = {
   ),
   door: marker('to-door', '<path d="M-11 9V-2a7 7 0 0 1 14 0V9z"/>'),
   spark: marker('to-spark', `<g transform="translate(-4 0)">${star(8)}</g>`),
+  star: marker('to-star', `<g transform="translate(-4 0)">${goldStar(11)}</g>`),
   lock: marker('to-lock', `<path transform="translate(-4 -1)" d="${KEYHOLE}"/>`),
 };
 
@@ -37,14 +46,17 @@ let markers: Element[] = [];
 let cameraX = 0;
 let visible = WIDTH;
 
-export function buildStage(scene: Scene) {
-  const { sparks, locks = [] } = scene.plan;
+/* owned: the star of this scene was already won earlier */
+export function buildStage(scene: Scene, owned: boolean) {
+  const { sparks, locks = [], star } = scene.plan;
   const extra =
     MARKERS.door +
     sparks.map(() => MARKERS.spark).join('') +
     locks.map(() => MARKERS.lock).join('') +
+    (star ? MARKERS.star : '') +
     MARKERS.lamp;
   picture = buildPicture($('picture'), scene, 'stage', extra);
+  picture.goldStar?.classList.toggle('owned', owned);
   markers = [...picture.svg.querySelectorAll('.marker')];
 }
 
@@ -72,6 +84,7 @@ export function drawStage(scene: Scene, state: State, pose: Pose, passed: number
       y: lock[1],
       needed: !isDark(scene, state, lock),
     })),
+    ...(plan.star ? [{ x: plan.star[0], y: plan.star[1], needed: !state.star }] : []),
     { x: lampX, y: lampY, needed: true },
   ];
   markers.forEach((element, i) => {

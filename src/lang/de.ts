@@ -9,8 +9,10 @@ const de = {
     play: 'Spielen',
     language: 'Sprache',
     progress: (n: number, all: number) => `${n} von ${all} Szenen geschafft`,
-    scene: (n: number, name: string, solved: boolean) =>
-      solved ? `Szene ${n}: ${name}, geschafft` : `Szene ${n}: ${name}`,
+    stars: (n: number, all: number) => `${n} von ${all} Sternen`,
+    scene: (n: number, name: string, solved: boolean, star: boolean) =>
+      `Szene ${n}: ${name}` +
+      (solved ? `, geschafft, Stern ${star ? 'geholt' : 'fehlt noch'}` : ''),
     act: (n: number) => `Akt ${n}`,
     version: (v: string) => `Version ${v}`,
   },
@@ -20,6 +22,9 @@ const de = {
     stage: (name: string) => `Bühne: ${name}`,
     sparks: (n: number, all: number) => `Funken ${n} von ${all}`,
     locks: (n: number, all: number) => `Schlösser ${n} von ${all}`,
+    star: 'Stern geholt',
+    sound: 'Geräusche',
+    music: 'Musik',
     figurePad: 'Laufen, hoch: Springen',
     lampPad: 'Lampe',
     restart: 'Szene neu (R)',
@@ -27,6 +32,7 @@ const de = {
     fall: 'Abgestürzt! Noch einmal.',
     thorns: 'Autsch, Dornen! Noch einmal.',
     solved: 'Szene geschafft!',
+    withStar: 'Mit Stern!',
     actSolved: (n: number) => `Applaus! Akt ${n} ist geschafft.`,
     allSolved: 'Applaus! Das war die letzte Szene.',
   },
@@ -42,6 +48,7 @@ const de = {
     locks:
       'Hängt ein Schloss an der Wand, ist die Tür nur offen, solange ein Schatten darauf liegt.',
     silk: 'Der Schatten von Seide trägt dich nur einen Moment, dann reißt sie. Kurz darauf ist sie wieder ganz.',
+    star: 'In jeder Szene hängt ein goldener Stern. Die Tür braucht ihn nicht, aber er zählt nur, wenn du mit ihm durch die Tür gehst.',
   },
   scenes: {
     push: {
