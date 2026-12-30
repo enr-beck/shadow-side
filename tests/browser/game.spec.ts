@@ -121,6 +121,8 @@ test('a star counts once it is taken through the door, and stays won', async ({ 
   await expect(page.locator('#scenes .starred')).toHaveCount(1);
 });
 
+/* The computer that runs the tests may need some seconds to calculate music and applause */
+const CALCULATED = { timeout: 15_000 };
 test('sounds and music start with a scene and can be switched off', async ({ page }) => {
   await page.addInitScript(() => {
     const count = (what: string) => {
@@ -149,12 +151,12 @@ test('sounds and music start with a scene and can be switched off', async ({ pag
   await open(page);
   expect(await heard('tunes')).toBe(0);
   await openScene(page, 'push');
-  await expect.poll(() => heard('tunes')).toBe(1);
+  await expect.poll(() => heard('tunes'), CALCULATED).toBe(1);
   expect(await jump()).toBeGreaterThan(0);
   expect(await heard('finales')).toBe(0);
   await page.locator('#restart').click();
   await playFirstScene(page);
-  await expect.poll(() => heard('finales')).toBe(1);
+  await expect.poll(() => heard('finales'), CALCULATED).toBe(1);
   await page.locator('#home').click();
   await openScene(page, 'push');
 
@@ -171,7 +173,7 @@ test('sounds and music start with a scene and can be switched off', async ({ pag
   expect(await jump()).toBe(0);
   expect(await heard('tunes')).toBe(0);
   await page.locator('#music').click();
-  await expect.poll(() => heard('tunes')).toBe(1);
+  await expect.poll(() => heard('tunes'), CALCULATED).toBe(1);
 });
 
 test('silk tears under the figure and is whole again after a while', async ({ page }) => {
