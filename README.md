@@ -35,6 +35,7 @@ Every push is checked, and every pull request also for whether the texts for the
 | `src/main.ts` | Start screen with the list of scenes, and entry point |
 | `src/scenes.ts`, `src/rules.ts` | The scenes as data, and the rules in steps of 1/60 s |
 | `src/game.ts`, `src/stage.ts` | The game on the page with its time and all input, and the stage with its camera and markers |
+| `src/prompter.ts` | The start of a way through every scene, which the pale figure shows |
 | `src/picture.ts`, `src/backdrop.ts` | The drawing of a scene, also for the small pictures, and the painted scenery behind it |
 | `src/hero.ts`, `src/confetti.ts` | The small stage on the start screen, and the confetti |
 | `src/art/` | Tiles for valance, floor and paper |
@@ -53,7 +54,7 @@ Every push is checked, and every pull request also for whether the texts for the
 | `planning/` | Goal and phases, backlog, known problems of the environment |
 | `planning/prototype/` | The first playable version, a single page in German, and the check of its levels |
 
-**Adding a scene:** add it in `src/scenes.ts` with one of the moods, and its name and hint in all files of `src/lang/`. An act always has as many scenes as `ACT` says. Hang its star in a place that is hard to reach and not on the usual way. `npm test` then reports if a scene or its star cannot be solved, or if it can be solved without moving the lamp. The solver reacts faster than people, so also play it yourself.
+**Adding a scene:** add it in `src/scenes.ts` with one of the moods, and its name, hint and clearer tip in all files of `src/lang/`. The start of a way for the prompter goes into `src/prompter.ts`. An act always has as many scenes as `ACT` says. Hang its star in a place that is hard to reach and not on the usual way. `npm test` then reports if a scene or its star cannot be solved, if it can be solved without moving the lamp, or if the prompter leads nowhere. The solver reacts faster than people, so also play it yourself.
 
 **Adding a language:** copy `src/lang/en.ts`, translate it, add a manifest in `public`, and add the language in `src/lang/index.ts`. The type check and `npm test` report anything missing. “What’s new?” then shows the English changelog.
 

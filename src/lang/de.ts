@@ -36,6 +36,13 @@ const de = {
     actSolved: (n: number) => `Applaus! Akt ${n} ist geschafft.`,
     allSolved: 'Applaus! Das war die letzte Szene.',
   },
+  prompter: {
+    offer: 'Der Souffleur hilft dir.',
+    show: 'Anfang zeigen',
+    stop: 'Selbst spielen',
+    showing: 'So fängt es an …',
+    yourTurn: 'Jetzt du!',
+  },
   help: {
     title: 'So geht es',
     move: 'Laufe mit A und D und springe mit W oder der Leertaste, oder wische mit dem linken Daumen im linken Feld: zur Seite läuft die Figur, solange du den Daumen dort hältst, nach oben springt sie.',
@@ -49,75 +56,109 @@ const de = {
       'Hängt ein Schloss an der Wand, ist die Tür nur offen, solange ein Schatten darauf liegt.',
     silk: 'Der Schatten von Seide trägt dich nur einen Moment, dann reißt sie. Kurz darauf ist sie wieder ganz.',
     star: 'In jeder Szene hängt ein goldener Stern. Die Tür braucht ihn nicht, aber er zählt nur, wenn du mit ihm durch die Tür gehst.',
+    prompter:
+      'Kommst du in einer Szene mehrmals nicht weiter, flüstert dir der Souffleur einen deutlicheren Tipp zu. Auf Wunsch macht dir eine blasse Figur den Anfang vor.',
   },
   scenes: {
     push: {
       name: 'Die Lampe schiebt',
       hint: 'Der Sprung ist zu weit. Zieh die Lampe nach links, dann wandert der Schatten nach rechts.',
+      tip: 'Spring auf den Schatten des Buchs und bleib darauf stehen. Zieh die Lampe ganz nach links, und er trägt dich hinüber. Von seinem rechten Rand springst du zur Tür.',
     },
-    lift: { name: 'Aufzug', hint: 'Lampe runter, Schatten rauf. Stell dich drauf und fahr mit.' },
+    lift: {
+      name: 'Aufzug',
+      hint: 'Lampe runter, Schatten rauf. Stell dich drauf und fahr mit.',
+      tip: 'Spring auf den Schatten der Kiste. Zieh die Lampe erst nach links und dann nach unten, so fährst du nach rechts oben. Auf der Höhe der Tür springst du hinüber.',
+    },
     tempo: {
       name: 'Zwei Tempi',
       hint: 'Die Kiste hängt weit vorn und ihr Schatten ist schnell. Das Buch hängt nah an der Wand und bleibt fast stehen.',
+      tip: 'Zieh die Lampe ein Stück nach unten, sonst hängt das Buch zu tief. Spring auf die Kiste und fahr nach rechts, indem du die Lampe nach links ziehst. Vom Buch aus springst du zur Tür.',
     },
     thorns: {
       name: 'Dornen',
       hint: 'Auch Dornen werfen Schatten, und der ist gefährlich. Schaff ihn aus dem Weg.',
+      tip: 'Zieh die Lampe nach unten, bis die Dornen so hoch hängen, dass du darunter durchlaufen kannst. Danach hilft dir das Buch über die letzte Lücke.',
     },
     sparks: {
       name: 'Drei Funken',
       hint: 'Die Tür geht erst auf, wenn du alle Funken eingesammelt hast.',
+      tip: 'Stell dich auf die Kiste und zieh die Lampe ganz nach unten, dann erreichst du den Funken in der Mitte. Zieh sie oben nach rechts, und die Kiste trägt dich zum linken. Zum rechten bringt dich das Buch.',
     },
     fan: {
       name: 'Der Fächer',
       hint: 'Drei Schatten auf einem Haufen, aber jeder hat sein eigenes Tempo. Zieh sie auseinander.',
+      tip: 'Spring über die beiden Bücher bis auf die Kiste ganz oben. Zieh die Lampe erst dann ganz nach links: Die Kiste ist am schnellsten und trägt dich bis vor die Tür.',
     },
     island: {
       name: 'Dornenflut',
       hint: 'Die Dornen sind zu breit für einen Sprung. Aber sie kommen nicht überall hin.',
+      tip: 'Zieh die Lampe nach links, dann strömen die Dornen nach rechts. Lauf ihnen hinterher und spring auf das Podest. Zieh die Lampe nun ganz nach rechts, und die Dornen fließen unter dir vorbei.',
     },
     dive: {
       name: 'Sprung ins Leere',
       hint: 'Unten ist nichts, was dich auffängt. Noch nicht.',
+      tip: 'Spring nach rechts ab und zieh die Lampe sofort nach oben. Dann sinkt die Kiste und fängt dich unten beim Funken auf. Zieh die Lampe nach links, und sie trägt dich zur Tür.',
     },
     curtain: {
       name: 'Vorhang hoch',
       hint: 'Der Dornenvorhang läuft vor dir her. Heb ihn an, bevor du ankommst.',
+      tip: 'Fahr auf der Kiste nach rechts und halte kurz vor dem Ziel an. Zieh die Lampe dann nach unten: Der Vorhang steigt schneller als die Kiste, und du kommst unter ihm durch.',
     },
-    finale: { name: 'Schlussvorhang', hint: 'Alles zusammen: Aufzug, Dornen und Funken.' },
+    finale: {
+      name: 'Schlussvorhang',
+      hint: 'Alles zusammen: Aufzug, Dornen und Funken.',
+      tip: 'Fahr mit der Kiste hoch zum ersten Funken. Lass sie wieder sinken und fahr nach rechts zum zweiten. Zieh die Lampe dann ganz nach unten: Die Dornen steigen aus dem Weg, und über das Buch kommst du zur Tür.',
+    },
     keyhole: {
       name: 'Schlüsselloch',
       hint: 'Die Tür ist nur offen, solange ein Schatten auf dem Schloss liegt.',
+      tip: 'Fahr wie in der ersten Szene mit dem Buch hinüber. Bist du vor der Tür, zieh die Lampe nach rechts und etwas nach unten, bis der Schatten der Kiste das Schloss verdeckt.',
     },
-    silk: { name: 'Seide', hint: 'Seide trägt dich nur einen Moment. Bleib nicht stehen.' },
+    silk: {
+      name: 'Seide',
+      hint: 'Seide trägt dich nur einen Moment. Bleib nicht stehen.',
+      tip: 'Zieh die Lampe zuerst ein Stück nach rechts, dann liegen die Tücher näher beieinander. Lauf dann ohne Pause: auf das erste Tuch, auf das letzte, zur Tür.',
+    },
     return: {
       name: 'Zurück auf Anfang',
       hint: 'Der Aufzug ist auch der Schlüssel. Bist du oben, wird er unten gebraucht.',
+      tip: 'Fahr mit der Kiste nach oben und spring zur Tür. Zieh die Lampe dann wieder nach oben und ein Stück nach rechts, bis die Kiste unten auf dem Schloss liegt.',
     },
     pair: {
       name: 'Zwei Schlösser',
       hint: 'Beide zugleich, und jeder Schatten hat sein eigenes Tempo.',
+      tip: 'Steig auf das Buch und zieh die Lampe nach unten. Zieh sie dann etwas nach links, bis auf beiden Schlössern ein Schatten liegt. Lass sie dort und spring vom Buch zur Tür.',
     },
     guard: {
       name: 'Dornenschloss',
       hint: 'Nur die Dornen passen auf das Schloss. Überleg dir, auf welcher Seite du dann stehst.',
+      tip: 'Spring hinüber und zieh die Lampe nach unten, bis du unter den Dornen durchpasst. Stehst du auf der rechten Seite, zieh sie wieder nach oben, bis die Dornen auf dem Schloss liegen.',
     },
     embers: {
       name: 'Eilige Funken',
       hint: 'Links trägt dich nur Seide. Hol den Funken und dreh sofort um.',
+      tip: 'Spring auf die Seide, von ihrem linken Rand hoch zum Funken und lauf sofort zurück. Den rechten Funken erreichst du mit einem Sprung vom Buch, am besten mit der Lampe weiter links.',
     },
     relay: {
       name: 'Staffellauf',
       hint: 'Keine Seide hält bis ganz nach oben. Steig rechtzeitig um.',
+      tip: 'Spring vom ersten Tuch gleich auf das zweite und zieh erst dort die Lampe nach unten. Alle Tücher steigen zusammen. Spring auf das dritte, bevor deines reißt, und von dort zur Tür.',
     },
-    gate: { name: 'Dornentor', hint: 'Zwischen den Dornen ist eine Lücke, und auch sie wandert.' },
+    gate: {
+      name: 'Dornentor',
+      hint: 'Zwischen den Dornen ist eine Lücke, und auch sie wandert.',
+      tip: 'Fahr auf der Kiste nach rechts und lass die Lampe dabei auf ihrer Höhe. Die Kiste ist schneller als das Tor. Bist du nah genug, spring von ihrem rechten Rand durch die Lücke.',
+    },
     patience: {
       name: 'Geduld',
       hint: 'Eine Brücke und ein Schlüssel, aber beides ist dieselbe Seide.',
+      tip: 'Spring auf die Seide und zieh die Lampe nach unten. Dann steigen auch die Dornen, und du kommst darunter durch. Warte drüben, bis die Seide wieder ganz ist, und zieh die Lampe nach rechts, bis ihr Schatten auf dem Schloss liegt.',
     },
     encore: {
       name: 'Großes Finale',
       hint: 'Seide, Schloss und Dornen. Oben zählt, welchen Weg die Lampe zurück nimmt.',
+      tip: 'Fahr mit der Kiste hoch zum Funken und spring über die Seide zur Tür. Zieh die Lampe dort erst ein wenig nach rechts und dann nach oben, bis die Kiste auf dem Schloss liegt. So kommen die Dornen neben dir herunter.',
     },
   },
   changelog: {

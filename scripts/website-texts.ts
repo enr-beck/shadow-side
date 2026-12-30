@@ -38,7 +38,7 @@ export const texts: Record<LanguageId, WebsiteTexts> = {
       },
       {
         title: 'Zum Ausprobieren',
-        text: 'Nach einem Sturz stehst du sofort wieder am Anfang der Szene. Wer mehr will, holt sich in jeder Szene den goldenen Stern.',
+        text: 'Nach einem Sturz stehst du sofort wieder am Anfang der Szene. Kommst du nicht weiter, flüstert dir der Souffleur einen Tipp zu. Wer mehr will, holt sich in jeder Szene den goldenen Stern.',
       },
       {
         title: 'Ein richtiges Theater',
@@ -82,7 +82,7 @@ export const texts: Record<LanguageId, WebsiteTexts> = {
       },
       {
         title: 'Made for trying things out',
-        text: 'After a fall, you are back at the start of the scene at once. If you want more, get the golden star in every scene.',
+        text: 'After a fall, you are back at the start of the scene at once. If you get stuck, the prompter whispers a hint to you. If you want more, get the golden star in every scene.',
       },
       {
         title: 'A real theatre',

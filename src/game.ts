@@ -2,10 +2,12 @@
 import { celebrate, stopCelebrating } from './confetti.ts';
 import { texts } from './i18n.ts';
 import { calm, type Pose } from './picture.ts';
+import { ACTION, inputFor, readWay, WAYS } from './prompter.ts';
 import {
   begin,
   clamp,
   hasSpark,
+  type Input,
   isDark,
   isTorn,
   LAMP_SPEED,
@@ -49,6 +51,12 @@ const JUMP_WAY = 24;
 const SWIPE = 250;
 /* The right pad is smaller than the area of the lamp, so there the lamp moves further than the thumb */
 const LAMP_GEAR = 1.6;
+/* After so many failed attempts at a scene, the prompter helps */
+const ATTEMPTS = 3;
+/* The pale figure moves at this speed, so that everybody can follow, and stands still at the end for this
+   many steps */
+const SLOW = 0.5;
+const PAUSE = 36;
 const wantsCalm = matchMedia('(prefers-reduced-motion: reduce)');
 
 let index = 0;
@@ -62,6 +70,15 @@ const held = new Map<string, Action>();
 let jump = 0;
 /* Seconds since the fall */
 let fallen = 0;
+
+interface Shown {
+  way: ReturnType<typeof readWay>;
+  steps: number;
+}
+/* Failed attempts at each scene since the page was opened, until it is solved */
+const attempts = new Map<SceneId, number>();
+/* What the pale figure does, and how many steps of it have passed. null while the player plays. */
+let shown: Shown | null = null;
 
 /* The intro is over */
 let ready = false;
@@ -97,6 +114,30 @@ function drawStatus() {
   if ($('status').textContent !== status) $('status').textContent = status;
 }
 
+/* What the player does */
+function heldInput(): Input {
+  const doing = new Set(held.values());
+  const axis = (less: Action, more: Action) =>
+    (Number(doing.has(more)) - Number(doing.has(less))) as -1 | 0 | 1;
+  const lampX = axis('lampLeft', 'lampRight');
+  const lampY = axis('lampUp', 'lampDown');
+  if (lampX || lampY) target = null;
+  jump -= STEP;
+  return {
+    walk: axis('left', 'right'),
+    jump: jump > 0,
+    lampX: target ? target.x : state.lampX + lampX * 40,
+    lampY: target ? target.y : state.lampY + lampY * 40,
+  };
+}
+
+/* What the pale figure does */
+function shownInput(show: Shown): Input {
+  const action = show.way[Math.floor(show.steps / ACTION)];
+  if (!action) throw new Error('The prompter has nothing left to show');
+  return inputFor(action, state, show.steps++ % ACTION);
+}
+
 /* Time only passes in an unsolved scene that is on the screen, and never during the intro. */
 function checkTime() {
   const runs = ready && !document.hidden && !$('game').hidden && !state.solved;
@@ -117,7 +158,7 @@ function onFrame(now: number) {
   frame = requestAnimationFrame(onFrame);
   const passed = last === null ? 0 : clamp((now - last) / 1000, 0, LONGEST);
   last = now;
-  rest += passed;
+  rest += shown ? passed * SLOW : passed;
   /* The tolerance keeps rounding errors from delaying a step by a whole picture */
   while (rest > STEP - 1e-6 && frame) {
     rest -= STEP;
@@ -133,35 +174,38 @@ function step() {
     if (fallen > VANISH) restart();
     return;
   }
-  const doing = new Set(held.values());
-  const axis = (less: Action, more: Action) =>
-    (Number(doing.has(more)) - Number(doing.has(less))) as -1 | 0 | 1;
-  const walk = axis('left', 'right');
-  const lampX = axis('lampLeft', 'lampRight');
-  const lampY = axis('lampUp', 'lampDown');
-  if (lampX || lampY) target = null;
-
+  if (shown && shown.steps >= shown.way.length * ACTION) {
+    /* The time of the scene stands still here, otherwise silk could tear */
+    hum(0);
+    pose.walking = false;
+    if (++shown.steps > shown.way.length * ACTION + PAUSE) {
+      restart();
+      $('message').textContent = texts.prompter.yourTurn;
+    }
+    return;
+  }
   const before = state;
-  jump -= STEP;
-  state = tick(scene, state, {
-    walk,
-    jump: jump > 0,
-    lampX: target ? target.x : state.lampX + lampX * 40,
-    lampY: target ? target.y : state.lampY + lampY * 40,
-  });
+  const input = shown ? shownInput(shown) : heldInput();
+  const { walk } = input;
+  state = tick(scene, state, input);
   if (state.on < 0 && state.speed < 0) jump = 0;
+  if (walk || state.on < 0 || state.lampX !== before.lampX || state.lampY !== before.lampY)
+    $('game').classList.add('moving');
   if (!wantsCalm.matches) sway(before, walk !== 0);
   const strides = Math.floor(pose.stride / Math.PI);
   pose.walking = walk !== 0;
   if (walk) {
     pose.face = walk;
     pose.stride += STEP * 12;
-    $('message').textContent = '';
+    if (!shown) $('message').textContent = '';
   }
   if (Math.floor(pose.stride / Math.PI) > strides && state.on >= 0) play('step');
   listen(before);
   drawStatus();
-  if (state.lost) $('message').textContent = texts.game[state.lost];
+  if (state.lost) {
+    const isNew = countAttempt() === ATTEMPTS;
+    $('message').textContent = texts.game[state.lost] + (isNew ? ` ${texts.prompter.offer}` : '');
+  }
   if (state.solved) finish();
 }
 
@@ -193,8 +237,41 @@ function sway(before: State, walks: boolean) {
   pose.squash = landed ? 1 : Math.max(0, pose.squash - STEP * 6);
 }
 
+const sceneId = () => (SCENES[index] ?? SCENES[0]).id;
+
+/* Returns how many attempts at this scene have failed by now */
+function countAttempt() {
+  const count = (attempts.get(sceneId()) ?? 0) + 1;
+  attempts.set(sceneId(), count);
+  return count;
+}
+
+/* After several attempts, there is a clearer hint. src/style.css decides where. */
+function drawPrompter() {
+  const helps = (attempts.get(sceneId()) ?? 0) >= ATTEMPTS;
+  $('prompter').hidden = !helps;
+  $('show-way').textContent = shown ? texts.prompter.stop : texts.prompter.show;
+}
+
+/* The pale figure has the stage to itself, because its lamp moves all shadows */
+function showWay() {
+  startAgain();
+  held.clear();
+  shown = { way: readWay(WAYS[sceneId()]), steps: 0 };
+  $('picture').classList.add('pale');
+  $('game').classList.add('moving');
+  $('message').textContent = texts.prompter.showing;
+  drawPrompter();
+}
+
+/* Whoever starts to play does not have to wait for the pale figure */
+function takeOver() {
+  if (shown) startAgain();
+}
+
 function finish() {
-  const { id } = SCENES[index] ?? SCENES[0];
+  const id = sceneId();
+  attempts.delete(id);
   save('solved', [...new Set([...solvedScenes(), id])]);
   if (state.star) save('stars', [...new Set([...starredScenes(), id])]);
   hum(0);
@@ -222,9 +299,21 @@ function restart() {
   target = null;
   jump = 0;
   fallen = 0;
-  $('game').classList.remove('solved');
+  shown = null;
+  $('picture').classList.remove('pale');
+  $('game').classList.remove('solved', 'moving');
   stopCelebrating($('confetti'));
   drawStatus();
+  drawPrompter();
+}
+
+/* Starting over is an attempt too: in some scenes, nobody falls but gets stuck. */
+function giveUp() {
+  const [x] = scene.plan.start;
+  const [lampX, lampY] = scene.plan.lamp;
+  const tried = state.x !== x || state.lampX !== lampX || state.lampY !== lampY;
+  if (tried && !shown && !state.lost && !state.solved) countAttempt();
+  startAgain();
 }
 
 export function openScene(i: number) {
@@ -232,9 +321,10 @@ export function openScene(i: number) {
   if (!plan) return;
   index = i;
   scene = readScene(plan);
-  const { name, hint } = texts.scenes[plan.id];
+  const { name, hint, tip } = texts.scenes[plan.id];
   $('scene').textContent = texts.game.scene(i + 1, name);
   $('hint').textContent = hint;
+  $('tip').textContent = tip;
   $('picture').setAttribute('aria-label', texts.game.stage(name));
   buildStage(scene, starredScenes().includes(plan.id));
   soundFor(plan.mood);
@@ -260,8 +350,14 @@ export function leaveScene() {
 
 function press(source: string, action: Action) {
   if (state.solved) return;
+  takeOver();
   held.set(source, action);
-  if (action === 'jump') jump = EARLY_JUMP;
+  if (action === 'jump') leap();
+}
+function leap() {
+  if (state.solved) return;
+  takeOver();
+  jump = EARLY_JUMP;
 }
 
 const keyOf = (e: KeyboardEvent) => (e.key.length === 1 ? e.key.toLowerCase() : e.key);
@@ -278,7 +374,7 @@ function onKey(e: KeyboardEvent) {
   if (action && !state.solved) {
     e.preventDefault();
     if (!e.repeat) press(key, action);
-  } else if (key === 'r' && !e.repeat) startAgain();
+  } else if (key === 'r' && !e.repeat) giveUp();
 }
 
 /* The left thumb: sideways walks for as long as it stays there, upwards jumps. */
@@ -295,6 +391,7 @@ function prepareFigurePad(pad: HTMLElement) {
     /* Keeps the focus on the stage */
     e.preventDefault();
     if (thumb) return;
+    takeOver();
     pad.setPointerCapture(e.pointerId);
     thumb = {
       id: e.pointerId,
@@ -325,7 +422,7 @@ function prepareFigurePad(pad: HTMLElement) {
     ];
     if (thumb.top === null && Math.max(...thumb.way.map((p) => p.y)) - y >= JUMP_WAY) {
       thumb.top = y;
-      if (!state.solved) jump = EARLY_JUMP;
+      leap();
     }
     const walk = held.get('thumb');
     pad.classList.toggle('left', walk === 'left');
@@ -353,6 +450,7 @@ function prepareLamp(element: HTMLElement, isPad: boolean) {
   };
   const follow = (e: PointerEvent) => {
     if (from?.id !== e.pointerId || state.solved) return;
+    takeOver();
     if (!isPad && seesAll()) {
       const { x, y } = onStage(e.clientX, e.clientY);
       send(x, y);
@@ -412,7 +510,8 @@ export function prepareGame() {
   prepareFigurePad($('figure-pad'));
   prepareLamp($('picture'), false);
   prepareLamp($('lamp-pad'), true);
-  $('restart').onclick = startAgain;
+  $('restart').onclick = giveUp;
+  $('show-way').onclick = () => (shown ? startAgain() : showWay());
   void softCapSplash.done.then(() => {
     ready = true;
     if (!$('game').hidden) checkTime();
