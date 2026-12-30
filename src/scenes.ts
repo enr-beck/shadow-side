@@ -373,7 +373,7 @@ export const SCENES = [
       { kind: 'thorns', shadow: [640, 370, 60, 50], scale: 1.4 },
     ],
     sparks: [],
-    locks: [[270, 325]],
+    locks: [[270, 320]],
   },
   {
     id: 'encore',

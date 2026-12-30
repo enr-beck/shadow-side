@@ -2,6 +2,12 @@
 
 What players notice in Shadow Side, newest version first. The game shows this file under “What’s new?”, and [CHANGELOG.de.md](CHANGELOG.de.md) to players who use it in German. The rules for new entries are in [CLAUDE.md](CLAUDE.md).
 
+## [0.1.7] - 2026-12-30 14:44 UTC - More room for the lock
+
+### Fixed
+
+- In “Patience”, the door now also opens when the lamp hangs right in the corner. ([#9](https://github.com/enr-beck/shadow-side/pull/9))
+
 ## [0.1.6] - 2026-12-30 14:21 UTC - Act 2
 
 <!-- highlight -->

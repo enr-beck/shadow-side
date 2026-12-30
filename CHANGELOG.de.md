@@ -2,6 +2,12 @@
 
 Was sich für Spieler in Schattenseite ändert, die neueste Version zuerst. Das Spiel zeigt diese Datei unter „Was ist neu?“.
 
+## [0.1.7] - 2026-12-30 14:44 UTC - Mehr Platz für das Schloss
+
+### Behoben
+
+- In „Geduld“ geht die Tür jetzt auch auf, wenn die Lampe ganz in der Ecke hängt.
+
 ## [0.1.6] - 2026-12-30 14:21 UTC - Akt 2
 
 ### Neu
