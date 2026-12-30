@@ -27,7 +27,7 @@ npm run dev
 | `npm run website` | Puts texts and pictures for softcapgames.com into `dist`, after `npm run build` |
 | `npm run format` | Formats the code |
 
-Every push is checked. On `main`, the checked build is then published, see [Publishing](#publishing). The conventions for branches, names and the changelog are in [CLAUDE.md](CLAUDE.md).
+Every push is checked, and every pull request also for whether the texts for the website were thought of. On `main`, the checked build is then published, see [Publishing](#publishing). The conventions for branches, names and the changelog are in [CLAUDE.md](CLAUDE.md).
 
 | File | Content |
 |---|---|
@@ -48,6 +48,7 @@ Every push is checked. On `main`, the checked build is then published, see [Publ
 | `src/address.ts` | Address of the game, imprint and privacy notice |
 | `public/softcap-splash.js` | The intro of Soft Cap Games, an unchanged copy from [soft-cap-brand](https://github.com/enr-beck/soft-cap-brand) |
 | `scripts/website.ts`, `scripts/website-texts.ts` | Pictures and texts for the page about the game on softcapgames.com |
+| `scripts/website-reminder.ts` | Reminds of these texts when a pull request adds something to the changelog |
 | `deploy/` | Setup of the server, and publishing there |
 | `planning/` | Goal and phases, backlog, known problems of the environment |
 | `planning/prototype/` | The first playable version, a single page in German, and the check of its levels |

@@ -25,6 +25,7 @@ import {
 } from '../src/rules.ts';
 import { buildFinale, FINALE_RATE } from '../src/finale.ts';
 import { MUSIC, noteToHertz } from '../src/music.ts';
+import { hasReason, newEntries, reminder, TEXTS } from '../scripts/website-reminder.ts';
 import { ACT, type Plan, SCENES } from '../src/scenes.ts';
 import { ACTION, inputFor, solve } from './solver.ts';
 
@@ -289,6 +290,41 @@ const read = (file: string) => readFileSync(new URL(file, root), 'utf8');
   assert.deepEqual(highlights(marked, marked), [
     { time: '2026-12-24T09:32Z', title: 'V2', text: 'A b 2' },
   ]);
+}
+
+/* The reminder about these texts in pull requests */
+{
+  const release = (version: string, ...entries: string[]) =>
+    `## [${version}] - 2026-12-24 09:30 UTC - V\n\n${entries.join('\n')}\n\n`;
+  const old = release('0.1.1', '### Added', '- Stars', '- Sounds', '### Fixed', '- Door');
+  const link = '([#9](https://example.org/9))';
+  const added = release('0.1.2', '### Added', `- A pendulum ${link}`) + old;
+  const line = 'Website texts: not affected, because';
+  const check = (after: string, description = '', textsChanged = false) =>
+    reminder({ before: old, after, textsChanged, description });
+
+  /* Nothing new under "Added" */
+  assert.equal(check(old), null);
+  assert.equal(check(release('0.1.2', '### Changed', '- Lamp', '### Fixed', '- Silk') + old), null);
+  assert.equal(check(old.replace('Stars', 'Golden stars')), null, 'better words are not new');
+  assert.equal(check(old.replace('- Sounds\n', '')), null);
+
+  /* New, with changed texts or with a reason */
+  assert.equal(check(added, '', true), null);
+  assert.equal(check(added, `Adds it.\r\n\r\n${line} the texts name no things.\r\nBye`), null);
+
+  /* New, and nobody has thought of the texts */
+  const message = check(added) ?? '';
+  assert.ok(message.includes('0.1.2: A pendulum\n'), 'names the entry');
+  assert.ok(message.includes(TEXTS) && message.includes(`\n${line} <reason>\n`));
+  assert.ok(check(added, message), 'copying the message is not enough');
+  assert.deepEqual(newEntries(old, old.replace('- Sounds', '- Sounds\n- Music')), ['0.1.1: Music']);
+  for (const reason of ['', ' ', ' <reason>', ' <your reason here>', ' ...', ' n/a', ' TODO'])
+    assert.ok(!hasReason(line + reason), `no real reason: "${reason}"`);
+  assert.ok(!hasReason(`We could write "${line} nothing has changed"`), 'a line of its own');
+  assert.ok(!hasReason(`<!--\n${line} nothing has changed\n-->`), 'hidden');
+
+  assert.ok(read(TEXTS).includes('export const texts'), `${TEXTS} is where the texts are`);
 }
 
 /* ---------- The end of a scene ---------- */

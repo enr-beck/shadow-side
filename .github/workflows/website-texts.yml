@@ -1,0 +1,32 @@
+name: Website texts
+
+# Reminds of scripts/website-texts.ts when a pull request adds something to the changelog, see
+# scripts/website-reminder.ts. "edited" runs it again after a change to the description.
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, edited]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: website-texts-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  website-texts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      # The merge commit, and its first parent: the target branch
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - name: Check whether the texts were thought of
+        env:
+          # Written by others, so never put it into the command itself
+          DESCRIPTION: ${{ github.event.pull_request.body }}
+        run: node scripts/website-reminder.ts
