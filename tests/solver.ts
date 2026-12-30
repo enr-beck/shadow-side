@@ -1,10 +1,13 @@
 /* Searches for a way to the door, for npm test and the browser tests. */
 import { type Action, ACTION, inputFor } from '../src/prompter.ts';
-import { begin, hasSpark, readScene, type State, tick } from '../src/rules.ts';
+import { begin, hasSpark, readScene, type Scene, type State, tick } from '../src/rules.ts';
 import type { Plan } from '../src/scenes.ts';
 
 /* The search gives up after this many positions. It needs about a thousand. */
 const LIMIT = 200_000;
+
+/* So many moments of a swing count as different */
+const PHASES = 6;
 
 /* An action and where it leads */
 export interface Turn {
@@ -28,9 +31,10 @@ const LAMP = [
 
 /* Positions that are nearly the same count as one. So a solution is certain, but "null" (all positions
    tried) is only strong evidence that there is none. */
-const nearly = (s: State) =>
+const nearly = ({ things }: Scene, s: State) =>
   [s.x / 14, s.y / 14, s.speed / 180, s.on, s.lampX / 30, s.lampY / 30, s.sparks]
     .concat(s.touched.map(Math.ceil))
+    .concat(things.map(({ swing }) => (swing ? ((s.time / swing.seconds) % 1) * PHASES : 0)))
     .map(Math.trunc)
     .join();
 
@@ -76,7 +80,7 @@ export function solve(plan: Plan, moveLamp: boolean, from?: State): Turn[] | nul
       if (state.lost) continue;
       const next: Entry = { state, length: entry.length + 1, action, before: entry };
       if (state.solved) return turns(next);
-      const key = nearly(state);
+      const key = nearly(scene, state);
       if (seen.has(key)) continue;
       seen.add(key);
       add(next);

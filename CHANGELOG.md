@@ -2,6 +2,15 @@
 
 What players notice in Shadow Side, newest version first. The game shows this file under “What’s new?”, and [CHANGELOG.de.md](CHANGELOG.de.md) to players who use it in German. The rules for new entries are in [CLAUDE.md](CLAUDE.md).
 
+## [0.1.11] - 2026-12-30 23:50 UTC - Act 3
+
+<!-- highlight -->
+
+### Added
+
+- Act 3 with ten new scenes about swinging shadows, from the pendulum to the clockwork. ([#18](https://github.com/enr-beck/shadow-side/pull/18))
+- Pendulums: they swing by themselves and carry you along. The lamp moves the whole swing, and you wait for the right moment. ([#18](https://github.com/enr-beck/shadow-side/pull/18))
+
 ## [0.1.10] - 2026-12-30 22:35 UTC - Help from the prompter
 
 ### Added

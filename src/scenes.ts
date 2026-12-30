@@ -5,6 +5,15 @@
 export type Rect = readonly [number, number, number, number];
 export type Point = readonly [number, number];
 
+export interface Swing {
+  /* How far its shadow gets from the middle to each side */
+  way: number;
+  /* There and back */
+  seconds: number;
+  /* The part of a swing that has already passed at the start: 0 is the middle on the way to the right,
+     0.25 the right end */
+  passed?: number;
+}
 export interface Thing {
   /* The shadow of silk only carries for a moment */
   kind: 'crate' | 'book' | 'thorns' | 'silk';
@@ -12,6 +21,8 @@ export interface Thing {
   shadow: Rect;
   /* How much larger than the thing its shadow is. The further from the wall, the larger and faster. */
   scale: number;
+  /* Swings on its strings. The lamp moves the whole swing. */
+  swing?: Swing;
 }
 /* Colours in src/style.css, scenery in src/backdrop.ts */
 export type Mood = 'evening' | 'forest' | 'night' | 'morning';
@@ -415,6 +426,220 @@ export const SCENES = [
     sparks: [[330, 180]],
     locks: [[250, 460]],
     star: [450, 90],
+  },
+  {
+    /* The swing reaches the left ledge, but not the right one. The lamp moves its middle. */
+    id: 'pendulum',
+    mood: 'evening',
+    lamp: [480, 110],
+    area: [280, 80, 680, 160],
+    ledges: [
+      [20, 430, 180, 24],
+      [770, 430, 170, 24],
+    ],
+    start: [50, 430],
+    door: [885, 430],
+    things: [
+      { kind: 'crate', shadow: [325, 430, 140, 30], scale: 1.6, swing: { way: 80, seconds: 4 } },
+    ],
+    sparks: [],
+    star: [70, 255],
+  },
+  {
+    /* Both swing against each other and meet in the middle. The lamp has to lift them for the way up. */
+    id: 'handover',
+    mood: 'evening',
+    lamp: [480, 110],
+    area: [320, 80, 640, 220],
+    ledges: [
+      [20, 450, 140, 24],
+      [810, 230, 130, 24],
+    ],
+    start: [50, 450],
+    door: [885, 230],
+    things: [
+      {
+        kind: 'crate',
+        shadow: [270, 450, 100, 28],
+        scale: 1.6,
+        swing: { way: 80, seconds: 4.4, passed: 0.5 },
+      },
+      { kind: 'book', shadow: [560, 370, 100, 28], scale: 1.5, swing: { way: 110, seconds: 4.4 } },
+    ],
+    sparks: [],
+    star: [90, 290],
+  },
+  {
+    /* Only the crate gets to the lock, and only at one end of its swing, once the lamp has moved it there. */
+    id: 'chime',
+    mood: 'morning',
+    lamp: [480, 110],
+    area: [260, 80, 700, 200],
+    ledges: [
+      [20, 430, 220, 24],
+      [740, 430, 200, 24],
+    ],
+    start: [50, 430],
+    door: [885, 430],
+    things: [
+      { kind: 'book', shadow: [380, 430, 110, 34], scale: 1.8 },
+      { kind: 'crate', shadow: [540, 200, 70, 80], scale: 1.5, swing: { way: 90, seconds: 3 } },
+    ],
+    sparks: [],
+    locks: [[390, 240]],
+    star: [80, 215],
+  },
+  {
+    /* The thorns are too wide to jump over, and never get up to the ledge in the middle. */
+    id: 'scythe',
+    mood: 'forest',
+    lamp: [480, 110],
+    area: [300, 95, 660, 120],
+    ledges: [
+      [20, 430, 560, 24],
+      [380, 340, 90, 20],
+      [810, 270, 130, 24],
+    ],
+    start: [40, 430],
+    door: [885, 270],
+    things: [
+      {
+        kind: 'thorns',
+        shadow: [330, 370, 150, 60],
+        scale: 1.5,
+        swing: { way: 140, seconds: 3.6 },
+      },
+      { kind: 'book', shadow: [590, 365, 100, 28], scale: 1.5 },
+    ],
+    sparks: [],
+    star: [530, 205],
+  },
+  {
+    id: 'trapeze',
+    mood: 'forest',
+    lamp: [480, 110],
+    area: [280, 80, 680, 200],
+    ledges: [[390, 480, 180, 24]],
+    start: [470, 480],
+    door: [530, 480],
+    things: [
+      { kind: 'crate', shadow: [425, 400, 110, 28], scale: 1.8, swing: { way: 150, seconds: 4.4 } },
+    ],
+    sparks: [
+      [130, 280],
+      [830, 280],
+    ],
+    star: [480, 170],
+  },
+  {
+    /* The silk lasts for less than half a swing, so the figure has to get on at the left end. */
+    id: 'gust',
+    mood: 'morning',
+    lamp: [480, 110],
+    area: [300, 95, 560, 125],
+    ledges: [
+      [20, 420, 170, 24],
+      [810, 420, 130, 24],
+    ],
+    start: [40, 420],
+    door: [885, 420],
+    things: [
+      { kind: 'silk', shadow: [290, 400, 140, 18], scale: 1.5, swing: { way: 160, seconds: 2.8 } },
+    ],
+    sparks: [],
+    star: [70, 235],
+  },
+  {
+    /* Both shadows are on their locks at the same moment, but only if the lamp hangs a little lower. */
+    id: 'echo',
+    mood: 'night',
+    lamp: [480, 110],
+    area: [280, 80, 680, 260],
+    ledges: [
+      [20, 450, 560, 24],
+      [780, 270, 160, 24],
+    ],
+    start: [50, 450],
+    door: [885, 270],
+    things: [
+      { kind: 'crate', shadow: [220, 220, 90, 70], scale: 1.7, swing: { way: 100, seconds: 4 } },
+      {
+        kind: 'book',
+        shadow: [560, 380, 120, 30],
+        scale: 1.4,
+        swing: { way: 80, seconds: 4, passed: 0.5 },
+      },
+    ],
+    sparks: [],
+    locks: [
+      [165, 208],
+      [700, 366],
+    ],
+    star: [330, 190],
+  },
+  {
+    /* The thorns hang halfway up. The way up is free while the crate is on the left. */
+    id: 'ascent',
+    mood: 'evening',
+    lamp: [480, 100],
+    area: [380, 70, 580, 420],
+    ledges: [
+      [20, 480, 150, 24],
+      [800, 150, 140, 24],
+    ],
+    start: [50, 480],
+    door: [885, 150],
+    things: [
+      { kind: 'crate', shadow: [380, 440, 110, 28], scale: 1.9, swing: { way: 170, seconds: 4.6 } },
+      { kind: 'thorns', shadow: [560, 240, 50, 120], scale: 1.2 },
+    ],
+    sparks: [],
+    star: [90, 200],
+  },
+  {
+    /* No spot on the crate is safe during the ride. The thorns are low enough to jump over. */
+    id: 'rope',
+    mood: 'night',
+    lamp: [480, 110],
+    area: [250, 80, 700, 130],
+    ledges: [
+      [20, 420, 180, 24],
+      [750, 420, 190, 24],
+    ],
+    start: [50, 420],
+    door: [885, 420],
+    things: [
+      { kind: 'crate', shadow: [270, 420, 130, 30], scale: 1.8 },
+      { kind: 'thorns', shadow: [450, 374, 46, 46], scale: 1.4, swing: { way: 110, seconds: 3.4 } },
+    ],
+    sparks: [],
+    star: [110, 262],
+  },
+  {
+    /* The crate is also the key, as in the encore. The thorns swing into the door while the lamp is high. */
+    id: 'clockwork',
+    mood: 'night',
+    lamp: [480, 100],
+    area: [280, 70, 680, 380],
+    ledges: [
+      [20, 470, 150, 24],
+      [800, 170, 140, 24],
+    ],
+    start: [50, 470],
+    door: [885, 170],
+    things: [
+      { kind: 'crate', shadow: [270, 450, 110, 28], scale: 1.8, swing: { way: 90, seconds: 4.2 } },
+      {
+        kind: 'silk',
+        shadow: [540, 330, 130, 18],
+        scale: 1.4,
+        swing: { way: 70, seconds: 4.2, passed: 0.5 },
+      },
+      { kind: 'thorns', shadow: [800, 70, 40, 90], scale: 1.5, swing: { way: 50, seconds: 3 } },
+    ],
+    sparks: [[200, 210]],
+    locks: [[395, 465]],
+    star: [90, 80],
   },
 ] as const satisfies readonly Plan[];
 

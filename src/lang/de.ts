@@ -55,6 +55,8 @@ const de = {
     locks:
       'Hängt ein Schloss an der Wand, ist die Tür nur offen, solange ein Schatten darauf liegt.',
     silk: 'Der Schatten von Seide trägt dich nur einen Moment, dann reißt sie. Kurz darauf ist sie wieder ganz.',
+    pendulum:
+      'Manche Gegenstände schwingen an ihren Fäden, und ihr Schatten schwingt mit. Mit der Lampe verschiebst du den ganzen Schwung.',
     star: 'In jeder Szene hängt ein goldener Stern. Die Tür braucht ihn nicht, aber er zählt nur, wenn du mit ihm durch die Tür gehst.',
     prompter:
       'Kommst du in einer Szene mehrmals nicht weiter, flüstert dir der Souffleur einen deutlicheren Tipp zu. Auf Wunsch macht dir eine blasse Figur den Anfang vor.',
@@ -159,6 +161,56 @@ const de = {
       name: 'Großes Finale',
       hint: 'Seide, Schloss und Dornen. Oben zählt, welchen Weg die Lampe zurück nimmt.',
       tip: 'Fahr mit der Kiste hoch zum Funken und spring über die Seide zur Tür. Zieh die Lampe dort erst ein wenig nach rechts und dann nach oben, bis die Kiste auf dem Schloss liegt. So kommen die Dornen neben dir herunter.',
+    },
+    pendulum: {
+      name: 'Das Pendel',
+      hint: 'Die Kiste schwingt von selbst, und die Lampe verschiebt den ganzen Schwung.',
+      tip: 'Warte am Rand, bis der Schatten links ankommt, und spring auf. Zieh die Lampe ganz nach links, dann schwingt er weiter rechts. Spring erst ab, wenn er dort am Ende ist.',
+    },
+    handover: {
+      name: 'Übergabe',
+      hint: 'Zwei Pendel, die sich immer nur kurz treffen.',
+      tip: 'Spring auf die Kiste und zieh die Lampe ganz nach unten, damit beide Pendel steigen. Wechsle auf das Buch, wenn sich beide in der Mitte treffen. An seinem rechten Ende springst du zur Tür.',
+    },
+    chime: {
+      name: 'Glockenschlag',
+      hint: 'Die Kiste schlägt im Takt. Noch trifft sie das Schloss nicht.',
+      tip: 'Fahr mit dem Buch hinüber und stell dich vor die Tür. Zieh die Lampe dann ganz nach rechts: Die Kiste schwingt weiter links und trifft bei jedem Schwung das Schloss. Warte einfach vor der Tür.',
+    },
+    scythe: {
+      name: 'Die Sense',
+      hint: 'Diese Dornen sind zu breit für einen Sprung. Lauf ihnen hinterher, nicht entgegen.',
+      tip: 'Warte links, bis die Dornen wieder nach rechts schwingen, lauf ihnen hinterher und spring auf das Podest. Dort bist du sicher. Sind sie links, spring auf das Buch und zieh die Lampe nach links, dann ist die Tür nah genug.',
+    },
+    trapeze: {
+      name: 'Trapez',
+      hint: 'Der Schwung allein reicht zu keinem Funken. Gib ihm mit der Lampe etwas dazu.',
+      tip: 'Spring auf die Kiste und zieh die Lampe ganz nach rechts, dann schwingt sie bis unter den linken Funken. Hüpf dort nach oben. Für den rechten Funken ziehst du die Lampe ganz nach links. Zum Aussteigen stellst du sie wieder in die Mitte.',
+    },
+    gust: {
+      name: 'Windstoß',
+      hint: 'Die Seide hält keinen ganzen Schwung. Steig erst ein, wenn sie zu dir gekommen ist.',
+      tip: 'Zieh die Lampe zuerst ganz nach links. Spring auf, wenn die Seide links umkehrt, und lauf auf ihr an den rechten Rand. Sie trägt dich gerade so weit, dass du die andere Seite mit einem Sprung erreichst.',
+    },
+    echo: {
+      name: 'Doppelschlag',
+      hint: 'Zwei Schlösser, zwei Pendel. Sie müssen im selben Moment treffen.',
+      tip: 'Spring auf das Buch und zieh die Lampe nur ein kleines Stück nach unten. Dann treffen Kiste und Buch ihre Schlösser gleichzeitig, wenn beide ganz außen sind. Spring zur Tür und warte dort auf diesen Moment.',
+    },
+    ascent: {
+      name: 'Schwungvoll nach oben',
+      hint: 'Auf halber Höhe hängen Dornen. Steig auf, solange du links bist.',
+      tip: 'Zieh die Lampe ein Stück nach rechts und spring auf, wenn die Kiste links ankommt. Zieh die Lampe sofort weit nach unten, dann schwingst du über die Dornen hinweg. Oben ziehst du sie nach links und springst am rechten Ende zur Tür.',
+    },
+    rope: {
+      name: 'Springseil',
+      hint: 'Auf der Fahrt kommen dir die Dornen entgegen. Aber sie hängen tief.',
+      tip: 'Bleib auf der Kiste am linken Rand, dort erreichen dich die Dornen noch nicht. Sind sie ganz rechts, zieh die Lampe nach links und geh auf die rechte Hälfte. Kommen die Dornen zurück, spring gerade hoch und danach gleich zur anderen Seite.',
+    },
+    clockwork: {
+      name: 'Das Uhrwerk',
+      hint: 'Kiste, Seide und Dornen, jedes in seinem Takt. Und die Kiste wird unten noch einmal gebraucht.',
+      tip: 'Fahr mit der Kiste hoch und hol links den Funken. Steig auf die Seide um, wenn sich beide treffen, und zieh die Lampe dabei nach links. An der Tür ziehst du sie erst ein Stück rechts von der Mitte und dann ganz nach oben. So schwingen die Dornen vor dir vorbei und die Kiste über das Schloss.',
     },
   },
   changelog: {

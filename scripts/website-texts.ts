@@ -30,7 +30,7 @@ export const texts: Record<LanguageId, WebsiteTexts> = {
       },
       {
         title: 'Jeder Schatten hat sein Tempo',
-        text: 'Was weit vor der Wand hängt, wirft einen schnellen Schatten. Was nah an der Wand hängt, bewegt sich kaum.',
+        text: 'Was weit vor der Wand hängt, wirft einen schnellen Schatten. Was nah an der Wand hängt, bewegt sich kaum. Pendel schwingen sogar von selbst, da zählt der richtige Moment.',
       },
       {
         title: 'Dornen und Funken',
@@ -74,7 +74,7 @@ export const texts: Record<LanguageId, WebsiteTexts> = {
       },
       {
         title: 'Every shadow has its own speed',
-        text: 'Whatever hangs far from the wall casts a fast shadow. Whatever hangs close to it hardly moves.',
+        text: 'Whatever hangs far from the wall casts a fast shadow. Whatever hangs close to it hardly moves. Pendulums even swing by themselves, so the right moment counts.',
       },
       {
         title: 'Thorns and sparks',

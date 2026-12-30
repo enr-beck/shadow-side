@@ -16,6 +16,7 @@ import { preferredLanguage } from '../src/i18n.ts';
 import { LANGUAGES } from '../src/lang/index.ts';
 import {
   begin,
+  castBy,
   type Input,
   isOpen,
   isTorn,
@@ -125,6 +126,38 @@ const read = (file: string) => readFileSync(new URL(file, root), 'utf8');
   const dark = wait(mended, 25, { lampX: 410 });
   assert.ok(isOpen(cloth, dark), 'a shadow on the lock opens the door');
   assert.ok(!isOpen(cloth, wait(dark, 25)), 'and it closes again without the shadow');
+
+  /* A crate that swings above the ledge, there and back within two seconds */
+  const swinging = readScene({
+    ...plan,
+    things: [
+      { kind: 'crate', shadow: [80, 330, 80, 20], scale: 2, swing: { way: 40, seconds: 2 } },
+    ],
+    sparks: [],
+  });
+  const swing = (state: State, steps: number, input: Partial<Input> = {}) => {
+    for (let i = 0; i < steps; i++)
+      state = tick(swinging, state, { walk: 0, jump: false, lampX: 480, lampY: 100, ...input });
+    return state;
+  };
+  const pendulum = swinging.things[0]!;
+  const at = (steps: number, input?: Partial<Input>) =>
+    castBy(pendulum, swing(begin(swinging), steps, input));
+  const near = (a: number, b: number) => Math.abs(a - b) < 0.01;
+  assert.ok(near(at(0).x, 80) && near(at(0).y, 330), 'a pendulum starts in the middle');
+  assert.ok(near(at(30).x, 120) && near(at(90).x, 40), 'swings to the right first');
+  assert.ok(at(30).y < 330 && near(at(30).y, at(90).y), 'and is higher at both ends');
+  assert.ok(near(at(120).x, 80) && near(at(120).y, 330), 'and comes back');
+  assert.ok(near(at(30, { lampX: 470 }).x, 130), 'the lamp moves the whole swing');
+  const onPendulum = swing(swing(begin(swinging), 1, { jump: true }), 45);
+  assert.equal(onPendulum.on, 1);
+  const later = swing(onPendulum, 40);
+  const [before, after] = [castBy(pendulum, onPendulum), castBy(pendulum, later)];
+  assert.ok(Math.abs(after.x - before.x) > 20, 'it moves');
+  assert.ok(
+    near(later.x - onPendulum.x, after.x - before.x) && near(later.y, after.y),
+    'it carries',
+  );
 }
 
 /* ---------- Scenes ---------- */

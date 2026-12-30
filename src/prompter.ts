@@ -27,6 +27,16 @@ export const WAYS: Record<SceneId, string> = {
   gate: '>4 >^1 >5 .l6',
   patience: '>6 >^1 >4 >d3',
   encore: '>4 >^1 >3 .d4 .^d1 .d1 .3',
+  pendulum: '>2 .16 >^1 >6 .l10',
+  handover: '>3 .8 >^1 >4 .d5 .12',
+  chime: '>6 >^1 >4 .l4 >2',
+  scythe: '>3 .19 >5 >^1 >2 .10',
+  trapeze: '.15 <^1 <2 .1 .r5 .1',
+  gust: '.l5 .4 >5 >^1 >4 .1',
+  ascent: '>2 .11 .r2 .2 >^1 >3 .d7',
+  rope: '>3 >^1 >4 .20 .l5',
+  echo: '>15 .8 >^1 >4 .d1',
+  clockwork: '>1 .15 >^1 >4 .d5',
 };
 
 /* Every action lasts this many steps */

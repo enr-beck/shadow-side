@@ -74,7 +74,9 @@ for (let from = 0; from < SCENES.length; from += ACT) {
 
 test('the door is only open while there is a shadow on the lock', async ({ page }) => {
   await open(page);
-  await expect(page.locator('#scenes h2')).toHaveText([de.start.act(1), de.start.act(2)]);
+  await expect(page.locator('#scenes h2')).toHaveText(
+    Array.from({ length: SCENES.length / ACT }, (_, i) => de.start.act(i + 1)),
+  );
   await openScene(page, 'keyhole');
   const door = page.locator('#picture .door');
   const lock = page.locator('#picture .keyhole');
@@ -191,6 +193,37 @@ test('silk tears under the figure and is whole again after a while', async ({ pa
   await until(page, 'back at the start', ({ y }) => y === 460);
   await expect(message(page)).toHaveText(de.game.fall);
   await expect(torn).toHaveCount(0);
+});
+
+test('a pendulum swings by itself and carries the figure', async ({ page }) => {
+  await open(page);
+  await openScene(page, 'pendulum');
+  const hanging = page.locator('#picture .thing');
+  const side = async () =>
+    Number(/[\d.]+/.exec((await hanging.getAttribute('transform')) ?? '')?.[0]);
+  const middle = await side();
+  await pass(page, 60);
+  expect(await side()).toBeGreaterThan(middle + 20);
+  /* The upper ends of the strings stay where they are */
+  const slope = /M(-?[\d.]+) \S+L(-?[\d.]+)/.exec(
+    (await page.locator('#picture .string').getAttribute('d')) ?? '',
+  );
+  expect(Number(slope?.[1])).toBeLessThan(Number(slope?.[2]) - 20);
+  await page.keyboard.down('d');
+  await until(page, 'at the edge', ({ x }) => x > 110);
+  await page.keyboard.up('d');
+  for (let i = 0; i < 200 && (await side()) > middle - 48; i++) await pass(page, 1);
+  await page.keyboard.down('d');
+  await page.keyboard.press('Space');
+  await until(page, 'on the pendulum', ({ x }) => x > 320);
+  await page.keyboard.up('d');
+  await pass(page, 20);
+  const [before, x] = [await side(), (await look(page)).x];
+  await pass(page, 40);
+  const moved = (await look(page)).x - x;
+  expect(moved).toBeGreaterThan(40);
+  /* The shadow is larger than the crate by this factor, and so is its way */
+  expect(moved / ((await side()) - before)).toBeCloseTo(1.6, 1);
 });
 
 test('after a fall, the figure is back at the start', async ({ page }) => {

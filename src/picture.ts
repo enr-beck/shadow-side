@@ -3,7 +3,9 @@
 import { backdrop } from './backdrop.ts';
 import {
   type Box,
+  castBy,
   FIGURE_WIDTH,
+  hangsAt,
   hasSpark,
   HEIGHT,
   isDark,
@@ -96,9 +98,15 @@ function spikes(w: number, h: number) {
   }).join('');
 }
 
-function thing({ kind }: Thing, { x, y, w, h }: Box) {
+/* From the top of the stage down to a thing. aside: how far it has swung away from there */
+const strings = ({ kind }: Thing, { y, w, h }: Box, aside = 0) => {
   const end = kind === 'thorns' ? h / 2 : 0;
-  const strings = `<path class="string" d="M${w * 0.2} ${-y}V${end}M${w * 0.8} ${-y}V${end}"/>`;
+  return [w * 0.2, w * 0.8].map((x) => `M${x - aside} ${-y}L${x} ${end}`).join('');
+};
+
+function thing(t: Thing, hanging: Box) {
+  const { kind } = t;
+  const { x, y, w, h } = hanging;
   /* A second, darker layer lifts the thing off the wall like cut paper */
   const under =
     kind === 'thorns'
@@ -117,7 +125,7 @@ function thing({ kind }: Thing, { x, y, w, h }: Box) {
       rect('crate', { x: 0, y: 0, w, h }, 2) +
       `<path class="boards" d="M2 2H${w - 2}V${h - 2}H2zL${w - 2} ${h - 2}"/>`,
   };
-  return `<g class="thing" transform="translate(${x} ${y})">${strings}${under}${shapes[kind]}</g>`;
+  return `<g class="thing" transform="translate(${x} ${y})"><path class="string" d="${strings(t, hanging)}"/>${under}${shapes[kind]}</g>`;
 }
 
 /* Around its top left corner, because only its position changes: its size does
@@ -154,6 +162,7 @@ export interface Picture {
   light: Element;
   halo: Element;
   things: Element[];
+  strings: Element[];
   casts: Element[];
   beams: Element[];
   door: Element;
@@ -229,6 +238,7 @@ export function buildPicture(place: Element, scene: Scene, key: string, extra = 
     light: one('.light'),
     halo: one('.halo'),
     things: all('.thing'),
+    strings: all('.thing .string'),
     casts: all('.cast'),
     beams: all('.beam'),
     door: one('.door'),
@@ -293,9 +303,15 @@ export function arrange(parts: Picture, scene: Scene, state: State, pose: Pose) 
   move(parts.halo, lampX, lampY);
   move(parts.lamp, lampX, lampY);
   scene.things.forEach((hanging, i) => {
-    const cast = shadowOf(hanging, lampX, lampY);
+    const cast = castBy(hanging, state);
+    const now = hangsAt(hanging, state.time);
     move(parts.casts[i], cast.x, cast.y);
-    parts.beams[i]?.setAttribute('d', outline(hanging, cast));
+    parts.beams[i]?.setAttribute('d', outline(now, cast));
+    const t = scene.plan.things[i];
+    if (hanging.swing && t) {
+      move(parts.things[i], now.x, now.y);
+      parts.strings[i]?.setAttribute('d', strings(t, now, now.x - hanging.x));
+    }
     if (!hanging.silk) return;
     const strength = String(silkStrength(state.touched[i] ?? 0));
     for (const element of [parts.casts[i], parts.beams[i]])

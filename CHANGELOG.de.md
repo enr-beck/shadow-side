@@ -2,6 +2,13 @@
 
 Was sich für Spieler in Schattenseite ändert, die neueste Version zuerst. Das Spiel zeigt diese Datei unter „Was ist neu?“.
 
+## [0.1.11] - 2026-12-30 23:50 UTC - Akt 3
+
+### Neu
+
+- Akt 3 mit zehn neuen Szenen voller schwingender Schatten, vom Pendel bis zum Uhrwerk.
+- Pendel: Sie schwingen von selbst und tragen dich mit. Mit der Lampe verschiebst du den ganzen Schwung, und du wartest auf den richtigen Moment.
+
 ## [0.1.10] - 2026-12-30 22:35 UTC - Hilfe vom Souffleur
 
 ### Neu
