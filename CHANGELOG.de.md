@@ -2,6 +2,13 @@
 
 Was sich für Spieler in Schattenseite ändert, die neueste Version zuerst. Das Spiel zeigt diese Datei unter „Was ist neu?“.
 
+## [0.1.18] - 2026-12-31 21:44 UTC - Akt 8
+
+### Neu
+
+- Akt 8 mit zehn neuen Szenen rund um Schiebekulissen, von der ersten Brücke bis zur großen Verwandlung.
+- Trittplatten: Trittst du auf eine, fahren alle Gegenstände mit ihrem Zeichen auf Schienen zur Lampe hin oder von ihr weg. Ihre Schatten werden groß und schnell oder klein und langsam und bleiben so bis zum nächsten Tritt.
+
 ## [0.1.17] - 2026-12-31 19:16 UTC - Akt 7
 
 ### Neu
