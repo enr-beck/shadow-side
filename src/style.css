@@ -197,42 +197,43 @@ body:has(#game:not([hidden], .solved)) #update {
   padding-inline: 32px;
   font-size: 22px;
 }
-/* One button for each act, below them only the scenes of the chosen one */
-#acts {
+/* One button for each act and one for the random scenes. Below them only the scenes of the chosen act, or a button
+   for each level. */
+:is(#acts, #levels) {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
   gap: 6px;
   margin-bottom: 14px;
 }
-#acts button {
+:is(#acts, #levels) button {
   padding: 6px 2px;
   font-size: 16px;
   font-weight: 600;
   line-height: 1.3;
 }
-#acts button > span {
+:is(#acts, #levels) button > span {
   display: block;
   font-size: 13px;
   font-weight: 400;
 }
-#acts small {
+:is(#acts, #levels) small {
   display: flex;
   justify-content: center;
   gap: 12px;
   font-size: 14px;
 }
-#acts svg {
+:is(#acts, #levels) svg {
   width: 16px;
   margin-right: 3px;
   vertical-align: -2px;
 }
-#acts svg path {
+:is(#acts, #levels) svg path {
   fill: var(--star);
   stroke: light-dark(var(--star-edge), var(--paper));
   stroke-width: 2;
   stroke-linejoin: round;
 }
-#acts .done {
+:is(#acts, #levels) .done {
   border-color: var(--gold);
 }
 #acts [aria-pressed='true'] {
@@ -243,6 +244,18 @@ body:has(#game:not([hidden], .solved)) #update {
 #acts [aria-pressed='true'] path {
   fill: currentcolor;
   stroke: none;
+}
+@media (min-width: 600px) {
+  #acts {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+#levels {
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  margin-bottom: 24px;
+}
+#levels button {
+  padding: 12px 8px;
 }
 #scenes {
   display: grid;

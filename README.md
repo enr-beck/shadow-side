@@ -6,7 +6,7 @@ A platform game in a paper theatre. You can only stand on shadows. Move the lamp
 
 **[Play it in your browser](https://shadow-side.softcapgames.com/)**, on a computer or a phone.
 
-The scenes are grouped into acts, and each act brings something new, such as locks, silk, pendulums, a mirror, glowing paint, counterweights or candles. Every scene hides a golden star, and the prompter helps whoever gets stuck.
+The scenes are grouped into acts, and each act brings something new, such as locks, silk, pendulums, a mirror, glowing paint, counterweights or candles. Every scene hides a golden star, and the prompter helps whoever gets stuck. Besides the acts, there are random scenes in several levels of difficulty.
 
 It is available in English and German and starts in the preferred language of your browser. It can be installed as an app and then also runs without a network.
 
@@ -41,12 +41,15 @@ Every push is checked, and every pull request also for whether the texts for the
 | `src/scenes.ts`, `src/rules.ts` | The scenes as data, and the rules in steps of 1/60 s |
 | `src/game.ts`, `src/stage.ts` | The game on the page with its time and all input, and the stage with its camera and markers |
 | `src/prompter.ts` | The start of a way through every scene, which the pale figure shows |
+| `src/random.ts`, `src/stock.ts` | The random scenes with their levels, hints and tips, and their stock |
+| `src/code.ts` | A whole scene as a short code, for the stock |
 | `src/picture.ts`, `src/backdrop.ts` | The drawing of a scene, also for the small pictures, and the painted scenery behind it |
 | `src/hero.ts`, `src/confetti.ts` | The small stage on the start screen, and the confetti |
 | `src/art/`, `src/fonts.css` | Tiles for valance, floor and paper, and the font |
 | `src/sound.ts`, `src/music.ts` | All sounds, calculated instead of recorded, and the piece of the music box as notes |
 | `src/finale.ts`, `src/finale-worker.ts` | The sound at the end of a scene and of an act, calculated in a worker |
 | `tests/check.ts`, `tests/scene.ts` | What `npm test` checks, and its checks of a single scene, which run at the same time on all cores |
+| `tests/stars.ts` | A way to the star of every random scene, for `npm test` |
 | `tests/solver.ts` | Searches for a way to the door, for `npm test` and the browser tests |
 | `src/lang/`, `src/i18n.ts` | All texts, one file per language, and the choice of language |
 | `src/store.ts` | What the browser remembers |
@@ -72,6 +75,8 @@ A scene with `paint` has glowing paint on that part of the wall. When the lamp m
 Two things in `weights` hang on one thread. While the figure stands on the shadow of one of them, it sinks and the other one rises, within the limits given there. Counterweights make the search of the solver longer, so give such scenes a flat area for the lamp.
 
 `candles` light round spots of the wall. There, shadows of things do not carry and thorns do no harm, while ledges stay. `npm test` checks that nobody has to jump and move the lamp at once in such a scene.
+
+**Random scenes** are not rolled in the game. They come from a stock in `src/stock.ts`, where each one has an id, its code and a calm way to the door, on which the lamp only moves while the figure stands. The game puts their names, hints and tips together from pieces in `src/lang/`. New ones go to the end of their level, together with a way to their star in `tests/stars.ts`. Ids must not change, because solved scenes are saved under them. `npm test` plays all ways and checks that every scene fits its level in `LEVELS` and needs the lamp. After a change to the rules, it reports the scenes that no longer work. The program that rolls scenes is not in this repository.
 
 **Adding a language:** copy `src/lang/en.ts`, translate it, add a manifest in `public`, and add the language in `src/lang/index.ts`. The type check and `npm test` report anything missing. “What’s new?” then shows the English changelog.
 

@@ -1,6 +1,7 @@
 import './arrival.ts';
 import {
   leaveScene,
+  openRandom,
   openScene,
   prepareGame,
   sceneAfter,
@@ -11,6 +12,16 @@ import { prepareHero } from './hero.ts';
 import { chosenLanguage, fillLanguageMenu, language, texts, useLanguage } from './i18n.ts';
 import { arrange, buildPicture, calm, goldStar } from './picture.ts';
 import { startServiceWorker, version } from './pwa.ts';
+import {
+  LEVEL_NAMES,
+  LEVELS,
+  pickScene,
+  RANDOM,
+  type RandomScene,
+  scenesOf,
+  solvedRandom,
+  starredRandom,
+} from './random.ts';
 import { begin, readScene } from './rules.ts';
 import { ACT, SCENES } from './scenes.ts';
 import { $ } from './view.ts';
@@ -26,51 +37,119 @@ function nextScene() {
   );
 }
 
-/* The start screen only shows the scenes of this act. After a scene, it is the act of that scene. */
-let shownAct = actOf(nextScene());
+/* The start screen only shows the scenes of this act, or the levels of the random scenes. After a scene, it is
+   where that scene belongs. */
+let shownAct: number | 'random' = actOf(nextScene());
 
 function startScene(i: number) {
   shownAct = actOf(i);
   openScene(i);
 }
 
+function startRandom(scene: RandomScene) {
+  shownAct = 'random';
+  openRandom(scene);
+}
+
 const STAR = `<svg viewBox="-13 -13 26 25" aria-hidden="true">${goldStar(11)}</svg>`;
+
+interface Group {
+  name: string;
+  about: string;
+  done: number;
+  stars: number;
+  all: number;
+  /* Acts all have the same number of scenes, so only the levels show theirs */
+  showsAll?: boolean;
+}
+/* For an act or a level, with its solved scenes and stars */
+function groupButton({ name, about, done, stars, all, showsAll }: Group) {
+  const of = showsAll ? `/${all}` : '';
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.classList.toggle('done', done === all);
+  const topic = document.createElement('span');
+  topic.textContent = about;
+  const count = document.createElement('small');
+  count.innerHTML = `<span>✓ ${done}${of}</span><span>${STAR}${stars}</span>`;
+  button.append(name, topic, count);
+  button.setAttribute(
+    'aria-label',
+    `${name}, ${about}: ${texts.start.progress(done, all)}, ${texts.start.stars(stars, all)}`,
+  );
+  return button;
+}
 
 function drawActs() {
   const solved = solvedScenes();
   const starred = starredScenes();
-  const buttons = Array.from({ length: SCENES.length / ACT }, (_, act) => {
+  const acts = Array.from({ length: SCENES.length / ACT }, (_, act) => {
     const scenes = SCENES.slice(act * ACT, (act + 1) * ACT);
-    const done = scenes.filter(({ id }) => solved.includes(id)).length;
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.classList.toggle('done', done === ACT);
-    const stars = scenes.filter(({ id }) => starred.includes(id)).length;
-    const topic = document.createElement('span');
-    topic.textContent = texts.acts[act] ?? '';
-    const count = document.createElement('small');
-    count.innerHTML = `<span>✓ ${done}</span><span>${STAR}${stars}</span>`;
-    button.append(texts.start.act(act + 1), topic, count);
-    button.setAttribute(
-      'aria-label',
-      `${texts.start.act(act + 1)}, ${topic.textContent}: ` +
-        `${texts.start.progress(done, ACT)}, ${texts.start.stars(stars, ACT)}`,
-    );
+    const button = groupButton({
+      name: texts.start.act(act + 1),
+      about: texts.acts[act] ?? '',
+      done: scenes.filter(({ id }) => solved.includes(id)).length,
+      stars: scenes.filter(({ id }) => starred.includes(id)).length,
+      all: ACT,
+    });
+    return { button, act };
+  });
+  const random = groupButton({
+    name: texts.random.title,
+    about: texts.random.about(LEVEL_NAMES.length),
+    done: solvedRandom().size,
+    stars: starredRandom().size,
+    all: RANDOM.length,
+  });
+  const buttons = [...acts, { button: random, act: 'random' as const }];
+  for (const { button, act } of buttons) {
     button.setAttribute('aria-pressed', String(act === shownAct));
     button.onclick = () => {
       shownAct = act;
-      for (const other of buttons) other.setAttribute('aria-pressed', String(other === button));
-      drawScenes();
+      for (const other of buttons)
+        other.button.setAttribute('aria-pressed', String(other.button === button));
+      drawChosen();
+    };
+  }
+  $('acts').replaceChildren(...buttons.map(({ button }) => button));
+}
+
+/* What belongs to the chosen button */
+function drawChosen() {
+  $('scenes').hidden = shownAct === 'random';
+  $('random').hidden = shownAct !== 'random';
+  if (shownAct === 'random') drawLevels();
+  else drawScenes(shownAct);
+}
+
+/* Each one starts a random scene */
+function drawLevels() {
+  const solved = solvedRandom();
+  const starred = starredRandom();
+  const buttons = LEVEL_NAMES.map((level) => {
+    const scenes = scenesOf(level);
+    const { parts, moves } = LEVELS[level];
+    const button = groupButton({
+      name: texts.random.levels[level],
+      about: texts.random.level(parts, moves),
+      done: scenes.filter(({ id }) => solved.has(id)).length,
+      stars: scenes.filter(({ id }) => starred.has(id)).length,
+      all: scenes.length,
+      showsAll: true,
+    });
+    button.onclick = () => {
+      const scene = pickScene(level);
+      if (scene) startRandom(scene);
     };
     return button;
   });
-  $('acts').replaceChildren(...buttons);
+  $('levels').replaceChildren(...buttons);
 }
 
-function drawScenes() {
+function drawScenes(act: number) {
   const solved = solvedScenes();
   const starred = starredScenes();
-  const from = shownAct * ACT;
+  const from = act * ACT;
   const buttons = SCENES.slice(from, from + ACT).map((plan, offset) => {
     const i = from + offset;
     const { id } = plan;
@@ -108,7 +187,7 @@ function drawStart() {
   $('version').textContent = version && texts.start.version(version.slice(0, 4));
   drawProgress();
   drawActs();
-  drawScenes();
+  drawChosen();
   drawUnread();
 }
 
@@ -126,7 +205,8 @@ $('home').onclick = goHome;
 $('next').onclick = () => {
   const next = sceneAfter();
   if (next === null) goHome();
-  else startScene(next);
+  else if (typeof next === 'number') startScene(next);
+  else startRandom(next);
 };
 
 useLanguage(chosenLanguage());

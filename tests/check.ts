@@ -14,8 +14,22 @@ import {
   newer,
   parseChangelog,
 } from '../src/changelog.ts';
+import { decode, encode } from '../src/code.ts';
 import { preferredLanguage } from '../src/i18n.ts';
 import { LANGUAGES } from '../src/lang/index.ts';
+import { type Action, ACTION, inputFor, readWay } from '../src/prompter.ts';
+import {
+  hintFor,
+  lampMoves,
+  LEVEL_NAMES,
+  LEVELS,
+  partsOf,
+  RANDOM,
+  readRandom,
+  scenesOf,
+  startOf,
+  tipFor,
+} from '../src/random.ts';
 import {
   begin,
   castBy,
@@ -31,6 +45,8 @@ import { buildFinale, FINALE_RATE } from '../src/finale.ts';
 import { MUSIC, noteToHertz } from '../src/music.ts';
 import { hasReason, newEntries, reminder, TEXTS } from '../scripts/website-reminder.ts';
 import { ACT, type Plan, SCENES } from '../src/scenes.ts';
+import { solve } from './solver.ts';
+import { STAR_WAYS } from './stars.ts';
 
 const root = new URL('../', import.meta.url);
 const read = (file: string) => readFileSync(new URL(file, root), 'utf8');
@@ -326,6 +342,71 @@ const read = (file: string) => readFileSync(new URL(file, root), 'utf8');
       }
     }),
   );
+}
+
+/* ---------- Random scenes ---------- */
+{
+  assert.equal(new Set(RANDOM.map(({ id }) => id)).size, RANDOM.length);
+  assert.equal(new Set(RANDOM.map(({ code }) => code)).size, RANDOM.length);
+  assert.ok(RANDOM.every(({ id }) => !SCENES.some((scene) => scene.id === id)));
+  const codes = SCENES.map((plan) => encode(plan));
+  for (const [i, code] of codes.entries()) {
+    const { id, ...plan } = decode(code, SCENES[i]!.id);
+    assert.equal(encode({ id, ...plan }), code, `${id}: the code changes`);
+    /* What is left out has a default */
+    const seen = (scene: Plan) => JSON.stringify(readScene({ ...scene, id: '' }).things);
+    assert.equal(seen(plan as Plan), seen(SCENES[i]!), `${id}: the code loses something`);
+    assert.match(code, /^[\w.,-]+$/, 'fits into a link');
+  }
+  for (const broken of [
+    '',
+    '2_mevening',
+    '1_mevening',
+    `${codes[0]!}_q1,2`,
+    codes[0]!.replace('_s', '_sx'),
+  ])
+    assert.throws(() => decode(broken, ''), broken);
+
+  /* Everything was checked when the scenes were rolled. Here, their ways only have to work with the current rules. */
+  const walk = (plan: Plan, way: readonly Action[]) => {
+    const scene = readScene(plan);
+    let state = begin(scene);
+    for (const action of way)
+      for (let i = 0; i < ACTION && !state.solved && !state.lost; i++) {
+        /* Nobody has to do two things at once */
+        if (action.lamp[0] || action.lamp[1])
+          assert.ok(
+            state.on >= 0 && !action.walk && !action.jump,
+            `${plan.id}: two things at once`,
+          );
+        state = tick(scene, state, inputFor(action, state, i));
+      }
+    return state;
+  };
+  for (const random of RANDOM) {
+    const { id, level } = random;
+    const { plan, way } = readRandom(random);
+    assert.equal(encode(plan), random.code, id);
+    const end = walk(plan, way);
+    assert.ok(end.solved, `${id}: its way does not lead to the door`);
+    assert.ok(!end.star, `${id}: the star hangs on the usual way`);
+    const withStar = walk(plan, readWay(STAR_WAYS[id] ?? '.1'));
+    assert.ok(withStar.solved && withStar.star, `${id}: the star cannot be reached`);
+    assert.equal(solve(plan, false), null, `${id}: can be solved without the lamp`);
+    const { parts, moves } = LEVELS[level];
+    const between = (n: number, [low, high]: readonly [number, number]) => n >= low && n <= high;
+    assert.ok(between(partsOf(plan).length, parts), `${id}: does not fit its level`);
+    assert.ok(between(lampMoves(way), moves), `${id}: does not fit its level`);
+    /* The prompter stops where the figure stands safely */
+    const start = startOf(way);
+    const shown = walk(plan, start);
+    assert.ok(start.length && shown.on >= 0 && !shown.lost && !shown.solved, `${id}: the prompter`);
+    for (const texts of Object.values(LANGUAGES))
+      for (const text of [hintFor(plan, way, texts), tipFor(plan, way, texts)])
+        assert.doesNotMatch(text, /undefined|NaN| {2}/, id);
+  }
+  assert.equal(Object.keys(STAR_WAYS).length, RANDOM.length);
+  for (const level of LEVEL_NAMES) assert.ok(scenesOf(level).length >= 10, `${level}: too few`);
 }
 
 /* ---------- Music ---------- */

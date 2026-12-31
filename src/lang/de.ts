@@ -38,6 +38,50 @@ const de = {
     actSolved: (n: number) => `Applaus! Akt ${n} ist geschafft.`,
     allSolved: 'Applaus! Das war die letzte Szene.',
   },
+  /* Scenes that were rolled in advance. Their hints and tips are put together from these pieces. */
+  random: {
+    title: 'Zufall',
+    about: (levels: number) => `${levels} Stufen`,
+    intro:
+      'Gewürfelte Szenen, bei jedem Klick eine andere. In allen gibt es einen ruhigen Weg: Du musst nie zugleich springen und die Lampe bewegen.',
+    levels: { easy: 'Leicht', medium: 'Mittel', tricky: 'Knifflig', hard: 'Schwer' },
+    level: ([a, b]: readonly [number, number], [c, d]: readonly [number, number]) =>
+      `${a} bis ${b} Mechaniken, ${c} bis ${d} Lampenzüge`,
+    scene: (level: string, n: number) => `${level} ${n}`,
+    levelSolved: (level: string) => `Applaus! Alle Szenen der Stufe „${level}“ sind geschafft.`,
+    parts: {
+      sparks: 'Funken',
+      silk: 'Seide',
+      pendulum: 'Pendel',
+      mirror: 'Spiegel',
+      paint: 'Leuchtfarbe',
+      weights: 'Gegengewichte',
+      candles: 'Kerzen',
+      thorns: 'Dornen',
+      lock: 'ein Schloss',
+      twoLocks: 'zwei Schlösser',
+    },
+    hint: (parts: string, moves: number, jumps: number) =>
+      `${parts}. Es geht mit ${moves} Lampenzügen und ${jumps} Sprüngen, nie beides zugleich.`,
+    tip: 'So fängt ein ruhiger Weg an:',
+    lamp: (directions: string) => `Zieh die Lampe ${directions}.`,
+    then: 'und dann',
+    directions: { left: 'nach links', right: 'nach rechts', up: 'nach oben', down: 'nach unten' },
+    places: {
+      start: 'Geh zurück an den Anfang.',
+      door: 'Spring zur Tür.',
+      ledge: 'Spring auf den Absatz.',
+      crate: 'der Kiste',
+      book: 'des Buchs',
+      silk: 'der Seide',
+      other: { crate: 'der anderen Kiste', book: 'des anderen Buchs', silk: 'der anderen Seide' },
+    },
+    shadow: {
+      first: (thing: string) => `Spring auf den Schatten ${thing}.`,
+      second: (thing: string) => `Spring auf den zweiten Schatten ${thing}.`,
+      print: (thing: string) => `Spring auf den Abdruck ${thing}.`,
+    },
+  },
   prompter: {
     offer: 'Der Souffleur hilft dir.',
     show: 'Anfang zeigen',
