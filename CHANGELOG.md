@@ -8,7 +8,7 @@ What players notice in Shadow Side, newest version first. The game shows this fi
 
 ### Added
 
-- Random scenes in four levels, from easy to hard. You find them on the start screen beside the acts, and chance decides which one you get. ([#28](https://github.com/enr-beck/shadow-side/pull/28))
+- Random scenes in four levels, from easy to hard. You find them on the start screen below the acts, and chance decides which one you get. ([#28](https://github.com/enr-beck/shadow-side/pull/28))
 - Every random scene has a star, and the prompter helps there too. You never have to jump and move the lamp at once to reach the door. ([#28](https://github.com/enr-beck/shadow-side/pull/28))
 
 ## [0.1.17] - 2026-12-31 19:16 UTC - Act 7

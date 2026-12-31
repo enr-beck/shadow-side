@@ -2,7 +2,14 @@
 import { expect, type Page, test } from '@playwright/test';
 import { LANGUAGES } from '../../src/lang/index.ts';
 import { ACTION, inputFor } from '../../src/prompter.ts';
-import { LEVEL_NAMES, RANDOM, type RandomScene, readRandom, scenesOf } from '../../src/random.ts';
+import {
+  LEVEL_NAMES,
+  RANDOM,
+  type RandomScene,
+  readRandom,
+  scenesOf,
+  startOf,
+} from '../../src/random.ts';
 import { begin, hasSpark, readScene, tick, WIDTH } from '../../src/rules.ts';
 import { ACT, SCENES } from '../../src/scenes.ts';
 import { solve } from '../solver.ts';
@@ -579,12 +586,11 @@ test('the start screen shows one act, and the buttons switch between them', asyn
   );
   await open(page);
   const acts = page.locator('#acts button');
-  const chosen = page.locator('#acts [aria-pressed="true"]');
+  const chosen = page.locator(':is(#acts, #chance) [aria-pressed="true"]');
   const scenes = page.locator('#scenes button');
   const label = (act: number, done: number, stars = 0) =>
     `${de.start.act(act)}, ${de.acts[act - 1]}: ${de.start.progress(done, ACT)}, ${de.start.stars(stars, ACT)}`;
-  /* The last button is for the random scenes */
-  await expect(acts).toHaveCount(SCENES.length / ACT + 1);
+  await expect(acts).toHaveCount(SCENES.length / ACT);
   await expectToFit(page);
 
   /* The act with the next scene */
@@ -598,7 +604,7 @@ test('the start screen shows one act, and the buttons switch between them', asyn
   await expect(page.locator('#scenes .done')).toHaveCount(ACT);
 
   /* After a scene, its act is still there */
-  await acts.nth(SCENES.length / ACT - 1).click();
+  await acts.last().click();
   await scenes.last().click();
   const last = SCENES.at(-1)!;
   await expect(page.locator('#scene')).toHaveText(
@@ -632,7 +638,7 @@ async function rolled(page: Page) {
 test('random scenes of every level can be solved', async ({ page }) => {
   test.setTimeout(120_000);
   await open(page);
-  const random = page.locator('#acts button').last();
+  const random = page.locator('#chance button');
   const levels = page.locator('#levels button');
   await expect(page.locator('#random')).toBeHidden();
   await random.click();
@@ -676,7 +682,7 @@ test('a level of random scenes ends with applause and can be played again', asyn
     JSON.stringify([...others, 'unknown']),
   ] as const);
   await open(page);
-  await page.locator('#acts button').last().click();
+  await page.locator('#chance button').click();
   const easy = page.locator('#levels button').first();
   await easy.click();
   expect((await rolled(page)).id).toBe(last.id);
@@ -690,24 +696,27 @@ test('a level of random scenes ends with applause and can be played again', asyn
 
 test('the prompter also knows random scenes', async ({ page }) => {
   await open(page);
-  await page.locator('#acts button').last().click();
+  await page.locator('#chance button').click();
   await page.locator('#levels button').first().click();
   for (let i = 0; i < 3; i++) {
-    await page.keyboard.press('ArrowLeft', { delay: 0 });
-    await page.keyboard.down('ArrowDown');
+    /* Not the lamp, which may already be at the border of its area */
+    await page.keyboard.down('a');
     await pass(page, 5);
-    await page.keyboard.up('ArrowDown');
+    await page.keyboard.up('a');
     await page.keyboard.press('r');
   }
   await expect(page.locator('#tip')).toContainText(de.random.tip);
   await page.locator('#show-way').click();
   await expect(message(page)).toHaveText(de.prompter.showing);
-  await expect
-    .poll(async () => {
-      await pass(page, 60);
-      return message(page).textContent();
-    })
-    .toBe(de.prompter.yourTurn);
+  /* Long enough for the longest way at half speed, and the pause after it */
+  const longest = Math.max(...RANDOM.map((scene) => startOf(readRandom(scene).way).length));
+  for (
+    let i = 0;
+    i < longest + 8 && (await message(page).textContent()) !== de.prompter.yourTurn;
+    i++
+  )
+    await pass(page, 2 * ACTION + 2);
+  await expect(message(page)).toHaveText(de.prompter.yourTurn);
 });
 
 test('the lamp on the start screen follows the pointer', async ({ page }) => {

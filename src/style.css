@@ -197,51 +197,51 @@ body:has(#game:not([hidden], .solved)) #update {
   padding-inline: 32px;
   font-size: 22px;
 }
-/* One button for each act and one for the random scenes. Below them only the scenes of the chosen act, or a button
-   for each level. */
-:is(#acts, #levels) {
+/* One button for each act, and a row of its own for the random scenes. Below them only the scenes of the chosen act, or
+   a button for each level. */
+:is(#acts, #chance, #levels) {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
   gap: 6px;
   margin-bottom: 14px;
 }
-:is(#acts, #levels) button {
+:is(#acts, #chance, #levels) button {
   padding: 6px 2px;
   font-size: 16px;
   font-weight: 600;
   line-height: 1.3;
 }
-:is(#acts, #levels) button > span {
+:is(#acts, #chance, #levels) button > span {
   display: block;
   font-size: 13px;
   font-weight: 400;
 }
-:is(#acts, #levels) small {
+:is(#acts, #chance, #levels) small {
   display: flex;
   justify-content: center;
   gap: 12px;
   font-size: 14px;
 }
-:is(#acts, #levels) svg {
+:is(#acts, #chance, #levels) svg {
   width: 16px;
   margin-right: 3px;
   vertical-align: -2px;
 }
-:is(#acts, #levels) svg path {
+:is(#acts, #chance, #levels) svg path {
   fill: var(--star);
   stroke: light-dark(var(--star-edge), var(--paper));
   stroke-width: 2;
   stroke-linejoin: round;
 }
-:is(#acts, #levels) .done {
+:is(#acts, #chance, #levels) .done {
   border-color: var(--gold);
 }
-#acts [aria-pressed='true'] {
+:is(#acts, #chance) [aria-pressed='true'] {
   border-color: transparent;
   background: var(--go);
   color: var(--go-ink);
 }
-#acts [aria-pressed='true'] path {
+:is(#acts, #chance) [aria-pressed='true'] path {
   fill: currentcolor;
   stroke: none;
 }
@@ -249,6 +249,14 @@ body:has(#game:not([hidden], .solved)) #update {
   #acts {
     grid-template-columns: repeat(4, 1fr);
   }
+}
+#chance button {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0 16px;
+  padding-block: 10px;
 }
 #levels {
   grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));

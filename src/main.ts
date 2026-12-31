@@ -111,7 +111,8 @@ function drawActs() {
       drawChosen();
     };
   }
-  $('acts').replaceChildren(...buttons.map(({ button }) => button));
+  $('acts').replaceChildren(...acts.map(({ button }) => button));
+  $('chance').replaceChildren(random);
 }
 
 /* What belongs to the chosen button */
