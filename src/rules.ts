@@ -24,6 +24,8 @@ const CATCH = 60;
 /* Silk tears so long after the figure has touched its shadow, and is whole again after this break */
 export const SILK = 1;
 const MEND = 1.5;
+/* How fast a thing on a thread with a counterweight sinks under the figure. Its shadow is faster. */
+const SINK = 32;
 
 /* When the lamp moves on after resting this long, all shadows leave a print on the glowing paint. The print
    stays for KEEP seconds. */
@@ -41,7 +43,7 @@ export interface Box {
   w: number;
   h: number;
 }
-interface Hanging extends Box {
+export interface Hanging extends Box {
   scale: number;
   deadly: boolean;
   silk: boolean;
@@ -51,6 +53,8 @@ interface Hanging extends Box {
   of: number;
   /* For its shadow from the lamp in the mirror: where the mirror hangs */
   mirror: number | null;
+  /* The number of its thread with a counterweight, and which way it moves when the first thing on it sinks */
+  thread: { of: number; way: 1 | -1 } | null;
 }
 export interface Print extends Box {
   /* Seconds since the shadow has left it */
@@ -78,6 +82,9 @@ export interface State {
   lampY: number;
   /* Seconds since the scene has begun. Moves whatever swings. */
   time: number;
+  /* For every thread with counterweights: how far its first thing has sunk since the start. The other one has
+     risen as far. */
+  sunk: readonly number[];
   /* Collected sparks, one bit each */
   sparks: number;
   /* Whether the star is collected. It only counts once the scene is solved. */
@@ -108,6 +115,10 @@ export const box = ([x, y, w, h]: Rect): Box => ({ x, y, w, h });
 
 export function readScene(plan: Plan): Scene {
   const [lampX, lampY] = plan.lamp;
+  const threadOf = (thing: number): Hanging['thread'] => {
+    const of = (plan.weights ?? []).findIndex(({ pair }) => pair.includes(thing));
+    return of < 0 ? null : { of, way: plan.weights?.[of]?.pair[0] === thing ? 1 : -1 };
+  };
   const things = plan.things.map(({ kind, shadow: [x, y, w, h], scale, swing }, of): Hanging => ({
     x: (x + lampX * (scale - 1)) / scale,
     y: (y + lampY * (scale - 1)) / scale,
@@ -119,6 +130,7 @@ export function readScene(plan: Plan): Scene {
     swing: swing ? { passed: 0, ...swing, way: swing.way / scale } : null,
     of,
     mirror: null,
+    thread: threadOf(of),
   }));
   const { mirror } = plan;
   const seen =
@@ -137,6 +149,7 @@ export const begin = ({ plan, things }: Scene): State => ({
   lampX: plan.lamp[0],
   lampY: plan.lamp[1],
   time: 0,
+  sunk: (plan.weights ?? []).map(() => 0),
   sparks: 0,
   star: false,
   touched: things.map(() => 0),
@@ -148,10 +161,11 @@ export const begin = ({ plan, things }: Scene): State => ({
   solved: false,
 });
 
-/* Where a thing hangs at this time. Its strings are fixed at the top of the stage, so at both ends of the
+/* Where a thing hangs right now. The strings of a pendulum are fixed at the top of the stage, so at both ends of the
    swing it hangs a little higher. It stays upright, so its shadow is still a rectangle. */
-export function hangsAt(thing: Hanging, time: number): Hanging {
-  const { x, y, swing } = thing;
+export function hangsAt(thing: Hanging, { time, sunk }: State): Hanging {
+  const { x, y, swing, thread } = thing;
+  if (thread) return { ...thing, y: y + thread.way * (sunk[thread.of] ?? 0) };
   if (!swing) return thing;
   const aside = swing.way * Math.sin(2 * Math.PI * (time / swing.seconds + swing.passed));
   return { ...thing, x: x + aside, y: Math.sqrt(y * y - aside * aside) };
@@ -166,11 +180,11 @@ export const shadowOf = ({ x, y, w, h, scale }: Hanging, lampX: number, lampY: n
 /* Where the mirror shows the lamp. It moves sideways against the real one, but up and down with it. */
 export const inMirror = (mirror: number, lampX: number) => 2 * mirror - lampX;
 /* The shadow of a thing right now */
-export const castBy = (thing: Hanging, { lampX, lampY, time }: State) =>
+export const castBy = (thing: Hanging, state: State) =>
   shadowOf(
-    hangsAt(thing, time),
-    thing.mirror === null ? lampX : inMirror(thing.mirror, lampX),
-    lampY,
+    hangsAt(thing, state),
+    thing.mirror === null ? state.lampX : inMirror(thing.mirror, state.lampX),
+    state.lampY,
   );
 
 export const hasSpark = (state: State, i: number) => (state.sparks & (1 << i)) !== 0;
@@ -252,12 +266,20 @@ export function tick(scene: Scene, before: State, input: Input): State {
   const [left, top, right, bottom] = plan.area;
   next.lampX = clamp(before.lampX + lampWayX * part, left, right);
   next.lampY = clamp(before.lampY + lampWayY * part, top, bottom);
+  const load = things[before.on - ledges.length];
+  if (load?.thread) {
+    const { of, way } = load.thread;
+    const limits = plan.weights?.[of];
+    if (limits)
+      next.sunk = before.sunk.map((sunk, i) =>
+        i === of ? clamp(sunk + way * SINK * STEP, -limits.rise, limits.sink) : sunk,
+      );
+  }
   /* Silk tears as a whole, so both of its shadows disappear */
-  const standsOn = things[before.on - ledges.length]?.of;
   if (things.some(({ silk }) => silk))
     next.touched = things.map(({ silk, of }, i) => {
       const since = before.touched[i] ?? 0;
-      const touched = since > 0 || (silk && standsOn === of);
+      const touched = since > 0 || (silk && load?.of === of);
       return touched && since < SILK + MEND ? since + STEP : 0;
     });
 

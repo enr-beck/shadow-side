@@ -26,6 +26,16 @@ export interface Thing {
   /* The lamp in the mirror gives it a second shadow */
   mirrored?: boolean;
 }
+/* Two things at both ends of a thread that runs over two pulleys. While the figure stands on the shadow of one
+   of them, it sinks and the other one rises as far. Without the figure, both stay where they are. */
+export interface Weights {
+  /* Their numbers in the list of things. They cannot swing. */
+  pair: readonly [number, number];
+  /* How much thread the first one can pull in from the start until it is at the top, and let out until it is
+     at the bottom. A shadow moves further than its thing, by its scale. */
+  rise: number;
+  sink: number;
+}
 /* Colours in src/style.css, scenery in src/backdrop.ts */
 export type Mood = 'evening' | 'forest' | 'night' | 'morning';
 export interface Plan {
@@ -46,6 +56,7 @@ export interface Plan {
   /* Middle of the threshold */
   door: Point;
   things: readonly Thing[];
+  weights?: readonly Weights[];
   /* All of them have to be collected before the door opens */
   sparks: readonly Point[];
   /* The door is only open while there is a shadow on each of them */
@@ -1062,6 +1073,223 @@ export const SCENES = [
       [380, 385],
     ],
     star: [158, 262],
+  },
+  {
+    /* The crate has to be lifted first, and it sinks again while the lamp takes the figure to the door. */
+    id: 'weights',
+    mood: 'evening',
+    lamp: [560, 110],
+    area: [380, 104, 640, 118],
+    ledges: [
+      [20, 400, 130, 24],
+      [330, 420, 100, 24],
+      [810, 290, 130, 24],
+    ],
+    start: [50, 400],
+    door: [880, 290],
+    things: [
+      { kind: 'book', shadow: [190, 420, 110, 32], scale: 1.8 },
+      { kind: 'crate', shadow: [520, 420, 110, 32], scale: 1.8 },
+    ],
+    weights: [{ pair: [0, 1], rise: 50, sink: 50 }],
+    sparks: [],
+    star: [245, 205],
+  },
+  {
+    /* Whoever rides down on the crate lifts the thorns out of the way. */
+    id: 'ballast',
+    mood: 'forest',
+    lamp: [560, 110],
+    area: [380, 104, 640, 118],
+    ledges: [
+      [20, 420, 190, 24],
+      [600, 440, 340, 24],
+    ],
+    start: [50, 420],
+    door: [885, 440],
+    things: [
+      { kind: 'crate', shadow: [250, 400, 110, 32], scale: 1.8 },
+      { kind: 'thorns', shadow: [690, 300, 50, 135], scale: 1.6 },
+    ],
+    weights: [{ pair: [0, 1], rise: 0, sink: 55 }],
+    sparks: [],
+    star: [475, 270],
+  },
+  {
+    /* The second crate only covers the lock at the right height. */
+    id: 'scales',
+    mood: 'morning',
+    lamp: [520, 110],
+    area: [380, 104, 640, 118],
+    ledges: [
+      [20, 420, 150, 24],
+      [380, 400, 560, 24],
+    ],
+    start: [50, 420],
+    door: [885, 400],
+    things: [
+      { kind: 'crate', shadow: [200, 400, 110, 36], scale: 1.8 },
+      { kind: 'crate', shadow: [560, 405, 110, 40], scale: 1.8 },
+    ],
+    weights: [{ pair: [0, 1], rise: 0, sink: 55 }],
+    sparks: [],
+    locks: [[730, 355]],
+    star: [620, 190],
+  },
+  {
+    /* The silk tears before the crate is high enough, so the figure has to get onto it twice. */
+    id: 'thread',
+    mood: 'night',
+    lamp: [600, 110],
+    area: [400, 104, 640, 118],
+    ledges: [
+      [20, 470, 400, 24],
+      [810, 300, 130, 24],
+    ],
+    start: [50, 470],
+    door: [880, 300],
+    things: [
+      { kind: 'silk', shadow: [190, 375, 130, 18], scale: 1.8 },
+      { kind: 'crate', shadow: [500, 470, 110, 32], scale: 1.8 },
+    ],
+    weights: [{ pair: [0, 1], rise: 0, sink: 75 }],
+    sparks: [],
+    star: [90, 250],
+  },
+  {
+    /* The longer the figure stays on the crate, the higher the thorns rise into its way. */
+    id: 'light',
+    mood: 'forest',
+    lamp: [520, 110],
+    area: [340, 104, 640, 118],
+    ledges: [
+      [20, 400, 150, 24],
+      [780, 420, 160, 24],
+    ],
+    start: [50, 400],
+    door: [890, 420],
+    things: [
+      { kind: 'crate', shadow: [330, 390, 120, 32], scale: 2 },
+      { kind: 'thorns', shadow: [690, 470, 60, 40], scale: 1.7 },
+    ],
+    weights: [{ pair: [0, 1], rise: 0, sink: 60 }],
+    sparks: [],
+    star: [560, 250],
+  },
+  {
+    /* The same length of thread, but the crate hangs further from the wall, so its shadow moves much further. */
+    id: 'gears',
+    mood: 'evening',
+    lamp: [500, 110],
+    area: [380, 104, 640, 118],
+    ledges: [
+      [20, 420, 150, 24],
+      [340, 400, 90, 24],
+      [810, 240, 130, 24],
+    ],
+    start: [50, 420],
+    door: [885, 240],
+    things: [
+      { kind: 'book', shadow: [200, 390, 110, 28], scale: 1.3 },
+      { kind: 'crate', shadow: [500, 460, 110, 36], scale: 2.2 },
+    ],
+    weights: [{ pair: [0, 1], rise: 0, sink: 70 }],
+    sparks: [],
+    star: [600, 175],
+  },
+  {
+    /* Both shadows of the crate rise with the book, one for each spark. */
+    id: 'wings',
+    mood: 'morning',
+    mirror: 480,
+    lamp: [520, 110],
+    area: [480, 104, 700, 118],
+    ledges: [[380, 470, 200, 24]],
+    start: [400, 470],
+    door: [480, 470],
+    things: [
+      { kind: 'book', shadow: [245, 440, 110, 28], scale: 1.4 },
+      { kind: 'crate', shadow: [393, 460, 110, 30], scale: 1.8, mirrored: true },
+    ],
+    weights: [{ pair: [0, 1], rise: 0, sink: 60 }],
+    sparks: [
+      [230, 270],
+      [730, 270],
+    ],
+    star: [480, 240],
+  },
+  {
+    /* Instead of a fixed ledge, a pendulum hangs between the weights. */
+    id: 'pace',
+    mood: 'night',
+    lamp: [560, 110],
+    area: [400, 104, 620, 118],
+    ledges: [
+      [20, 400, 130, 24],
+      [810, 290, 130, 24],
+    ],
+    start: [50, 400],
+    door: [880, 290],
+    things: [
+      { kind: 'book', shadow: [190, 420, 110, 32], scale: 1.8 },
+      { kind: 'crate', shadow: [520, 420, 110, 32], scale: 1.8 },
+      { kind: 'crate', shadow: [350, 430, 90, 26], scale: 1.3, swing: { way: 50, seconds: 3.6 } },
+    ],
+    weights: [{ pair: [0, 1], rise: 0, sink: 50 }],
+    sparks: [],
+    star: [600, 205],
+  },
+  {
+    /* Two threads across each other, and nothing in between that stays where it is. */
+    id: 'chain',
+    mood: 'evening',
+    lamp: [520, 110],
+    area: [440, 104, 620, 118],
+    ledges: [
+      [20, 420, 110, 24],
+      [850, 290, 100, 24],
+    ],
+    start: [50, 420],
+    door: [905, 290],
+    things: [
+      { kind: 'book', shadow: [160, 410, 100, 30], scale: 1.8 },
+      { kind: 'crate', shadow: [310, 410, 100, 30], scale: 1.8 },
+      { kind: 'book', shadow: [460, 420, 100, 30], scale: 1.8 },
+      { kind: 'crate', shadow: [600, 430, 100, 30], scale: 1.8 },
+    ],
+    weights: [
+      { pair: [0, 2], rise: 0, sink: 50 },
+      { pair: [1, 3], rise: 0, sink: 50 },
+    ],
+    sparks: [],
+    star: [510, 200],
+  },
+  {
+    /* The book lifts the crate and covers the lock, the silk lifts the thorns at the door. */
+    id: 'balance',
+    mood: 'night',
+    lamp: [520, 110],
+    area: [380, 104, 640, 118],
+    ledges: [
+      [20, 430, 130, 24],
+      [360, 430, 90, 24],
+      [790, 270, 150, 24],
+    ],
+    start: [50, 430],
+    door: [900, 270],
+    things: [
+      { kind: 'book', shadow: [190, 420, 110, 46], scale: 1.8 },
+      { kind: 'crate', shadow: [520, 435, 110, 32], scale: 1.8 },
+      { kind: 'silk', shadow: [340, 335, 110, 18], scale: 1.5 },
+      { kind: 'thorns', shadow: [830, 160, 40, 110], scale: 1.8 },
+    ],
+    weights: [
+      { pair: [0, 1], rise: 0, sink: 55 },
+      { pair: [2, 3], rise: 0, sink: 45 },
+    ],
+    sparks: [],
+    locks: [[245, 505]],
+    star: [410, 215],
   },
 ] as const satisfies readonly Plan[];
 

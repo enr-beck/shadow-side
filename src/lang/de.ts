@@ -61,6 +61,8 @@ const de = {
       'In manchen Szenen hängt ein Spiegel. Die Lampe darin gibt einigen Gegenständen einen zweiten Schatten mit hellem Rand. Er wandert seitlich andersherum, nach oben und unten aber wie der erste. Liegen beide übereinander, wechselst du mit einem Sprung vom einen auf den anderen.',
     paint:
       'Auf manchen Wänden ist grüne Leuchtfarbe. Lässt du die Lampe kurz ruhen und bewegst sie dann, hinterlässt dort jeder Schatten einen Abdruck, der drei Sekunden bleibt. Er trägt dich wie ein Schatten, wandert aber nicht mit. Auch auf einem Schloss zählt er, und Dornen bleiben gefährlich.',
+    weights:
+      'Hängen zwei Gegenstände am selben Faden, sind sie Gegengewichte: Stehst du auf dem Schatten des einen, sinkt er, und der andere steigt. Gehst du herunter, bleiben beide, wo sie sind.',
     star: 'In jeder Szene hängt ein goldener Stern. Die Tür braucht ihn nicht, aber er zählt nur, wenn du mit ihm durch die Tür gehst.',
     prompter:
       'Kommst du in einer Szene mehrmals nicht weiter, flüstert dir der Souffleur einen deutlicheren Tipp zu. Auf Wunsch macht dir eine blasse Figur den Anfang vor.',
@@ -315,6 +317,56 @@ const de = {
       name: 'Dunkelkammer',
       hint: 'Kiste, Seide, Dornen und Leuchtfarbe. Und oben an der Tür fängt die Arbeit erst an.',
       tip: 'Fahr auf der Kiste nach oben und hol links den Funken. Warte auf dem Abdruck der Kiste, bis mit der Lampe nach oben die Seide herunterkommt, und fahr mit ihr sofort hinauf. Stell dich an der Tür ganz nach rechts, halte die Lampe unten kurz still und zieh sie dann ganz nach oben. So liegt die Kiste auf dem einen Schloss und ihr Abdruck auf dem anderen.',
+    },
+    weights: {
+      name: 'Gegengewichte',
+      hint: 'Buch und Kiste hängen am selben Faden. Stehst du auf dem Schatten des einen, sinkt er, und der andere steigt.',
+      tip: 'Bleib auf dem Schatten des Buchs, bis er ganz unten ist. Spring auf den Absatz daneben und zieh die Lampe ganz nach rechts. Spring auf den Schatten der Kiste und zieh die Lampe sofort nach links, denn jetzt sinkst du wieder.',
+    },
+    ballast: {
+      name: 'Ballast',
+      hint: 'Die Dornen versperren den Weg. Sie hängen am selben Faden wie die Kiste.',
+      tip: 'Stell dich auf die Kiste und lass dich ein Stück sinken, dann steigen die Dornen. Zieh die Lampe nach links, damit dich die Kiste nach rechts trägt. Spring hinüber und lauf unter den Dornen hindurch, ohne zu springen.',
+    },
+    scales: {
+      name: 'Genau richtig',
+      hint: 'Der Schatten muss auf dem Schloss liegen. Zu hoch ist auch daneben.',
+      tip: 'Lass dich auf der linken Kiste sinken, bis die rechte so hoch hängt wie das Schloss, und spring dann hinunter. Schieb ihren Schatten mit der Lampe seitlich auf das Schloss. Hängt sie zu hoch, stell dich kurz auf sie.',
+    },
+    thread: {
+      name: 'Am seidenen Faden',
+      hint: 'Diesmal hängt Seide am Faden. Sie reißt, bevor die Kiste hoch genug ist.',
+      tip: 'Spring auf die Seide und lass dich fallen, wenn sie reißt. Die Kiste bleibt so hoch, wie sie ist. Warte, bis die Seide wieder ganz ist, und spring noch einmal darauf. Dann kommst du über die Kiste zur Tür.',
+    },
+    light: {
+      name: 'Leichtfüßig',
+      hint: 'Je länger du auf der Kiste stehst, desto höher steigen die Dornen.',
+      tip: 'Zieh die Lampe zuerst ganz nach rechts, dann kommt dir die Kiste entgegen. Spring darauf und zieh die Lampe sofort nach links. Spring vom rechten Rand über die Dornen, solange sie noch unten sind.',
+    },
+    gears: {
+      name: 'Kleiner Zug, große Wirkung',
+      hint: 'Das Buch hängt nah an der Wand, die Kiste weit davor. Ihr Schatten steigt viel schneller, als deiner sinkt.',
+      tip: 'Bleib auf dem Buch, bis es ganz unten ist, und spring auf den Absatz daneben. Zieh die Lampe nach rechts, bis du die Kiste erreichst. Auf ihr geht es schnell abwärts, also zieh die Lampe schon beim Absprung nach links.',
+    },
+    wings: {
+      name: 'Zwei Flügel',
+      hint: 'Das Buch hebt die Kiste, und die Kiste hat im Spiegel einen zweiten Schatten.',
+      tip: 'Lass dich auf dem Buch sinken, dann steigen beide Schatten der Kiste. Steig auf einen davon um und zieh die Lampe nach rechts, er trägt dich zu einem Funken. Für den anderen Funken hebst du die Kiste noch einmal und nimmst den anderen Schatten.',
+    },
+    pace: {
+      name: 'Zwischen den Gewichten',
+      hint: 'Hier gibt es keinen festen Absatz. In der Mitte schwingt eine Kiste, und auf ihr sinkst du nicht.',
+      tip: 'Lass dich auf dem Buch sinken und spring auf die schwingende Kiste, wenn sie zu dir kommt. Schwingt sie nach rechts, spring auf die andere Kiste und zieh die Lampe nach links. Von ihrem rechten Rand erreichst du die Tür.',
+    },
+    chain: {
+      name: 'Über Kreuz',
+      hint: 'Zwei Fäden, vier Schatten. Jeder hebt den übernächsten.',
+      tip: 'Der zweite Schatten hebt den vierten, und der bringt dich zur Tür. Spring also nur kurz über den ersten und bleib auf dem zweiten, bis er weit unten ist. Über den dritten kommst du auf den vierten. Zieh die Lampe dabei nach links.',
+    },
+    balance: {
+      name: 'Im Gleichgewicht',
+      hint: 'Das Buch hebt die Kiste und gehört auf das Schloss. Die Seide hebt die Dornen an der Tür.',
+      tip: 'Lass dich auf dem Buch ganz nach unten sinken und spring auf den Absatz. Spring von dort auf die Seide und bleib, bis sie fast reißt, dann hängen die Dornen hoch genug. Weiter geht es über die Kiste zur Tür. Lauf unter den Dornen hindurch und schieb das Buch mit der Lampe auf das Schloss.',
     },
   },
   changelog: {

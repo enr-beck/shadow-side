@@ -6,6 +6,7 @@ import {
   box,
   castBy,
   FIGURE_WIDTH,
+  type Hanging,
   hangsAt,
   hasSpark,
   HEIGHT,
@@ -102,13 +103,37 @@ function spikes(w: number, h: number) {
   }).join('');
 }
 
+/* Height of the pulleys for the counterweights, and their radius. A second thread runs a little lower. */
+const pulleyY = (thread: number) => 34 + thread * 30;
+const WHEEL = 13;
+/* Two pulleys, and the thread between them. The threads down to the things belong to these. */
+function pulleys({ plan, things }: Scene) {
+  return (plan.weights ?? [])
+    .map(({ pair }, i) => {
+      const y = pulleyY(i);
+      const [a = 0, b = 0] = pair.map((of) => {
+        const thing = things[of];
+        return thing && thing.x + thing.w / 2;
+      });
+      const [left, right] = [Math.min(a, b) + WHEEL, Math.max(a, b) - WHEEL];
+      const wheel = (x: number) =>
+        `<g transform="translate(${x} ${y})"><path class="string" d="M0 ${-y}V0"/><g class="wheel"><circle class="frame" r="${WHEEL}"/><path class="string" d="M-9 0H9M0-9V9"/></g></g>`;
+      const quarter = (down: 1 | -1) => `a${WHEEL} ${WHEEL} 0 0 1 ${WHEEL} ${down * WHEEL}`;
+      return `${wheel(left)}${wheel(right)}<path class="string" d="M${left - WHEEL} ${y}${quarter(-1)}H${right}${quarter(1)}"/>`;
+    })
+    .join('');
+}
+
 /* From the top of the stage down to a thing. aside: how far it has swung away from there */
-const strings = ({ kind }: Thing, { y, w, h }: Box, aside = 0) => {
+const strings = ({ kind }: Thing, { y, w, h, thread }: Hanging, aside = 0) => {
   const end = kind === 'thorns' ? h / 2 : 0;
+  /* From its pulley, and split just above the thing */
+  if (thread)
+    return `M${w / 2} ${pulleyY(thread.of) - y}V-14M${w * 0.2} ${end}L${w / 2}-14 ${w * 0.8} ${end}`;
   return [w * 0.2, w * 0.8].map((x) => `M${x - aside} ${-y}L${x} ${end}`).join('');
 };
 
-function thing(t: Thing, hanging: Box) {
+function thing(t: Thing, hanging: Hanging) {
   const { kind } = t;
   const { x, y, w, h } = hanging;
   /* A second, darker layer lifts the thing off the wall like cut paper */
@@ -190,6 +215,7 @@ export interface Picture {
   halo: Element;
   things: Element[];
   strings: Element[];
+  wheels: Element[];
   casts: Element[];
   beams: Element[];
   prints: Element[];
@@ -254,6 +280,7 @@ export function buildPicture(place: Element, scene: Scene, key: string, extra = 
       )
       .join('')}
     ${plan.mirror === undefined ? '' : mirrorAt(plan.mirror, top, bottom)}
+    ${pulleys(scene)}
     ${casts
       .filter(({ hanging }) => hanging.mirror === null)
       .map(({ t, hanging }) => thing(t, hanging))
@@ -277,6 +304,7 @@ export function buildPicture(place: Element, scene: Scene, key: string, extra = 
     halo: one('.halo'),
     things: all('.thing'),
     strings: all('.thing .string'),
+    wheels: all('.wheel'),
     casts: all('.cast'),
     beams: all('.beam'),
     prints: all('.print'),
@@ -348,11 +376,11 @@ export function arrange(parts: Picture, scene: Scene, state: State, pose: Pose) 
   if (scene.plan.mirror !== undefined) move(parts.twin, inMirror(scene.plan.mirror, lampX), lampY);
   scene.things.forEach((hanging, i) => {
     const cast = castBy(hanging, state);
-    const now = hangsAt(hanging, state.time);
+    const now = hangsAt(hanging, state);
     move(parts.casts[i], cast.x, cast.y);
     parts.beams[i]?.setAttribute('d', outline(now, cast));
     const t = scene.plan.things[hanging.of];
-    if (hanging.swing && t && hanging.mirror === null) {
+    if ((hanging.swing || hanging.thread) && t && hanging.mirror === null) {
       move(parts.things[i], now.x, now.y);
       parts.strings[i]?.setAttribute('d', strings(t, now, now.x - hanging.x));
     }
@@ -368,6 +396,13 @@ export function arrange(parts: Picture, scene: Scene, state: State, pose: Pose) 
     const shape = print ? printShape(deadly, print) : '';
     if (element.innerHTML !== shape) element.innerHTML = shape;
     if (print) element.setAttribute('opacity', printStrength(print.age).toFixed(3));
+  });
+  /* Two wheels for each thread. They turn towards the side that sinks. */
+  scene.plan.weights?.forEach(({ pair: [a, b] }, i) => {
+    const way = (scene.things[a]?.x ?? 0) < (scene.things[b]?.x ?? 0) ? -1 : 1;
+    const angle = ((way * (state.sunk[i] ?? 0)) / WHEEL) * (180 / Math.PI);
+    for (const wheel of parts.wheels.slice(2 * i, 2 * i + 2))
+      wheel.setAttribute('transform', `rotate(${angle.toFixed(1)})`);
   });
   scene.plan.locks?.forEach((lock, i) =>
     parts.locks[i]?.classList.toggle('dark', isDark(scene, state, lock)),
