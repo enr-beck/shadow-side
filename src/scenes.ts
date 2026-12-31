@@ -23,6 +23,8 @@ export interface Thing {
   scale: number;
   /* Swings on its strings. The lamp moves the whole swing. */
   swing?: Swing;
+  /* The lamp in the mirror gives it a second shadow */
+  mirrored?: boolean;
 }
 /* Colours in src/style.css, scenery in src/backdrop.ts */
 export type Mood = 'evening' | 'forest' | 'night' | 'morning';
@@ -34,6 +36,9 @@ export interface Plan {
   area: Rect;
   /* Fixed shadows that always carry */
   ledges: readonly Rect[];
+  /* Where an upright mirror hangs, at a side of the area. It shows a second lamp, as far behind it as the real
+     one is in front of it. */
+  mirror?: number;
   /* Left foot of the figure */
   start: Point;
   /* Middle of the threshold */
@@ -640,6 +645,207 @@ export const SCENES = [
     sparks: [[200, 210]],
     locks: [[395, 465]],
     star: [90, 80],
+  },
+  {
+    /* The two shadows meet when the lamp is at the mirror. Only the second one gets to the right side. */
+    id: 'mirror',
+    mood: 'evening',
+    mirror: 420,
+    lamp: [445, 130],
+    area: [420, 80, 660, 240],
+    ledges: [
+      [20, 440, 170, 24],
+      [810, 340, 130, 24],
+    ],
+    start: [50, 440],
+    door: [885, 340],
+    things: [{ kind: 'crate', shadow: [400, 440, 110, 30], scale: 1.9, mirrored: true }],
+    sparks: [],
+    star: [240, 190],
+  },
+  {
+    /* The spark needs the second shadow, and the way back needs the first one. */
+    id: 'detour',
+    mood: 'evening',
+    mirror: 420,
+    lamp: [445, 110],
+    area: [420, 80, 640, 400],
+    ledges: [
+      [20, 470, 180, 24],
+      [20, 180, 160, 24],
+    ],
+    start: [50, 470],
+    door: [80, 180],
+    things: [{ kind: 'crate', shadow: [400, 460, 120, 30], scale: 1.9, mirrored: true }],
+    sparks: [[745, 130]],
+    star: [800, 430],
+  },
+  {
+    /* The thorns in the mirror always hang in front of the right edge of the crate. The lamp has to go down until
+       they are low enough to jump over. */
+    id: 'brambles',
+    mood: 'forest',
+    mirror: 420,
+    lamp: [445, 130],
+    area: [420, 80, 660, 300],
+    ledges: [
+      [20, 440, 170, 24],
+      [810, 340, 130, 24],
+    ],
+    start: [50, 440],
+    door: [885, 340],
+    things: [
+      { kind: 'crate', shadow: [402, 440, 110, 30], scale: 1.9, mirrored: true },
+      { kind: 'thorns', shadow: [545, 320, 56, 34], scale: 1.6, mirrored: true },
+    ],
+    sparks: [],
+    star: [240, 190],
+  },
+  {
+    /* One crate for both locks: they are as far from its middle as the lamp can move its two shadows apart. */
+    id: 'twins',
+    mood: 'morning',
+    mirror: 480,
+    lamp: [520, 110],
+    area: [480, 80, 720, 300],
+    ledges: [
+      [20, 450, 600, 24],
+      [770, 300, 170, 24],
+    ],
+    start: [50, 450],
+    door: [885, 300],
+    things: [
+      { kind: 'crate', shadow: [399, 260, 90, 60], scale: 1.9, mirrored: true },
+      { kind: 'book', shadow: [610, 400, 110, 30], scale: 1.4 },
+    ],
+    sparks: [],
+    locks: [
+      [330, 210],
+      [630, 210],
+    ],
+    star: [120, 220],
+  },
+  {
+    /* Both shadows tear at once, so the figure has to rest on the book until the silk is whole again. */
+    id: 'cloth',
+    mood: 'morning',
+    mirror: 480,
+    lamp: [500, 110],
+    area: [480, 80, 700, 200],
+    ledges: [
+      [20, 430, 150, 24],
+      [810, 380, 130, 24],
+    ],
+    start: [50, 430],
+    door: [885, 380],
+    things: [
+      { kind: 'silk', shadow: [397, 420, 130, 18], scale: 1.9, mirrored: true },
+      { kind: 'book', shadow: [436, 390, 80, 28], scale: 1.2 },
+    ],
+    sparks: [],
+    star: [90, 230],
+  },
+  {
+    /* Each shadow only gets to one of the sparks. */
+    id: 'sides',
+    mood: 'forest',
+    mirror: 480,
+    lamp: [500, 110],
+    area: [480, 80, 720, 300],
+    ledges: [[390, 480, 180, 24]],
+    start: [430, 480],
+    door: [530, 480],
+    things: [{ kind: 'crate', shadow: [407, 440, 110, 28], scale: 1.9, mirrored: true }],
+    sparks: [
+      [190, 170],
+      [770, 170],
+    ],
+    star: [370, 130],
+  },
+  {
+    /* From right to left. The first shadow, which is left behind, is also the key. */
+    id: 'reversed',
+    mood: 'evening',
+    mirror: 560,
+    lamp: [535, 110],
+    area: [330, 80, 560, 260],
+    ledges: [
+      [770, 440, 170, 24],
+      [20, 330, 130, 24],
+    ],
+    start: [890, 440],
+    door: [75, 330],
+    things: [{ kind: 'crate', shadow: [450, 440, 110, 32], scale: 1.9, mirrored: true }],
+    sparks: [],
+    locks: [[690, 482]],
+    star: [890, 210],
+  },
+  {
+    /* The thorns are faster than the crate, on both sides. They only pass above it while the lamp is low. */
+    id: 'pincer',
+    mood: 'forest',
+    mirror: 420,
+    lamp: [440, 100],
+    area: [420, 80, 660, 300],
+    ledges: [
+      [20, 440, 170, 24],
+      [810, 400, 130, 24],
+    ],
+    start: [50, 440],
+    door: [890, 400],
+    things: [
+      { kind: 'crate', shadow: [405, 440, 120, 30], scale: 1.8, mirrored: true },
+      { kind: 'thorns', shadow: [500, 310, 50, 130], scale: 2.1, mirrored: true },
+    ],
+    sparks: [],
+    star: [240, 190],
+  },
+  {
+    /* The lamp moves the two shadows apart, but both swing to the same side. */
+    id: 'unison',
+    mood: 'night',
+    mirror: 420,
+    lamp: [450, 110],
+    area: [420, 80, 580, 200],
+    ledges: [
+      [20, 440, 150, 24],
+      [810, 380, 130, 24],
+    ],
+    start: [50, 440],
+    door: [885, 380],
+    things: [
+      {
+        kind: 'crate',
+        shadow: [390, 440, 110, 30],
+        scale: 1.9,
+        mirrored: true,
+        swing: { way: 80, seconds: 4 },
+      },
+    ],
+    sparks: [],
+    star: [90, 220],
+  },
+  {
+    /* The shadow of the crate on the left takes the figure up and is needed once more for the lock. */
+    id: 'hall',
+    mood: 'night',
+    mirror: 420,
+    lamp: [445, 100],
+    area: [420, 80, 660, 380],
+    ledges: [
+      [20, 480, 160, 24],
+      [770, 170, 170, 24],
+    ],
+    start: [50, 480],
+    door: [885, 170],
+    things: [
+      { kind: 'crate', shadow: [400, 470, 110, 30], scale: 1.8, mirrored: true },
+      { kind: 'silk', shadow: [430, 330, 120, 18], scale: 1.4, mirrored: true },
+      { kind: 'thorns', shadow: [660, 70, 44, 90], scale: 1.5, mirrored: true },
+    ],
+    sparks: [[240, 140]],
+    locks: [[250, 495]],
+    star: [100, 100],
   },
 ] as const satisfies readonly Plan[];
 

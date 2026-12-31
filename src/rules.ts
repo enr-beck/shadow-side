@@ -37,11 +37,16 @@ interface Hanging extends Box {
   silk: boolean;
   /* Here, the way is that of the thing itself */
   swing: Required<Swing> | null;
+  /* The number of the thing in the plan */
+  of: number;
+  /* For its shadow from the lamp in the mirror: where the mirror hangs */
+  mirror: number | null;
 }
 export interface Scene {
   plan: Plan;
   ledges: Box[];
-  /* The things in front of the wall, in the order of the plan */
+  /* The things in front of the wall, in the order of the plan. After them, those with a second shadow
+     follow once more. */
   things: Hanging[];
 }
 
@@ -51,8 +56,10 @@ export interface State {
   y: number;
   /* Upwards is negative */
   speed: number;
-  /* What the figure stands on: first the ledges, then the things. -1 in the air */
+  /* What the figure stands on: first the ledges, then the things of the scene. -1 in the air */
   on: number;
+  /* What it stood on last, also while it is in the air */
+  last: number;
   lampX: number;
   lampY: number;
   /* Seconds since the scene has begun. Moves whatever swings. */
@@ -82,20 +89,24 @@ const box = ([x, y, w, h]: Rect): Box => ({ x, y, w, h });
 
 export function readScene(plan: Plan): Scene {
   const [lampX, lampY] = plan.lamp;
-  return {
-    plan,
-    ledges: plan.ledges.map(box),
-    things: plan.things.map(({ kind, shadow: [x, y, w, h], scale, swing }) => ({
-      x: (x + lampX * (scale - 1)) / scale,
-      y: (y + lampY * (scale - 1)) / scale,
-      w: w / scale,
-      h: h / scale,
-      scale,
-      deadly: kind === 'thorns',
-      silk: kind === 'silk',
-      swing: swing ? { passed: 0, ...swing, way: swing.way / scale } : null,
-    })),
-  };
+  const things = plan.things.map(({ kind, shadow: [x, y, w, h], scale, swing }, of): Hanging => ({
+    x: (x + lampX * (scale - 1)) / scale,
+    y: (y + lampY * (scale - 1)) / scale,
+    w: w / scale,
+    h: h / scale,
+    scale,
+    deadly: kind === 'thorns',
+    silk: kind === 'silk',
+    swing: swing ? { passed: 0, ...swing, way: swing.way / scale } : null,
+    of,
+    mirror: null,
+  }));
+  const { mirror } = plan;
+  const seen =
+    mirror === undefined
+      ? []
+      : things.filter(({ of }) => plan.things[of]?.mirrored).map((thing) => ({ ...thing, mirror }));
+  return { plan, ledges: plan.ledges.map(box), things: [...things, ...seen] };
 }
 
 export const begin = ({ plan, things }: Scene): State => ({
@@ -103,6 +114,7 @@ export const begin = ({ plan, things }: Scene): State => ({
   y: plan.start[1],
   speed: 0,
   on: 0,
+  last: 0,
   lampX: plan.lamp[0],
   lampY: plan.lamp[1],
   time: 0,
@@ -129,9 +141,15 @@ export const shadowOf = ({ x, y, w, h, scale }: Hanging, lampX: number, lampY: n
   h: h * scale,
 });
 
+/* Where the mirror shows the lamp. It moves sideways against the real one, but up and down with it. */
+export const inMirror = (mirror: number, lampX: number) => 2 * mirror - lampX;
 /* The shadow of a thing right now */
 export const castBy = (thing: Hanging, { lampX, lampY, time }: State) =>
-  shadowOf(hangsAt(thing, time), lampX, lampY);
+  shadowOf(
+    hangsAt(thing, time),
+    thing.mirror === null ? lampX : inMirror(thing.mirror, lampX),
+    lampY,
+  );
 
 export const hasSpark = (state: State, i: number) => (state.sparks & (1 << i)) !== 0;
 /* Torn silk casts no shadow */
@@ -158,10 +176,12 @@ export function tick(scene: Scene, before: State, input: Input): State {
   const [left, top, right, bottom] = plan.area;
   next.lampX = clamp(before.lampX + lampWayX * part, left, right);
   next.lampY = clamp(before.lampY + lampWayY * part, top, bottom);
+  /* Silk tears as a whole, so both of its shadows disappear */
+  const standsOn = things[before.on - ledges.length]?.of;
   if (things.some(({ silk }) => silk))
-    next.touched = things.map(({ silk }, i) => {
+    next.touched = things.map(({ silk, of }, i) => {
       const since = before.touched[i] ?? 0;
-      const touched = since > 0 || (silk && before.on === ledges.length + i);
+      const touched = since > 0 || (silk && standsOn === of);
       return touched && since < SILK + MEND ? since + STEP : 0;
     });
 
@@ -198,9 +218,10 @@ export function tick(scene: Scene, before: State, input: Input): State {
     from = next.y;
   } else if (ground) {
     next.speed = 0;
+    /* Walks across to a shadow at the same height, even while both of them sink */
     if (!above(ground)) {
       next.on = -1;
-      from = next.y;
+      from = Math.min(before.y, next.y);
     }
   }
 
@@ -215,7 +236,12 @@ export function tick(scene: Scene, before: State, input: Input): State {
       if (deadly(i) || torn(i) || !above(shadow)) return;
       const passed = from <= y + 0.01 && next.y >= shadow.y && next.y - shadow.y < CATCH;
       if (!passed || (next.speed < 0 && shadow.y >= y)) return;
-      if (best && shadow.y >= best.y) return;
+      /* Where both shadows of a thing lie on top of each other, a jump leads from one to the other */
+      const other =
+        shadow.y === best?.y &&
+        next.on === before.last &&
+        things[i - ledges.length]?.of === things[next.on - ledges.length]?.of;
+      if (best && shadow.y >= best.y && !other) return;
       best = shadow;
       next.on = i;
     });
@@ -224,6 +250,8 @@ export function tick(scene: Scene, before: State, input: Input): State {
       next.speed = 0;
     }
   }
+
+  if (next.on >= 0) next.last = next.on;
 
   /* Thorns and door are a little smaller than they look, sparks a little larger */
   const inThorns = now.some(

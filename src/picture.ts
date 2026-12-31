@@ -8,6 +8,7 @@ import {
   hangsAt,
   hasSpark,
   HEIGHT,
+  inMirror,
   isDark,
   isOpen,
   isTorn,
@@ -131,14 +132,20 @@ function thing(t: Thing, hanging: Box) {
 /* Around its top left corner, because only its position changes: its size does
    not depend on the lamp. The soft edge is made of layers, because
    a filter would be slow on phones. It stays off the top, where the figure stands. */
-function shadow({ kind }: Thing, { w, h }: Box) {
+function shadow({ kind }: Thing, { w, h }: Box, mirrored: boolean) {
   const shape =
     kind === 'thorns'
       ? `<path class="thorn-shadow" d="${spikes(w, h)}"/>`
       : [12, 8, 4]
           .map((d) => rect('blur', { x: -d, y: 0, w: w + 2 * d, h: h + d * 1.2 }, d + 2))
           .join('') + rect('shadow', { x: 0, y: 0, w, h }, 3);
-  return `<g class="cast">${shape}</g>`;
+  /* A silver edge tells the second shadow from the first */
+  const edge = !mirrored
+    ? ''
+    : kind === 'thorns'
+      ? `<path class="silver" d="${spikes(w, h)}"/>`
+      : rect('silver', { x: 1.5, y: 1.5, w: w - 3, h: h - 3 }, 2);
+  return `<g class="cast">${shape}${edge}</g>`;
 }
 
 const FIGURE = `<g class="figure"><g class="body">
@@ -150,12 +157,23 @@ const FIGURE = `<g class="figure"><g class="body">
   <path class="scarf" d="M-7-30H7l-1 5H-7z"/>
   <circle class="eye" cx="4" cy="-36" r="2.2"/>
 </g></g>`;
-const LAMP = `<g class="lamp">
-  <path class="cable" d="M0-600V-20"/>
+const LAMP_SHAPE = `<path class="cable" d="M0-600V-20"/>
   <path class="lampshade" d="M-9-24H9L25-4h-50z"/>
   <circle class="glow" r="12"/>
-  <path class="bulb" d="M-12 0a12 12 0 0 0 24 0z"/>
-</g>`;
+  <path class="bulb" d="M-12 0a12 12 0 0 0 24 0z"/>`;
+const LAMP = `<g class="lamp">${LAMP_SHAPE}</g>`;
+
+/* The mirror, a little higher than the area of the lamp, and the lamp in it */
+const mirrorAt = (x: number, top: number, bottom: number) => {
+  const [y, h] = [top - 40, bottom - top + 70];
+  return `<g class="mirror" transform="translate(${x} 0)">
+    <path class="string" d="M0 0V${y}"/>
+    ${rect('frame', { x: -9, y, w: 18, h }, 9)}
+    ${rect('glass', { x: -5, y: y + 5, w: 10, h: h - 10 }, 5)}
+    ${[0.25, 0.65].map((part) => `<path class="shine" d="M-4 ${y + h * part + 14}l8-14v18l-8 14z"/>`).join('')}
+  </g>
+  <g class="twin">${LAMP_SHAPE}</g>`;
+};
 
 export interface Picture {
   svg: SVGSVGElement;
@@ -174,6 +192,7 @@ export interface Picture {
   legs: Element;
   tail: Element;
   lamp: Element;
+  twin: Element | null;
 }
 
 /* key: tells the gradients of several pictures on the page apart. extra: drawn on top. */
@@ -182,8 +201,11 @@ export function buildPicture(place: Element, scene: Scene, key: string, extra = 
   const [left, top, right, bottom] = plan.area;
   const [doorX, doorY] = plan.door;
   const halo = `url(#halo-${key})`;
-  /* Two lists of the same length, so there is always a partner */
-  const both = plan.things.flatMap((t, i) => (things[i] ? [{ t, hanging: things[i] }] : []));
+  /* There is always a partner */
+  const casts = things.flatMap((hanging) => {
+    const t = plan.things[hanging.of];
+    return t ? [{ t, hanging }] : [];
+  });
   place.innerHTML = `<svg class="${plan.mood}" viewBox="0 0 ${WIDTH} ${HEIGHT}" aria-hidden="true">
     <defs>
       <radialGradient class="light" id="light-${key}" gradientUnits="userSpaceOnUse" r="820">
@@ -205,8 +227,8 @@ export function buildPicture(place: Element, scene: Scene, key: string, extra = 
       <path class="opening" d="M-17 0V-45a17 17 0 0 1 34 0V0z"/>
       <path class="lock" d="M-5-32a5 5 0 1 1 7 4.6V-17h-4v-10.4A5 5 0 0 1-5-32z"/>
     </g>
-    ${both.map(() => '<path class="beam"/>').join('')}
-    ${both.map(({ t, hanging }) => shadow(t, shadowOf(hanging, 0, 0))).join('')}
+    ${casts.map(() => '<path class="beam"/>').join('')}
+    ${casts.map(({ t, hanging }) => shadow(t, shadowOf(hanging, 0, 0), hanging.mirror !== null)).join('')}
     ${plan.sparks
       .map(
         ([x, y]) =>
@@ -219,7 +241,11 @@ export function buildPicture(place: Element, scene: Scene, key: string, extra = 
           `<g class="keyhole" transform="translate(${x} ${y})"><circle r="19"/><path d="${KEYHOLE}"/></g>`,
       )
       .join('')}
-    ${both.map(({ t, hanging }) => thing(t, hanging)).join('')}
+    ${plan.mirror === undefined ? '' : mirrorAt(plan.mirror, top, bottom)}
+    ${casts
+      .filter(({ hanging }) => hanging.mirror === null)
+      .map(({ t, hanging }) => thing(t, hanging))
+      .join('')}
     ${
       plan.star
         ? `<g class="gold-star" transform="translate(${plan.star.join(' ')})"><circle class="spark-glow" r="40" fill="${halo}"/><g class="star">${goldStar(17)}</g>${BURST}</g>`
@@ -250,10 +276,11 @@ export function buildPicture(place: Element, scene: Scene, key: string, extra = 
     legs: one('.legs'),
     tail: one('.tail'),
     lamp: one('.lamp'),
+    twin: place.querySelector('.twin'),
   };
 }
 
-const move = (element: Element | undefined, x: number, y: number) =>
+const move = (element: Element | null | undefined, x: number, y: number) =>
   element?.setAttribute('transform', `translate(${x.toFixed(2)} ${y.toFixed(2)})`);
 
 /* The outline of a thing and its shadow together: the convex hull of all their corners */
@@ -302,13 +329,14 @@ export function arrange(parts: Picture, scene: Scene, state: State, pose: Pose) 
   parts.light.setAttribute('cy', String(lampY));
   move(parts.halo, lampX, lampY);
   move(parts.lamp, lampX, lampY);
+  if (scene.plan.mirror !== undefined) move(parts.twin, inMirror(scene.plan.mirror, lampX), lampY);
   scene.things.forEach((hanging, i) => {
     const cast = castBy(hanging, state);
     const now = hangsAt(hanging, state.time);
     move(parts.casts[i], cast.x, cast.y);
     parts.beams[i]?.setAttribute('d', outline(now, cast));
-    const t = scene.plan.things[i];
-    if (hanging.swing && t) {
+    const t = scene.plan.things[hanging.of];
+    if (hanging.swing && t && hanging.mirror === null) {
       move(parts.things[i], now.x, now.y);
       parts.strings[i]?.setAttribute('d', strings(t, now, now.x - hanging.x));
     }

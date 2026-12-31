@@ -32,6 +32,8 @@
   --star: #ffc52e;
   --star-edge: #8a4c1c;
   --silk: #f4a9b8;
+  --silver: #e8f7ff;
+  --glint: #9cc7de;
   --paper: #fff3d6;
   --page: #d8c49a;
   --crate: #c97b34;
@@ -708,6 +710,25 @@ body:has(#game:not([hidden], .solved)) #update {
 }
 .thorn-shadow {
   fill: var(--thorn-shadow);
+}
+.silver {
+  fill: none;
+  stroke: var(--silver);
+  stroke-width: 3;
+}
+.frame {
+  fill: var(--gold);
+  stroke: var(--crate-edge);
+  stroke-width: 1.5;
+}
+.glass {
+  fill: var(--silver);
+}
+.shine {
+  fill: var(--glint);
+}
+.twin {
+  opacity: 0.45;
 }
 .opening {
   fill: var(--opening);

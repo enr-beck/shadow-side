@@ -57,6 +57,8 @@ const de = {
     silk: 'Der Schatten von Seide trägt dich nur einen Moment, dann reißt sie. Kurz darauf ist sie wieder ganz.',
     pendulum:
       'Manche Gegenstände schwingen an ihren Fäden, und ihr Schatten schwingt mit. Mit der Lampe verschiebst du den ganzen Schwung.',
+    mirror:
+      'In manchen Szenen hängt ein Spiegel. Die Lampe darin gibt einigen Gegenständen einen zweiten Schatten mit hellem Rand. Er wandert seitlich andersherum, nach oben und unten aber wie der erste. Liegen beide übereinander, wechselst du mit einem Sprung vom einen auf den anderen.',
     star: 'In jeder Szene hängt ein goldener Stern. Die Tür braucht ihn nicht, aber er zählt nur, wenn du mit ihm durch die Tür gehst.',
     prompter:
       'Kommst du in einer Szene mehrmals nicht weiter, flüstert dir der Souffleur einen deutlicheren Tipp zu. Auf Wunsch macht dir eine blasse Figur den Anfang vor.',
@@ -211,6 +213,56 @@ const de = {
       name: 'Das Uhrwerk',
       hint: 'Kiste, Seide und Dornen, jedes in seinem Takt. Und die Kiste wird unten noch einmal gebraucht.',
       tip: 'Fahr mit der Kiste hoch und hol links den Funken. Steig auf die Seide um, wenn sich beide treffen, und zieh die Lampe dabei nach links. An der Tür ziehst du sie erst ein Stück rechts von der Mitte und dann ganz nach oben. So schwingen die Dornen vor dir vorbei und die Kiste über das Schloss.',
+    },
+    mirror: {
+      name: 'Spiegelbild',
+      hint: 'Im Spiegel hängt eine zweite Lampe, und auch sie wirft Schatten. Sie bewegt sich seitlich genau andersherum.',
+      tip: 'Zieh die Lampe nach rechts und spring auf den linken Schatten. Zieh sie zurück zum Spiegel, bis beide Schatten übereinander liegen, und wechsle mit einem Sprung auf den mit dem hellen Rand. Ziehst du die Lampe jetzt wieder nach rechts, trägt er dich zur Tür.',
+    },
+    detour: {
+      name: 'Hin und zurück',
+      hint: 'Die Tür ist gleich über dir, der Funke weit weg. Jeder Schatten kennt nur eine Seite.',
+      tip: 'Steig am Spiegel auf den Schatten mit dem hellen Rand um. Zieh die Lampe ganz nach rechts und nach unten und hol den Funken mit einem Sprung am rechten Rand. Zurück am Spiegel wechselst du auf den anderen Schatten, und der trägt dich nach links zur Tür.',
+    },
+    brambles: {
+      name: 'Dornen im Spiegel',
+      hint: 'Auch die Dornen haben ein Spiegelbild. Es hängt genau dort, wo du abspringen willst.',
+      tip: 'Fahr auf dem Schatten mit dem hellen Rand ganz nach rechts und bleib auf seiner linken Hälfte. Zieh die Lampe dann ganz nach unten, bis die Dornen knapp über der Kiste hängen, und spring über sie hinweg zur Tür.',
+    },
+    twins: {
+      name: 'Zwillinge',
+      hint: 'Zwei Schlösser, aber nur eine Kiste. Zum Glück ist sie zweimal da.',
+      tip: 'Zieh die Lampe ein Stück nach unten und dann nach rechts, bis auf beiden Schlössern ein Schatten liegt. Lass sie dort. Spring auf das Buch, lauf an seinen rechten Rand und spring zur Tür.',
+    },
+    cloth: {
+      name: 'Ein Tuch, zwei Schatten',
+      hint: 'Reißt die Seide, sind beide Schatten weg. Mach in der Mitte eine Pause.',
+      tip: 'Zieh die Lampe ganz nach rechts. Lauf über den linken Schatten der Seide auf das Buch und warte dort, bis sie wieder ganz ist. Dann geht es über den rechten Schatten genauso schnell weiter zur Tür.',
+    },
+    sides: {
+      name: 'Links und rechts',
+      hint: 'Zwei Funken, zwei Schatten. In der Mitte kannst du umsteigen.',
+      tip: 'Spring auf die Kiste und zieh die Lampe nach rechts und nach unten. Am linken Rand erreichst du den Funken mit einem Sprung. Zieh die Lampe zum Spiegel, wechsle mit einem Sprung auf den anderen Schatten und fahr zum rechten Funken. Zurück in der Mitte lässt du dich zur Tür hinunterfallen.',
+    },
+    reversed: {
+      name: 'Seitenverkehrt',
+      hint: 'Diesmal geht es nach links. Der Schatten, den du zurücklässt, hat noch etwas zu tun.',
+      tip: 'Zieh die Lampe nach links, dann kommt dir ein Schatten entgegen. Steig am Spiegel auf den mit dem hellen Rand um und fahr nach links, die Lampe etwas tiefer. An der Tür ziehst du sie wieder nach oben, bis der andere Schatten rechts auf dem Schloss liegt.',
+    },
+    pincer: {
+      name: 'Dornenzange',
+      hint: 'Die Dornen laufen nach beiden Seiten und sind schneller als du. Lass sie über dich hinwegziehen.',
+      tip: 'Spring auf die Kiste und zieh die Lampe zuerst ganz nach unten: Die Dornen steigen hoch über dich. Erst dann fährst du zur Mitte, steigst um und fährst nach rechts. Lauf dort einfach vom Rand, ohne zu springen.',
+    },
+    unison: {
+      name: 'Im Gleichschritt',
+      hint: 'Die Lampe treibt die beiden Schatten auseinander, aber sie schwingen immer in dieselbe Richtung.',
+      tip: 'Zieh die Lampe nach rechts und spring auf, wenn der linke Schatten bei dir ankommt. Schwingt er nach rechts, zieh die Lampe zum Spiegel und wechsle mit einem Sprung auf den Schatten mit dem hellen Rand. Zieh sie wieder nach rechts und spring an seinem rechten Ende zur Tür.',
+    },
+    hall: {
+      name: 'Spiegelsaal',
+      hint: 'Kiste, Seide und Dornen, alles doppelt. Und die Kiste wird unten noch einmal gebraucht.',
+      tip: 'Fahr auf dem linken Schatten der Kiste ganz nach oben und hol an seinem linken Rand den Funken. Spring auf den rechten Schatten der Seide und zieh die Lampe sofort nach rechts, dann reicht der Sprung zur Tür. Stell dich dort weit nach rechts, denn mit der Lampe kommen auch die Dornen herunter. Zieh sie nach oben, bis die Kiste auf dem Schloss liegt.',
     },
   },
   changelog: {
