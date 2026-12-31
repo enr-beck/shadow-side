@@ -3,7 +3,7 @@
 import { expect, type Page } from '@playwright/test';
 import { ACTION } from '../../src/prompter.ts';
 import { begin, FIGURE_WIDTH, HEIGHT, readScene, STEP } from '../../src/rules.ts';
-import { type SceneId, SCENES } from '../../src/scenes.ts';
+import { ACT, type SceneId, SCENES } from '../../src/scenes.ts';
 import type { Turn } from '../solver.ts';
 
 /* A picture of the page, in milliseconds. Playwright's clock always uses this value. */
@@ -18,11 +18,17 @@ export async function open(page: Page, url = './') {
 }
 export const pass = (page: Page, pictures: number) => page.clock.runFor(pictures * PICTURE);
 
-export const openScene = (page: Page, id: SceneId) =>
-  page
-    .locator('#scenes button')
-    .nth(SCENES.findIndex((s) => s.id === id))
+export async function openScene(page: Page, id: SceneId) {
+  const i = SCENES.findIndex((s) => s.id === id);
+  await page
+    .locator('#acts button')
+    .nth(Math.floor(i / ACT))
     .click();
+  await page
+    .locator('#scenes button')
+    .nth(i % ACT)
+    .click();
+}
 
 /* Where the figure (its left edge and feet) and the lamp are drawn */
 export async function look(page: Page) {

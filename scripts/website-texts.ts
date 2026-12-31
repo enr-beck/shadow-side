@@ -52,7 +52,7 @@ export const texts: Record<LanguageId, WebsiteTexts> = {
     screens: {
       phone: 'Auf dem Handy folgt dir die Bühne',
       solved: 'Vorhang zu, Szene geschafft',
-      scenes: 'Alle Szenen auf einen Blick',
+      scenes: 'Die Szenen eines Akts auf einen Blick',
     },
     gallery: {
       title: 'Abend, Wald, Nacht und Morgen',
@@ -96,7 +96,7 @@ export const texts: Record<LanguageId, WebsiteTexts> = {
     screens: {
       phone: 'On a phone, the stage follows you',
       solved: 'Curtain down, scene solved',
-      scenes: 'All scenes at a glance',
+      scenes: 'The scenes of an act at a glance',
     },
     gallery: {
       title: 'Evening, forest, night and morning',

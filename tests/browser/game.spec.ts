@@ -75,9 +75,6 @@ for (let from = 0; from < SCENES.length; from += ACT) {
 
 test('the door is only open while there is a shadow on the lock', async ({ page }) => {
   await open(page);
-  await expect(page.locator('#scenes h2')).toHaveText(
-    Array.from({ length: SCENES.length / ACT }, (_, i) => de.start.act(i + 1)),
-  );
   await openScene(page, 'keyhole');
   const door = page.locator('#picture .door');
   const lock = page.locator('#picture .keyhole');
@@ -554,6 +551,41 @@ test.describe('with animations', () => {
   });
 });
 
+test('the start screen shows one act, and the buttons switch between them', async ({ page }) => {
+  await page.addInitScript(([key, ids]) => localStorage.setItem(key, ids), [
+    KEY + 'solved',
+    JSON.stringify(SCENES.slice(0, ACT + 3).map(({ id }) => id)),
+  ] as const);
+  await open(page);
+  const acts = page.locator('#acts button');
+  const chosen = page.locator('#acts [aria-pressed="true"]');
+  const scenes = page.locator('#scenes button');
+  const label = (act: number, done: number) =>
+    `${de.start.act(act)}: ${de.start.progress(done, ACT)}`;
+  await expect(acts).toHaveCount(SCENES.length / ACT);
+  await expectToFit(page);
+
+  /* The act with the next scene */
+  await expect(chosen).toHaveAccessibleName(label(2, 3));
+  await expect(scenes).toHaveCount(ACT);
+  await expect(page.locator('#scenes .done')).toHaveCount(3);
+
+  await acts.first().click();
+  await expect(chosen).toHaveAccessibleName(label(1, ACT));
+  await expect(chosen).toBeFocused();
+  await expect(page.locator('#scenes .done')).toHaveCount(ACT);
+
+  /* After a scene, its act is still there */
+  await acts.last().click();
+  await scenes.last().click();
+  const last = SCENES.at(-1)!;
+  await expect(page.locator('#scene')).toHaveText(
+    de.game.scene(SCENES.length, de.scenes[last.id].name),
+  );
+  await page.locator('#home').click();
+  await expect(chosen).toHaveAccessibleName(label(SCENES.length / ACT, 0));
+});
+
 test('the lamp on the start screen follows the pointer', async ({ page }) => {
   await open(page);
   const lamp = page.locator('#hero .lamp');
@@ -561,7 +593,6 @@ test('the lamp on the start screen follows the pointer', async ({ page }) => {
   const box = (await page.locator('#hero-picture').boundingBox())!;
   await page.mouse.move(box.x + box.width * 0.7, box.y + box.height * 0.3);
   expect(await lamp.getAttribute('transform')).not.toBe(before);
-  await expect(page.locator('#scenes button svg')).toHaveCount(SCENES.length);
 });
 
 test.describe('on a phone', () => {

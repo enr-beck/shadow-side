@@ -16,13 +16,56 @@ import { ACT, SCENES } from './scenes.ts';
 import { $ } from './view.ts';
 import { drawUnread } from './whats-new.ts';
 
+const actOf = (i: number) => Math.floor(i / ACT);
+/* The first unsolved scene, or the first one if all are solved */
+function nextScene() {
+  const solved = solvedScenes();
+  return Math.max(
+    0,
+    SCENES.findIndex(({ id }) => !solved.includes(id)),
+  );
+}
+
+/* The start screen only shows the scenes of this act. After a scene, it is the act of that scene. */
+let shownAct = actOf(nextScene());
+
+function startScene(i: number) {
+  shownAct = actOf(i);
+  openScene(i);
+}
+
+function drawActs() {
+  const solved = solvedScenes();
+  const buttons = Array.from({ length: SCENES.length / ACT }, (_, act) => {
+    const scenes = SCENES.slice(act * ACT, (act + 1) * ACT);
+    const done = scenes.filter(({ id }) => solved.includes(id)).length;
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.classList.toggle('done', done === ACT);
+    const count = document.createElement('small');
+    count.textContent = done === ACT ? '✓' : `${done}/${ACT}`;
+    button.append(texts.start.act(act + 1), count);
+    button.setAttribute(
+      'aria-label',
+      `${texts.start.act(act + 1)}: ${texts.start.progress(done, ACT)}`,
+    );
+    button.setAttribute('aria-pressed', String(act === shownAct));
+    button.onclick = () => {
+      shownAct = act;
+      for (const other of buttons) other.setAttribute('aria-pressed', String(other === button));
+      drawScenes();
+    };
+    return button;
+  });
+  $('acts').replaceChildren(...buttons);
+}
+
 function drawScenes() {
   const solved = solvedScenes();
   const starred = starredScenes();
-  const progress = [texts.start.progress(solved.length, SCENES.length)];
-  if (solved.length) progress.push(texts.start.stars(starred.length, SCENES.length));
-  $('progress').textContent = progress.join(' · ');
-  const buttons = SCENES.map((plan, i) => {
+  const from = shownAct * ACT;
+  const buttons = SCENES.slice(from, from + ACT).map((plan, offset) => {
+    const i = from + offset;
     const { id } = plan;
     const button = document.createElement('button');
     const done = solved.includes(id);
@@ -40,23 +83,24 @@ function drawScenes() {
       button.append(mark);
     }
     button.setAttribute('aria-label', texts.start.scene(i + 1, texts.scenes[id].name, done, star));
-    button.onclick = () => openScene(i);
+    button.onclick = () => startScene(i);
     return button;
   });
-  $('scenes').replaceChildren();
-  for (let i = 0; i < buttons.length; i += ACT) {
-    const title = document.createElement('h2');
-    title.textContent = texts.start.act(i / ACT + 1);
-    const act = document.createElement('div');
-    act.className = 'act';
-    act.append(...buttons.slice(i, i + ACT));
-    $('scenes').append(title, act);
-  }
+  $('scenes').replaceChildren(...buttons);
+}
+
+function drawProgress() {
+  const solved = solvedScenes().length;
+  const progress = [texts.start.progress(solved, SCENES.length)];
+  if (solved) progress.push(texts.start.stars(starredScenes().length, SCENES.length));
+  $('progress').textContent = progress.join(' · ');
 }
 
 function drawStart() {
   $('language', HTMLSelectElement).value = language;
   $('version').textContent = version && texts.start.version(version.slice(0, 4));
+  drawProgress();
+  drawActs();
   drawScenes();
   drawUnread();
 }
@@ -70,17 +114,12 @@ function goHome() {
 fillLanguageMenu($('language', HTMLSelectElement), drawStart);
 prepareGame();
 prepareHero();
-/* The first unsolved scene, or the first one if all are solved */
-$('play').onclick = () => {
-  const solved = solvedScenes();
-  const unsolved = SCENES.findIndex(({ id }) => !solved.includes(id));
-  openScene(Math.max(0, unsolved));
-};
+$('play').onclick = () => startScene(nextScene());
 $('home').onclick = goHome;
 $('next').onclick = () => {
   const next = sceneAfter();
   if (next === null) goHome();
-  else openScene(next);
+  else startScene(next);
 };
 
 useLanguage(chosenLanguage());

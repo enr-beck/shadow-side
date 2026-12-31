@@ -36,7 +36,7 @@ Every push is checked, and every pull request also for whether the texts for the
 | File | Content |
 |---|---|
 | `src/index.html`, `src/style.css` | The page and all colours, for light and dark |
-| `src/main.ts` | Start screen with the list of scenes, and entry point |
+| `src/main.ts` | Start screen with the acts and their scenes, and entry point |
 | `src/view.ts` | Finds elements of the page and switches between its views |
 | `src/scenes.ts`, `src/rules.ts` | The scenes as data, and the rules in steps of 1/60 s |
 | `src/game.ts`, `src/stage.ts` | The game on the page with its time and all input, and the stage with its camera and markers |

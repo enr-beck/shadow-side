@@ -2,6 +2,12 @@
 
 Was sich für Spieler in Schattenseite ändert, die neueste Version zuerst. Das Spiel zeigt diese Datei unter „Was ist neu?“.
 
+## [0.1.16] - 2026-12-31 18:13 UTC - Kürzerer Startbildschirm
+
+### Geändert
+
+- Der Startbildschirm hat für jeden Akt einen Knopf und zeigt nur noch die Szenen des ausgewählten Akts. Er öffnet sich mit dem Akt, in dem du gerade bist.
+
 ## [0.1.15] - 2026-12-31 17:41 UTC - Akt 6
 
 ### Neu
