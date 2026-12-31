@@ -2,6 +2,16 @@
 
 Was sich für Spieler in Schattenseite ändert, die neueste Version zuerst. Das Spiel zeigt diese Datei unter „Was ist neu?“.
 
+## [0.1.20] - 2026-12-31 22:47 UTC - Ein Abend im Theater
+
+### Geändert
+
+- Der Startbildschirm steht jetzt am Abend vor dem Theater: mit einer Tafel aus Glühbirnen, einem Plakat für jeden Akt und Leuten, die auf dem Gehweg warten.
+- „Spielen“ ist eine Eintrittskarte für deine nächste Szene, und die Szenen eines Akts stehen mit ihren Namen in einem Programmheft.
+- Gespielt wird im dunklen Saal, am Computer hinter der ersten Reihe des Publikums. Die helle Ansicht gibt es nicht mehr.
+- Vor jeder Szene bleibt der Vorhang kurz zu, und ein Schild sagt, was kommt. Wer losspielt, öffnet ihn sofort.
+- Der Souffleur schaut jetzt aus einem Kasten am Rand der Bühne.
+
 ## [0.1.19] - 2026-12-31 22:02 UTC - Zufallsszenen
 
 ### Neu

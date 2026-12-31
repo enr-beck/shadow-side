@@ -379,7 +379,7 @@ test('after several failed attempts, the prompter has a clearer hint and shows t
   await fall(page);
   await expect(message(page)).toHaveText(`${de.game.fall} ${de.prompter.offer}`);
   await expect(page.locator('#tip')).toHaveText(de.scenes.push.tip);
-  await expect(page.locator('#hint')).toBeVisible({ visible: isMobile });
+  await expect(page.locator('#hint')).toBeVisible();
   await expectToFit(page);
   if (isMobile)
     for (const id of ['show-way', 'picture', 'figure-pad', 'lamp-pad'])
@@ -559,17 +559,38 @@ test.describe('with animations', () => {
   test('the curtain opens, closes on success and never keeps anyone waiting', async ({ page }) => {
     await open(page);
     await page.locator('#play').click();
-    const left = page.locator('#drapes div').first();
-    const position = async () => (await left.boundingBox())!.x + (await left.boundingBox())!.width;
-    const edge = (await page.locator('#picture').boundingBox())!.x;
-    await expect.poll(position).toBeLessThan(edge + 1);
+    const sign = page.locator('#sign');
+    /* How much of the picture the two halves cover */
+    const covered = () =>
+      page.evaluate(() => {
+        const { left, right, width } = document.getElementById('picture')!.getBoundingClientRect();
+        const halves = [...document.querySelectorAll('#drapes div')].map((half) => {
+          const box = half.getBoundingClientRect();
+          return Math.max(0, Math.min(box.right, right) - Math.max(box.left, left));
+        });
+        return Math.round((halves.reduce((a, b) => a + b) / width) * 100);
+      });
+    /* Before the scene, the sign names it. Then the curtain opens by itself. */
+    await expect(sign).toBeInViewport({ ratio: 1 });
+    await expect(sign).toContainText(de.game.place(1, 1));
+    await expect(sign).toContainText(de.scenes.push.name);
+    expect(await covered()).toBe(100);
+    await page.clock.runFor(1500);
+    await expect.poll(covered).toBe(0);
+    await expect(sign).not.toBeInViewport();
     await playFirstScene(page);
     await expect(page.locator('#confetti i')).not.toHaveCount(0);
-    await expect.poll(position).toBeGreaterThan(edge + 100);
+    await expect.poll(covered).toBe(100);
+    await expect(sign).toBeHidden();
     await page.locator('#next').click();
     await expect(page.locator('#scene')).toHaveText(de.game.scene(2, de.scenes.lift.name));
     await expect(page.locator('#confetti i')).toHaveCount(0);
-    await expect.poll(position).toBeLessThan(edge + 1);
+    /* Whoever starts to play opens it at once */
+    await expect(sign).toContainText(de.scenes.lift.name);
+    expect(await covered()).toBe(100);
+    await page.keyboard.down('d');
+    await expect.poll(covered).toBe(0);
+    await page.keyboard.up('d');
   });
 
   test('the figure gives way when it lands', async ({ page }) => {
@@ -610,6 +631,12 @@ test('the start screen shows one act, and the buttons switch between them', asyn
 
   /* The act with the next scene */
   await expect(chosen).toHaveAccessibleName(label(2, 3, 3));
+  const upcoming = SCENES[ACT + 3]!;
+  await expect(page.locator('#play')).toHaveAccessibleName(
+    de.start.playScene(ACT + 4, de.scenes[upcoming.id].name),
+  );
+  await expect(page.locator('#scenes .upcoming')).toContainText(de.scenes[upcoming.id].name);
+  await expect(page.locator('#acts').getByText(de.start.played)).toHaveCount(1);
   await expect(scenes).toHaveCount(ACT);
   await expect(page.locator('#scenes .done')).toHaveCount(3);
 

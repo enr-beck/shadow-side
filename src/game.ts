@@ -70,12 +70,16 @@ const ATTEMPTS = 3;
    many steps */
 const SLOW = 0.5;
 const PAUSE = 36;
+/* The curtain stays closed before a scene for so many milliseconds, unless somebody starts to play */
+const CURTAIN = 1300;
 const wantsCalm = matchMedia('(prefers-reduced-motion: reduce)');
 
 /* What is played: a scene of an act or a random one, with everything that differs between the two */
 interface Piece {
   plan: Plan;
   heading: string;
+  /* On the curtain, above the name */
+  place: string;
   name: string;
   hint: string;
   tip: string;
@@ -358,6 +362,7 @@ export function openScene(i: number) {
     plan,
     ...texts.scenes[id],
     heading: texts.game.scene(i + 1, texts.scenes[id].name),
+    place: texts.game.place(Math.floor(i / ACT) + 1, i + 1),
     way: readWay(WAYS[id]),
     hasStar: starredScenes().includes(id),
     finish: (star) => {
@@ -387,6 +392,7 @@ export function openRandom(random: RandomScene) {
   open({
     plan,
     heading: name,
+    place: texts.random.title,
     name,
     hint: hintFor(plan, way, texts),
     tip: tipFor(plan, way, texts),
@@ -409,18 +415,35 @@ export function openRandom(random: RandomScene) {
 function open(opened: Piece) {
   piece = opened;
   next = null;
-  const { plan, heading, name, hint, tip, hasStar } = piece;
+  const { plan, heading, place, name, hint, tip, hasStar } = piece;
   scene = readScene(plan);
   $('scene').textContent = heading;
+  $('sign-place').textContent = place;
+  $('sign-name').textContent = name;
   $('hint').textContent = hint;
   $('tip').textContent = tip;
   $('picture').setAttribute('aria-label', texts.game.stage(name));
   buildStage(scene, hasStar);
   soundFor(plan.mood);
+  closeCurtain();
   show('game');
   startAgain();
   /* On a phone in landscape format, the stage alone fills the screen */
   $('field').scrollIntoView({ block: 'nearest' });
+}
+
+/* It opens by itself, or at once when somebody presses anything. That already counts for the scene, so nobody has to
+   wait for the curtain. */
+let curtain: ReturnType<typeof setTimeout> | undefined;
+function closeCurtain() {
+  clearTimeout(curtain);
+  if (wantsCalm.matches) return;
+  $('game').classList.add('announced');
+  curtain = setTimeout(openCurtain, CURTAIN);
+}
+function openCurtain() {
+  clearTimeout(curtain);
+  $('game').classList.remove('announced');
 }
 
 function startAgain() {
@@ -453,6 +476,7 @@ const keyOf = (e: KeyboardEvent) => (e.key.length === 1 ? e.key.toLowerCase() : 
 
 function onKey(e: KeyboardEvent) {
   if ($('game').hidden || e.ctrlKey || e.metaKey || e.altKey) return;
+  openCurtain();
   const key = keyOf(e);
   /* On a button, the space bar presses the button. But not if it is still held from the last jump. */
   if (key === ' ' && e.target instanceof HTMLElement && e.target.closest('button, summary')) {
@@ -596,6 +620,7 @@ export function prepareGame() {
   matchMedia('(orientation: portrait)').addEventListener('change', () => {
     if (!$('game').hidden) $('field').scrollIntoView({ block: 'nearest' });
   });
+  $('game').addEventListener('pointerdown', openCurtain, true);
   prepareFigurePad($('figure-pad'));
   prepareLamp($('picture'), false);
   prepareLamp($('lamp-pad'), true);

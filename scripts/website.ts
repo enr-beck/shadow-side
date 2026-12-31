@@ -106,7 +106,10 @@ async function pageOf(language: LanguageId, changelog: string) {
     screens: [
       await phone('phone', { act: playPart('lift', 0.6) }),
       await phone('solved', { act: playPart('push', 1) }),
-      await phone('scenes', { saved: { solved: SCENES.slice(0, 4).map(({ id }) => id) } }),
+      await phone('scenes', {
+        saved: { solved: SCENES.slice(0, 4).map(({ id }) => id) },
+        act: (page) => page.locator('#programme').evaluate((e) => e.scrollIntoView()),
+      }),
     ],
     gallery: {
       ...gallery,

@@ -35,7 +35,7 @@ Every push is checked, and every pull request also for whether the texts for the
 
 | File | Content |
 |---|---|
-| `src/index.html`, `src/style.css` | The page and all colours, for light and dark |
+| `src/index.html`, `src/style.css` | The page and all colours |
 | `src/main.ts` | Start screen with the acts and their scenes, and entry point |
 | `src/view.ts` | Finds elements of the page and switches between its views |
 | `src/scenes.ts`, `src/rules.ts` | The scenes as data, and the rules in steps of 1/60 s |
@@ -46,7 +46,7 @@ Every push is checked, and every pull request also for whether the texts for the
 | `src/picture.ts`, `src/backdrop.ts` | The drawing of a scene, also for the small pictures, and the painted scenery behind it |
 | `src/posters.ts` | The small pictures on the buttons of the acts and levels |
 | `src/hero.ts`, `src/confetti.ts` | The small stage on the start screen, and the confetti |
-| `src/art/`, `src/fonts.css` | Tiles for valance, floor and paper, and the font |
+| `src/art/`, `src/fonts.css` | Pictures around the stage, such as valance, floor, audience and the wall outside, and the font |
 | `src/sound.ts`, `src/music.ts` | All sounds, calculated instead of recorded, and the piece of the music box as notes |
 | `src/finale.ts`, `src/finale-worker.ts` | The sound at the end of a scene and of an act, calculated in a worker |
 | `tests/check.ts`, `tests/scene.ts` | What `npm test` checks, and its checks of a single scene, which run at the same time on all cores |

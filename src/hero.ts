@@ -1,5 +1,5 @@
-/* The small stage on the start screen. The lamp follows the pointer, so the title shows what the game is
-   about: its shadow moves the other way. */
+/* The small stage on the start screen. The lamp follows the pointer, so it shows what the game is about:
+   the shadow moves the other way. */
 import { arrange, buildPicture, calm } from './picture.ts';
 import { begin, clamp, readScene, WIDTH } from './rules.ts';
 import type { Plan } from './scenes.ts';
@@ -30,11 +30,7 @@ export function prepareHero() {
   const parts = buildPicture($('hero-picture'), scene, PLAN.id);
   parts.svg.setAttribute('viewBox', `0 ${TOP} ${WIDTH} ${VISIBLE}`);
   const [left, top, right, bottom] = PLAN.area;
-  const draw = () => {
-    arrange(parts, scene, state, calm());
-    hero.style.setProperty('--shadow-x', `${(WIDTH / 2 - state.lampX) / 40}px`);
-    hero.style.setProperty('--shadow-y', `${(230 - state.lampY) / 20}px`);
-  };
+  const draw = () => arrange(parts, scene, state, calm());
   hero.onpointermove = (e) => {
     const box = parts.svg.getBoundingClientRect();
     state.lampX = clamp(((e.clientX - box.left) / box.width) * WIDTH, left, right);
