@@ -1,13 +1,30 @@
-/* All colours are here, so that light and dark stay complete. Only the tiles in src/art/ have their own. */
+/* All colours are here. Only the tiles in src/art/ have their own. It is always evening: outside the theatre on the
+   start screen, and in its dark hall during a scene. */
 :root {
-  color-scheme: light dark;
-  --back: light-dark(#fff1d8, #43204f);
-  --card: light-dark(#ffffff, #64356f);
-  --ink: light-dark(#3a1a45, #ffeed2);
-  --line: light-dark(#93719b, #b48cbd);
-  --go: light-dark(#b8392f, #ffc861);
-  --go-ink: light-dark(#ffffff, #3a1a45);
-  /* The stage looks the same in both */
+  color-scheme: dark;
+  --back: #221642;
+  --back-far: #0e0820;
+  --card: #35265c;
+  --ink: #ffeed2;
+  --line: #8a74bd;
+  --lit: #ffcf6a;
+  /* The hall */
+  --hall: #6b1521;
+  --hall-far: #3d0a15;
+  --hall-dark: #0d0307;
+  /* Brass signs and frames */
+  --brass: #e3b45c;
+  --brass-light: #fbe7ab;
+  --brass-dark: #a8752a;
+  --engraved: #43240a;
+  --brass-edge: #6d4312;
+  /* Posters, ticket and programme */
+  --sheet: #fff6de;
+  --sheet-old: #f1dcae;
+  --print-ink: #3a1a45;
+  --stamp: #b3202a;
+  --frame: #6f5aa8;
+  /* The stage */
   --curtain: #c23f35;
   --fold: #6d1822;
   --gold: #e0a040;
@@ -19,7 +36,6 @@
   --light-edge: #d07c3c;
   --halo: #fff6d0;
   --scenery: #a3501e;
-  --title: #3a1a45;
   --area: #b8601f;
   --shadow: #4a2358;
   --ledge: #7b4a86;
@@ -48,9 +64,9 @@
   --cable: #5a3018;
   --figure: #24102e;
   --eye: #ffe9b0;
-  --added: light-dark(#23714a, #7fd8a5);
-  --changed: light-dark(#2b56b8, #a3c1ff);
-  --fixed: light-dark(#a83a0d, #ffab87);
+  --added: #7fd8a5;
+  --changed: #a3c1ff;
+  --fixed: #ffab87;
 }
 .forest {
   --light-near: #fffde0;
@@ -92,6 +108,7 @@
 }
 body {
   margin: 0;
+  min-height: 100vh;
   background: var(--back);
   color: var(--ink);
   font:
@@ -129,7 +146,7 @@ select {
 }
 /* Thick paper: it lies a little above the page and gives way when pressed */
 button {
-  --edge: var(--line);
+  --edge: var(--back-far);
   box-shadow: 0 3px 0 var(--edge);
   transition:
     transform 0.1s,
@@ -156,11 +173,31 @@ button:disabled {
 a {
   color: inherit;
 }
+/* Brass signs with a screw in every corner */
+:is(#whats-new, #language, #changelog-back, #pages button, #show-way, .bar button) {
+  --edge: var(--brass-edge);
+  --screw: var(--brass-edge) 1.5px, transparent 2.2px;
+  border: 0;
+  border-radius: 6px;
+  background:
+    radial-gradient(circle at 7px 7px, var(--screw)),
+    radial-gradient(circle at calc(100% - 7px) 7px, var(--screw)),
+    radial-gradient(circle at 7px calc(100% - 7px), var(--screw)),
+    radial-gradient(circle at calc(100% - 7px) calc(100% - 7px), var(--screw)),
+    linear-gradient(
+      160deg,
+      var(--brass-light),
+      var(--brass) 45%,
+      var(--brass-light) 60%,
+      var(--brass-dark)
+    );
+  color: var(--engraved);
+  font-weight: 600;
+}
+#language option {
+  background: var(--sheet);
+}
 .go {
-  --edge: color-mix(in srgb, var(--go), #3a1a45 45%);
-  border-color: transparent;
-  background: var(--go);
-  color: var(--go-ink);
   font-weight: 600;
 }
 footer {
@@ -185,14 +222,30 @@ body:has(#game:not([hidden], .solved)) #update {
   display: none;
 }
 
-/* Start screen */
+/* Start screen: the wall of the theatre at night, with the pavement below */
+body:has(> #start:not([hidden])) {
+  background:
+    url('./art/street.svg') bottom center / 1000px 150px no-repeat,
+    linear-gradient(var(--frame), var(--frame)) bottom 110px center / 100% 6px no-repeat,
+    linear-gradient(var(--card), var(--back)) bottom / 100% 110px no-repeat,
+    radial-gradient(1000px 640px at 50% 240px, rgb(from var(--lit) r g b / 0.2), transparent),
+    linear-gradient(transparent 30%, rgb(from var(--back-far) r g b / 0.8)),
+    url('./art/bricks.svg'),
+    var(--back);
+}
 #start {
-  max-width: 800px;
-  padding-top: 16px;
+  max-width: 860px;
+  padding: 20px 16px 180px;
 }
 #hero {
-  overflow: hidden;
-  margin-bottom: 20px;
+  margin-bottom: 26px;
+}
+#hero .stage {
+  margin-inline: 40px;
+  border-radius: 4px;
+  box-shadow:
+    0 0 0 3px var(--brass-edge),
+    0 0 80px 12px rgb(from var(--lit) r g b / 0.35);
 }
 #hero-picture svg {
   display: block;
@@ -201,39 +254,134 @@ body:has(#game:not([hidden], .solved)) #update {
 #hero .area {
   display: none;
 }
+/* The sign above the entrance, with bulbs all around */
 #hero h1 {
-  position: absolute;
-  inset: 45% 0 auto;
-  margin: 0;
-  color: var(--title);
+  --bulb: radial-gradient(
+    circle,
+    var(--opening) 4px,
+    rgb(from var(--lit) r g b / 0.5) 5px,
+    transparent 11px
+  );
+  position: relative;
+  z-index: 1;
+  margin: 0 0 -14px;
+  padding: 36px 24px;
+  border-radius: 12px;
+  background:
+    var(--bulb) top / 22px 18px round no-repeat,
+    var(--bulb) bottom / 22px 18px round no-repeat,
+    var(--bulb) left / 18px 22px no-repeat round,
+    var(--bulb) right / 18px 22px no-repeat round,
+    radial-gradient(farthest-side, var(--opening) 60%, var(--light-middle)) center /
+      calc(100% - 36px) calc(100% - 36px) no-repeat,
+    var(--red);
+  box-shadow:
+    0 0 0 3px var(--gold),
+    0 0 70px 8px rgb(from var(--lit) r g b / 0.4),
+    0 14px 18px rgb(from var(--back-far) r g b / 0.7);
+  color: var(--print-ink);
   font-size: clamp(34px, 9vw, 76px);
-  line-height: 1;
+  line-height: 1.1;
+  letter-spacing: 0.04em;
   text-align: center;
-  text-shadow: var(--shadow-x) var(--shadow-y) 3px rgb(from var(--shadow) r g b / 0.35);
-  pointer-events: none;
 }
+#intro {
+  max-width: 620px;
+  margin: 0 auto 20px;
+  text-align: center;
+  text-wrap: balance;
+}
+/* A ticket: the notches are cut out of it, so the shadow has to follow its shape */
 #play {
-  padding-inline: 32px;
-  font-size: 22px;
+  --notch: 10px;
+  display: grid;
+  grid-template-columns: 1fr clamp(84px, 24%, 116px);
+  width: min(100%, 480px);
+  margin: 0 auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--print-ink);
+  line-height: 1.2;
+  text-align: left;
+  filter: drop-shadow(0 6px 6px rgb(from var(--back-far) r g b / 0.8));
+  rotate: -1.2deg;
 }
-/* One button for each act, and a row of its own for the random scenes. Below them only the scenes of the chosen act, or
+#play > span {
+  padding: 16px;
+  --hole: transparent calc(var(--notch) - 0.5px), #000 var(--notch);
+}
+#play .seat {
+  padding-left: 34px;
+  background: linear-gradient(var(--sheet), var(--sheet-old)) center / 100% 100%;
+  mask:
+    radial-gradient(circle at 0 50%, var(--hole)) left / 51% 100% no-repeat,
+    radial-gradient(circle at 100% 0, var(--hole)) top right / 50% 51% no-repeat,
+    radial-gradient(circle at 100% 100%, var(--hole)) bottom right / 50% 50% no-repeat;
+}
+#play .stub {
+  border-left: 3px dashed var(--sheet-old);
+  background: linear-gradient(var(--curtain), var(--stamp));
+  color: var(--sheet);
+  text-align: center;
+  mask:
+    radial-gradient(circle at 100% 50%, var(--hole)) right / 51% 100% no-repeat,
+    radial-gradient(circle at 0 0, var(--hole)) top left / 50% 51% no-repeat,
+    radial-gradient(circle at 0 100%, var(--hole)) bottom left / 50% 50% no-repeat;
+  mask-clip: border-box;
+  mask-origin: border-box;
+}
+#play :is(b, small) {
+  display: block;
+}
+#play b {
+  font-size: 34px;
+  line-height: 1.1;
+}
+#play small {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+#play .seat small {
+  color: var(--stamp);
+}
+#progress {
+  margin: 20px 0 30px;
+  font-weight: 600;
+  text-align: center;
+  text-wrap: balance;
+}
+/* One poster for each act, and a row of its own for the random scenes. Below them only the scenes of the chosen act, or
    a button for each level. */
 :is(#acts, #chance, #levels) {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
-  gap: 11px 8px;
-  margin-bottom: 14px;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 22px;
+  margin: 0 6px 28px;
 }
 :is(#acts, #chance, #levels) button {
-  overflow: hidden;
-  padding: 6px 2px;
-  font-size: 16px;
+  --rim: var(--frame);
+  position: relative;
+  padding: 0 0 8px;
+  border: 0;
+  border-radius: 3px;
+  background: linear-gradient(var(--sheet), var(--sheet-old));
+  box-shadow:
+    0 0 0 2px var(--back-far),
+    0 0 0 7px var(--rim),
+    0 0 0 9px var(--back-far),
+    0 12px 14px 6px rgb(from var(--back-far) r g b / 0.5);
+  color: var(--print-ink);
+  font-size: 18px;
   font-weight: 600;
   line-height: 1.3;
 }
 :is(#acts, #chance, #levels) button span:not(small span) {
   display: block;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 400;
 }
 :is(#acts, #chance, #levels) small {
@@ -249,35 +397,66 @@ body:has(#game:not([hidden], .solved)) #update {
 }
 :is(#acts, #chance, #levels) small svg path {
   fill: var(--star);
-  stroke: light-dark(var(--star-edge), var(--paper));
+  stroke: var(--star-edge);
   stroke-width: 2;
   stroke-linejoin: round;
 }
 :is(#acts, #chance, #levels) .done {
-  --edge: var(--gold);
-  border-color: var(--gold);
+  --rim: var(--gold);
 }
+/* The lamp above it is lit */
 :is(#acts, #chance) [aria-pressed='true'] {
-  --edge: color-mix(in srgb, var(--go), #3a1a45 45%);
-  border-color: var(--go);
-  background: var(--go);
-  color: var(--go-ink);
+  --rim: var(--lit);
+  box-shadow:
+    0 0 0 2px var(--back-far),
+    0 0 0 7px var(--rim),
+    0 0 0 9px var(--back-far),
+    0 0 40px 16px rgb(from var(--lit) r g b / 0.5);
 }
-:is(#acts, #chance) [aria-pressed='true'] small path {
-  fill: currentcolor;
-  stroke: none;
+#acts {
+  padding-top: 14px;
+  row-gap: 34px;
+}
+#acts button::before {
+  content: '';
+  position: absolute;
+  bottom: calc(100% + 9px);
+  left: 50%;
+  width: 40px;
+  height: 10px;
+  background: var(--brass-dark);
+  clip-path: polygon(20% 0, 80% 0, 100% 100%, 0 100%);
+  translate: -50%;
+}
+#acts [aria-pressed='true']::before {
+  background: var(--brass-light);
 }
 @media (min-width: 600px) {
   #acts {
     grid-template-columns: repeat(4, 1fr);
   }
 }
-#acts button {
-  padding: 0 0 6px;
+/* Stamped on it once the act is solved */
+#acts i {
+  position: absolute;
+  top: 30%;
+  left: 50%;
+  padding: 0 8px;
+  border: 3px solid var(--stamp);
+  border-radius: 6px;
+  background: rgb(from var(--sheet) r g b / 0.85);
+  color: var(--stamp);
+  font-size: clamp(11px, 2.6vw, 18px);
+  font-style: normal;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  translate: -50% -50%;
+  rotate: -14deg;
 }
 .poster {
+  overflow: hidden;
   margin-bottom: 4px;
-  border-bottom: 3px solid var(--gold);
+  border-bottom: 3px solid var(--red);
 }
 .poster svg {
   display: block;
@@ -306,7 +485,12 @@ body:has(#game:not([hidden], .solved)) #update {
   align-items: center;
   justify-content: center;
   gap: 12px;
-  padding: 8px;
+  padding: 10px;
+}
+#chance button {
+  background: repeating-linear-gradient(90deg, var(--fold), var(--curtain) 14px, var(--fold) 28px);
+  color: var(--sheet);
+  text-shadow: 0 1px 3px var(--fold);
 }
 #chance div {
   display: flex;
@@ -314,30 +498,79 @@ body:has(#game:not([hidden], .solved)) #update {
   align-items: baseline;
   gap: 0 16px;
 }
-#levels {
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  margin-bottom: 24px;
-}
 #levels button {
   flex-direction: column;
   gap: 6px;
   padding: 12px 8px;
 }
+#random p {
+  text-align: center;
+  text-wrap: balance;
+}
+/* The programme lies open: five scenes on each page. On a narrow screen, it is a single page. */
+#programme {
+  margin: 0 0 30px;
+  padding: 18px 24px 22px;
+  border-radius: 6px;
+  background: linear-gradient(
+    90deg,
+    var(--sheet),
+    var(--sheet-old) 46%,
+    var(--page) 49.5%,
+    var(--brass-edge) 50%,
+    var(--page) 50.5%,
+    var(--sheet-old) 54%,
+    var(--sheet)
+  );
+  box-shadow:
+    0 3px 0 var(--page),
+    0 5px 0 var(--sheet),
+    0 7px 0 var(--page),
+    0 18px 26px rgb(from var(--back-far) r g b / 0.7);
+  color: var(--print-ink);
+}
+#programme h2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: baseline;
+  gap: 48px;
+  margin: 0 0 8px;
+  text-align: center;
+}
+#programme h2 small {
+  font-size: 18px;
+  font-weight: 400;
+}
 #scenes {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
-  gap: 10px;
-  margin-bottom: 24px;
+  grid-template: repeat(5, auto) / 1fr 1fr;
+  grid-auto-flow: column;
+  gap: 0 48px;
 }
 #scenes button {
-  position: relative;
-  overflow: hidden;
-  padding: 0;
-  border-width: 3px;
+  display: grid;
+  grid-template-columns: 88px 24px 1fr 26px;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 4px;
+  border: 0;
+  border-bottom: 2px dotted var(--page);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  line-height: 1.2;
+  text-align: left;
+}
+#scenes button:nth-child(5n) {
+  border-color: transparent;
 }
 #scenes svg {
   display: block;
   width: 100%;
+}
+#scenes button > svg {
+  border: 2px solid var(--crate-edge);
+  border-radius: 4px;
 }
 #scenes :is(.area, .string, .beam, .gold-star) {
   display: none;
@@ -345,55 +578,147 @@ body:has(#game:not([hidden], .solved)) #update {
 #scenes .star path {
   animation: none;
 }
-#scenes span {
-  position: absolute;
-  top: 0;
-  left: 0;
-  min-width: 32px;
-  padding: 0 8px;
-  border-radius: 0 0 8px 0;
-  background: var(--card);
+#scenes .number {
   font-weight: 600;
+  text-align: right;
 }
-#scenes .done {
-  border-color: var(--gold);
+#scenes .name {
+  overflow-wrap: anywhere;
 }
-#scenes .done span::after {
-  content: ' ✓';
+#scenes .done .name {
+  opacity: 0.75;
+}
+#scenes .upcoming {
+  background: rgb(from var(--stamp) r g b / 0.12);
+}
+#scenes .upcoming .number {
+  color: var(--stamp);
 }
 /* Only solved scenes show whether their star is still missing */
-#scenes i {
-  position: absolute;
-  top: 0;
-  right: 0;
-  width: 34px;
-  padding: 2px 4px 0;
-  border-radius: 0 0 0 8px;
-  background: var(--card);
-}
 #scenes i path {
   fill: none;
-  stroke: var(--ink);
+  stroke: var(--star-edge);
   stroke-width: 2;
   stroke-linejoin: round;
 }
 #scenes .starred i path {
   fill: var(--star);
-  stroke: light-dark(var(--star-edge), var(--paper));
 }
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  #scenes button {
-    transition: transform 0.15s;
-  }
+@media (hover: hover) {
   #scenes button:hover {
-    transform: translateY(-3px);
+    background: rgb(from var(--lit) r g b / 0.3);
+    box-shadow: none;
+  }
+}
+.more {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px 22px;
+}
+.more p {
+  margin: 0;
+}
+#start footer {
+  justify-content: center;
+}
+@media (max-width: 600px) {
+  body:has(> #start:not([hidden])) {
+    background-image:
+      url('./art/street-narrow.svg'), linear-gradient(var(--frame), var(--frame)),
+      linear-gradient(var(--card), var(--back)),
+      radial-gradient(500px 400px at 50% 160px, rgb(from var(--lit) r g b / 0.2), transparent),
+      linear-gradient(transparent 30%, rgb(from var(--back-far) r g b / 0.8)),
+      url('./art/bricks.svg');
+    background-size:
+      360px 150px,
+      100% 6px,
+      100% 110px,
+      auto,
+      auto,
+      auto;
+  }
+  #hero .stage {
+    margin-inline: 8px;
+  }
+  #hero h1 {
+    padding: 28px 20px;
+    letter-spacing: 0.01em;
+  }
+  #acts {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 28px 14px;
+  }
+  #acts button {
+    padding-bottom: 4px;
+    box-shadow:
+      0 0 0 1px var(--back-far),
+      0 0 0 5px var(--rim),
+      0 0 0 6px var(--back-far);
+    font-size: 15px;
+  }
+  #acts [aria-pressed='true'] {
+    box-shadow:
+      0 0 0 1px var(--back-far),
+      0 0 0 5px var(--rim),
+      0 0 0 6px var(--back-far),
+      0 0 26px 10px rgb(from var(--lit) r g b / 0.5);
+  }
+  #acts button::before {
+    bottom: calc(100% + 6px);
+    width: 28px;
+    height: 8px;
+  }
+  /* Four in a row leave little room, the longest topic is one long word */
+  #acts button span:not(small span) {
+    font-size: 11px;
+    letter-spacing: -0.03em;
+  }
+  #acts small {
+    gap: 5px;
+    font-size: 12px;
+  }
+  #acts small svg {
+    width: 12px;
+    margin-right: 1px;
+  }
+  #acts i {
+    padding: 0 4px;
+    border-width: 2px;
+    letter-spacing: 0;
+  }
+  #programme {
+    padding: 14px 12px;
+    background: linear-gradient(90deg, var(--page), var(--sheet-old) 6%, var(--sheet));
+  }
+  #programme h2 {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0 12px;
+  }
+  #scenes {
+    grid-template: none / 1fr;
+    grid-auto-flow: row;
+  }
+  #scenes button:nth-child(5) {
+    border-color: var(--page);
   }
 }
 
-/* The game. On a large screen, the stage is as wide as its height allows. */
+/* The game: the view from the dark hall. On a large screen, the stage is as wide as its height allows. */
+body:has(> #game:not([hidden])) {
+  background: linear-gradient(var(--hall-far), var(--hall-dark) 100vh) no-repeat var(--hall-dark);
+}
 #game {
+  max-width: none;
+  padding: 12px 0 0;
+}
+#game > :is(.bar, #hint) {
   max-width: 1160px;
-  padding-top: 12px;
+  margin-inline: auto;
+  padding-inline: 16px;
 }
 .bar {
   display: flex;
@@ -401,23 +726,34 @@ body:has(#game:not([hidden], .solved)) #update {
   align-items: center;
   justify-content: space-between;
   gap: 4px 16px;
-  margin: 0;
 }
 #status {
+  color: var(--brass-light);
   font-weight: 600;
-}
-.title {
-  flex-wrap: nowrap;
-  margin-top: 8px;
 }
 #scene {
   margin: 0;
+  padding: 7px 24px 8px;
+  border-radius: 6px;
+  background:
+    radial-gradient(circle at 10px 50%, var(--brass-edge) 2px, transparent 3px),
+    radial-gradient(circle at calc(100% - 10px) 50%, var(--brass-edge) 2px, transparent 3px),
+    linear-gradient(
+      160deg,
+      var(--brass-light),
+      var(--brass) 45%,
+      var(--brass-light) 60%,
+      var(--brass-dark)
+    );
+  box-shadow: 0 3px 0 var(--brass-edge);
+  color: var(--engraved);
+  font-size: 21px;
 }
 .switches {
   display: flex;
   gap: 8px;
 }
-.switches button {
+.bar .switches button {
   width: 44px;
   padding: 0;
   line-height: 0;
@@ -437,18 +773,99 @@ body:has(#game:not([hidden], .solved)) #update {
 .switches [aria-pressed='false'] .on {
   display: none;
 }
-.switches [aria-pressed='false'] {
-  color: var(--line);
+.switches [aria-pressed='false'] svg {
+  opacity: 0.55;
+}
+/* Not enough room for one row: the two buttons, below them the status, and then the name of the scene with the
+   switches. The status also separates the rows when it is empty. */
+@media (max-width: 800px) {
+  #status {
+    order: 1;
+    flex-basis: 100%;
+  }
+  #scene {
+    order: 2;
+    max-width: calc(100% - 112px);
+  }
+  .switches {
+    order: 3;
+  }
 }
 #hint {
-  margin: 0 0 12px;
+  margin-block: 8px 14px;
+  text-align: center;
+  text-wrap: balance;
 }
 #field {
   display: grid;
-  grid-template: 'stage stage' 'figure lamp' / 1fr 1fr;
-  gap: 10px;
-  margin-bottom: 12px;
+  grid-template: 'stage stage' 'pit pit' 'figure lamp' / 1fr 1fr;
+  gap: 0 10px;
+  padding-inline: 16px;
   scroll-margin: 8px;
+}
+#pit {
+  z-index: 1;
+  grid-area: pit;
+  min-height: 10px;
+}
+/* With a mouse there are no pads, so there is room for the front row. It covers the edge of the stage a little, never
+   the picture. The help lies on the backs of the seats. */
+@media (hover: hover) and (pointer: fine) {
+  #pit {
+    min-height: 114px;
+    margin: -18px -16px 0;
+    padding: 38px 16px 48px;
+    background:
+      url('./art/audience.svg') top center repeat-x,
+      radial-gradient(50% 90px at 50% 20px, var(--hall), transparent) 0 18px no-repeat;
+    pointer-events: none;
+  }
+  #pit:has(> #prompter:not([hidden])) {
+    background-image:
+      url('./art/audience.svg'), linear-gradient(transparent 129px, var(--hall-dark) 0),
+      radial-gradient(50% 90px at 50% 20px, var(--hall), transparent);
+    background-position:
+      top center,
+      0 0,
+      0 18px;
+    background-repeat: repeat-x, no-repeat, no-repeat;
+  }
+  #game #help {
+    position: relative;
+    z-index: 1;
+    margin-top: -46px;
+  }
+}
+@media not ((hover: hover) and (pointer: fine)) {
+  #pit:has(> #prompter:not([hidden])) {
+    padding-block: 28px 10px;
+  }
+}
+/* Written on a sheet of paper, which the prompter holds out of the box at the edge of the stage */
+#prompter {
+  position: relative;
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 8px 10px 10px 18px;
+  border-radius: 4px;
+  background: linear-gradient(var(--sheet), var(--sheet-old));
+  box-shadow: 0 6px 14px var(--hall-dark);
+  color: var(--print-ink);
+  font-size: 16px;
+  line-height: 1.3;
+  pointer-events: auto;
+}
+#prompter::before {
+  content: '';
+  position: absolute;
+  bottom: calc(100% - 8px);
+  left: 50%;
+  z-index: -1;
+  width: 150px;
+  height: 76px;
+  background: url('./art/prompter.svg') center / contain no-repeat;
+  pointer-events: none;
+  translate: -50%;
 }
 #prompter {
   display: flex;
@@ -485,8 +902,9 @@ body:has(#game:not([hidden], .solved)) #update {
 #stage {
   grid-area: stage;
   justify-self: center;
-  /* The rest of the page is 240px high, frame included. 76px are the frame at the sides. */
-  width: min(100%, (100svh - 240px) * 16 / 9 + 76px);
+  box-shadow: 0 0 90px 16px rgb(from var(--lit) r g b / 0.25);
+  /* The rest of the page is 286px high, frame included. 76px are the frame at the sides. */
+  width: min(100%, 1128px, (100svh - 286px) * 16 / 9 + 76px);
 }
 /* The fibres of the paper lie over the picture and never move, so they cost no time */
 :is(#picture, #hero-picture) {
@@ -544,7 +962,8 @@ body:has(#game:not([hidden], .solved)) #update {
   padding: 8px;
   border: 2px solid var(--gold);
   border-radius: 14px;
-  background: var(--card);
+  background: linear-gradient(var(--hall), var(--hall-far));
+  color: var(--brass-light);
   font-weight: 600;
   line-height: 1.2;
   text-align: center;
@@ -569,7 +988,9 @@ body:has(#game:not([hidden], .solved)) #update {
   }
 }
 #help {
-  margin-top: 16px;
+  max-width: 1160px;
+  margin: 16px auto 0;
+  padding: 0 16px 16px;
 }
 /* Keeps the help away from the thumbs */
 @media not ((hover: hover) and (pointer: fine)) {
@@ -589,12 +1010,11 @@ body:has(#game:not([hidden], .solved)) #update {
       64px 14px,
       auto;
   }
-  /* Below the two buttons, all three do not fit next to each other */
-  #status {
-    order: 1;
+  #scene {
+    font-size: 18px;
   }
-  #status:empty {
-    display: none;
+  #hint {
+    font-size: 16px;
   }
   #stage {
     width: 100%;
@@ -608,6 +1028,7 @@ body:has(#game:not([hidden], .solved)) #update {
 @media (orientation: landscape) and (max-height: 500px) and (pointer: coarse) {
   #field {
     grid-template: 'figure stage lamp' / 88px 1fr 88px;
+    gap: 0 10px;
   }
   #stage {
     --top: 6px;
@@ -623,52 +1044,47 @@ body:has(#game:not([hidden], .solved)) #update {
   }
 }
 
-/* Where there is room, the prompter takes the place of the hint */
-@media not (((orientation: portrait) and (max-width: 600px)) or ((orientation: landscape) and (max-height: 500px) and (pointer: coarse))) {
-  #hint:has(+ #field > #prompter:not([hidden])) {
-    display: none;
-  }
-  #field:has(> #prompter:not([hidden])) {
-    grid-template: 'prompter prompter' 'stage stage' 'figure lamp' / 1fr 1fr;
-  }
-  #prompter {
-    grid-area: prompter;
-  }
-}
-/* On a phone, it would push the pads off the screen, so it lies on the stage until something moves */
+/* On a phone, the prompter would push the pads off the screen, so it lies on the stage until something moves */
 @media ((orientation: portrait) and (max-width: 600px)) or ((orientation: landscape) and (max-height: 500px) and (pointer: coarse)) {
+  #pit {
+    display: contents;
+  }
   #prompter {
     z-index: 1;
     grid-area: stage;
     align-self: end;
     justify-self: center;
     max-width: 560px;
-    margin: 12px;
-    padding: 6px 6px 6px 14px;
-    border-radius: 10px;
-    background: var(--veil);
-    color: var(--veil-ink);
+    margin: 12px 12px 52px;
     font-size: 15px;
-    line-height: 1.3;
     pointer-events: none;
+  }
+  #prompter::before {
+    top: calc(100% - 4px);
+    bottom: auto;
+    width: 110px;
+    height: 56px;
   }
   #show-way {
     pointer-events: auto;
-    color: var(--ink);
   }
-  #game:is(.moving, .solved) #prompter {
+  #game:is(.moving, .solved, .announced) #prompter {
     display: none;
   }
 }
 @media (orientation: portrait) and (max-width: 600px) {
+  #stage {
+    margin-bottom: 10px;
+  }
   #prompter {
     flex-direction: column;
-    margin: 20px 12px;
-    padding: 8px 12px;
+    margin: 12px 12px 72px;
+    padding: 8px 12px 12px;
   }
 }
 
-/* The curtain is closed while the scene is solved. The next scene is built behind it. */
+/* The curtain is closed while the scene is solved. The next scene is built behind it, and for a moment the sign says
+   which one it is. */
 #drapes,
 #confetti {
   position: absolute;
@@ -686,18 +1102,60 @@ body:has(#game:not([hidden], .solved)) #update {
   background: repeating-linear-gradient(90deg, var(--fold), var(--curtain) 22px, var(--fold) 46px);
   transition: transform 0.7s ease-in-out;
 }
-#game:not(.solved) #drapes div:first-child {
+#game:not(.solved, .announced) #drapes div:first-child {
   transform: translateX(-101%);
 }
-#game:not(.solved) #drapes div:last-child {
+#game:not(.solved, .announced) #drapes div:nth-child(2) {
   transform: translateX(101%);
 }
-/* Also opens when the game itself has just appeared */
-@starting-style {
-  #game:not(.solved) #drapes div:first-child,
-  #game:not(.solved) #drapes div:last-child {
-    transform: none;
-  }
+#sign {
+  position: absolute;
+  top: 42%;
+  left: 50%;
+  width: max-content;
+  max-width: calc(100% - 24px);
+  margin: 0;
+  padding: 12px 36px 16px;
+  border-radius: 8px;
+  background: linear-gradient(
+    160deg,
+    var(--brass-light),
+    var(--brass) 45%,
+    var(--brass-light) 60%,
+    var(--brass-dark)
+  );
+  box-shadow:
+    0 3px 0 var(--brass-edge),
+    0 14px 24px var(--fold);
+  color: var(--engraved);
+  line-height: 1.2;
+  text-align: center;
+  translate: -50% -50%;
+  transition: translate 0.5s ease-in;
+}
+/* It hangs on two cords and is pulled up when the curtain opens */
+#sign::before {
+  content: '';
+  position: absolute;
+  inset: auto 22% 100%;
+  height: 600px;
+  border: solid var(--gold);
+  border-width: 0 3px;
+}
+#sign :is(b, small) {
+  display: block;
+}
+#sign small {
+  font-weight: 600;
+}
+#sign b {
+  font-size: clamp(22px, 5vw, 32px);
+}
+#game:not(.announced) #sign {
+  translate: -50% -900px;
+}
+#game.solved #sign {
+  display: none;
 }
 #confetti i {
   position: absolute;
@@ -1129,7 +1587,7 @@ body:has(#game:not([hidden], .solved)) #update {
   #confetti {
     display: none;
   }
-  #drapes div {
+  #drapes :is(div, p) {
     transition: none;
   }
 }

@@ -7,6 +7,14 @@ const de = {
     intro:
       'Im Papiertheater tragen dich nur Schatten. Verschiebe die Lampe, und alle Schatten wandern. So baust du dir den Weg zur Tür.',
     play: 'Spielen',
+    ticket: 'Eintrittskarte',
+    /* Below the number of the scene */
+    ticketScene: 'Szene',
+    /* The label of the ticket */
+    playScene: (n: number, name: string) => `Spielen, Szene ${n}: ${name}`,
+    programme: 'Programm',
+    /* Stamped on the posters of solved acts */
+    played: 'Gespielt',
     language: 'Sprache',
     progress: (n: number, all: number) => `${n} von ${all} Szenen geschafft`,
     stars: (n: number, all: number) => `${n} von ${all} Sternen`,
@@ -30,6 +38,8 @@ const de = {
   game: {
     home: 'Zum Start',
     scene: (n: number, name: string) => `${n}. ${name}`,
+    /* On the curtain before a scene */
+    place: (act: number, n: number) => `Akt ${act} · Szene ${n}`,
     stage: (name: string) => `Bühne: ${name}`,
     sparks: (n: number, all: number) => `Funken ${n} von ${all}`,
     locks: (n: number, all: number) => `Schlösser ${n} von ${all}`,

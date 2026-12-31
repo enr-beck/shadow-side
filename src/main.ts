@@ -99,6 +99,11 @@ function drawActs() {
     poster.className = 'poster';
     drawPoster(poster, act);
     button.prepend(poster);
+    if (button.classList.contains('done')) {
+      const stamp = document.createElement('i');
+      stamp.textContent = texts.start.played;
+      button.append(stamp);
+    }
     return { button, act };
   });
   const random = groupButton({
@@ -125,7 +130,7 @@ function drawActs() {
 
 /* What belongs to the chosen button */
 function drawChosen() {
-  $('scenes').hidden = shownAct === 'random';
+  $('programme').hidden = shownAct === 'random';
   $('random').hidden = shownAct !== 'random';
   if (shownAct === 'random') drawLevels();
   else drawScenes(shownAct);
@@ -160,6 +165,8 @@ function drawScenes(act: number) {
   const solved = solvedScenes();
   const starred = starredScenes();
   const from = act * ACT;
+  $('programme-act').textContent = `${texts.start.act(act + 1)}: ${texts.acts[act] ?? ''}`;
+  const upcoming = nextScene();
   const buttons = SCENES.slice(from, from + ACT).map((plan, offset) => {
     const i = from + offset;
     const { id } = plan;
@@ -167,12 +174,18 @@ function drawScenes(act: number) {
     const done = solved.includes(id);
     button.type = 'button';
     const star = starred.includes(id);
-    button.className = `${done ? 'done' : ''} ${star ? 'starred' : ''}`;
+    button.classList.toggle('done', done);
+    button.classList.toggle('starred', star);
+    button.classList.toggle('upcoming', i === upcoming);
     const scene = readScene(plan);
     arrange(buildPicture(button, scene, id), scene, begin(scene), calm());
     const number = document.createElement('span');
+    number.className = 'number';
     number.textContent = String(i + 1);
-    button.append(number);
+    const name = document.createElement('span');
+    name.className = 'name';
+    name.textContent = texts.scenes[id].name;
+    button.append(number, name);
     if (done) {
       const mark = document.createElement('i');
       mark.innerHTML = STAR;
@@ -189,12 +202,25 @@ function drawProgress() {
   const solved = solvedScenes().length;
   const progress = [texts.start.progress(solved, SCENES.length)];
   if (solved) progress.push(texts.start.stars(starredScenes().length, SCENES.length));
-  $('progress').textContent = progress.join(' · ');
+  $('progress').textContent = progress.join('\u00a0· ');
+}
+
+/* The ticket is for the scene that comes next */
+function drawTicket() {
+  const i = nextScene();
+  const plan = SCENES[i];
+  if (!plan) return;
+  const { name } = texts.scenes[plan.id];
+  $('ticket-name').textContent = name;
+  $('ticket-act').textContent = texts.start.act(actOf(i) + 1);
+  $('ticket-number').textContent = String(i + 1);
+  $('play').setAttribute('aria-label', texts.start.playScene(i + 1, name));
 }
 
 function drawStart() {
   $('language', HTMLSelectElement).value = language;
   $('version').textContent = version && texts.start.version(version.slice(0, 4));
+  drawTicket();
   drawProgress();
   drawActs();
   drawChosen();

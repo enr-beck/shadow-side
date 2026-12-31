@@ -29,3 +29,4 @@ One file per phase, created with the skill `new-phase`. Small changes need none.
 | 011 | [phase-011-seventh-act.md](phase-011-seventh-act.md) | Ten more scenes around candles | in progress |
 | 012 | [phase-012-random-scenes.md](phase-012-random-scenes.md) | Random scenes in four levels of difficulty | in progress |
 | 013 | [phase-013-eighth-act.md](phase-013-eighth-act.md) | Ten more scenes around sliding scenery | in progress |
+| 014 | [phase-014-theatre-look.md](phase-014-theatre-look.md) | Start screen outside the theatre, game in its dark hall | in progress |

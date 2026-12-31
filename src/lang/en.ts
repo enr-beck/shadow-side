@@ -9,6 +9,11 @@ const en: Texts = {
     intro:
       'In the paper theatre, only shadows carry you. Move the lamp, and all shadows wander. That is how you build your way to the door.',
     play: 'Play',
+    ticket: 'Ticket',
+    ticketScene: 'Scene',
+    playScene: (n, name) => `Play, scene ${n}: ${name}`,
+    programme: 'Programme',
+    played: 'Played',
     language: 'Language',
     progress: (n, all) => `${n} of ${all} scenes solved`,
     stars: (n, all) => `${n} of ${all} stars`,
@@ -30,6 +35,7 @@ const en: Texts = {
   game: {
     home: 'To the start',
     scene: (n, name) => `${n}. ${name}`,
+    place: (act, n) => `Act ${act} · Scene ${n}`,
     stage: (name) => `Stage: ${name}`,
     sparks: (n, all) => `Sparks ${n} of ${all}`,
     locks: (n, all) => `Locks ${n} of ${all}`,

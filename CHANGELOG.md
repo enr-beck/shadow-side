@@ -2,6 +2,16 @@
 
 What players notice in Shadow Side, newest version first. The game shows this file under “What’s new?”, and [CHANGELOG.de.md](CHANGELOG.de.md) to players who use it in German. The rules for new entries are in [CLAUDE.md](CLAUDE.md).
 
+## [0.1.20] - 2026-12-31 22:47 UTC - A night at the theatre
+
+### Changed
+
+- The start screen now stands outside the theatre in the evening: a sign with light bulbs, a poster for every act and people waiting on the pavement. ([#31](https://github.com/enr-beck/shadow-side/pull/31))
+- “Play” is a ticket for your next scene, and the scenes of an act are in a programme with their names. ([#31](https://github.com/enr-beck/shadow-side/pull/31))
+- You play in the dark hall, on a computer behind the front row of the audience. The bright view is gone. ([#31](https://github.com/enr-beck/shadow-side/pull/31))
+- Before every scene, the curtain stays closed for a moment and a sign says what comes next. Whoever starts to play opens it at once. ([#31](https://github.com/enr-beck/shadow-side/pull/31))
+- The prompter now looks out of a box at the edge of the stage. ([#31](https://github.com/enr-beck/shadow-side/pull/31))
+
 ## [0.1.19] - 2026-12-31 22:02 UTC - Random scenes
 
 <!-- highlight -->

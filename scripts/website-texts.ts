@@ -49,7 +49,7 @@ export const texts: Record<LanguageId, WebsiteTexts> = {
       },
       {
         title: 'Ein richtiges Theater',
-        text: 'Vorhang, Holzboden und gemalte Kulissen aus Papier. Dazu spielt eine Spieluhr, und für jede geschaffte Szene fällt der Vorhang.',
+        text: 'Draußen leuchtet die Tafel, drinnen warten Vorhang, Holzboden und gemalte Kulissen aus Papier. Dazu spielt eine Spieluhr, und für jede geschaffte Szene fällt der Vorhang.',
       },
       {
         title: 'Auch auf dem Handy und ohne Netz',
@@ -97,7 +97,7 @@ export const texts: Record<LanguageId, WebsiteTexts> = {
       },
       {
         title: 'A real theatre',
-        text: 'A curtain, a wooden floor and painted scenery made of paper. A music box plays along, and the curtain falls for every scene you solve.',
+        text: 'The sign outside is lit, and inside there are a curtain, a wooden floor and painted scenery made of paper. A music box plays along, and the curtain falls for every scene you solve.',
       },
       {
         title: 'On your phone and offline, too',

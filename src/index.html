@@ -10,7 +10,7 @@
     />
     <!-- vite.config.ts fills in the version -->
     <meta name="version" content="" />
-    <meta name="theme-color" content="#43204f" />
+    <meta name="theme-color" content="#221642" />
     <!-- src/i18n.ts switches to the manifest of the chosen language -->
     <link rel="manifest" id="manifest" href="./manifest.en.webmanifest" />
     <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
@@ -28,27 +28,44 @@
     </div>
 
     <main id="start">
-      <div id="hero" class="stage">
-        <div id="hero-picture"></div>
+      <div id="hero">
         <h1 data-t="title"></h1>
+        <div class="stage"><div id="hero-picture"></div></div>
       </div>
-      <p data-t="start.intro"></p>
-      <button type="button" class="go" id="play" data-t="start.play"></button>
+      <p id="intro" data-t="start.intro"></p>
+      <!-- A ticket for the next scene, src/main.ts names the button -->
+      <button type="button" id="play">
+        <span class="seat">
+          <small data-t="start.ticket"></small>
+          <b data-t="start.play"></b>
+          <span id="ticket-name"></span>
+        </span>
+        <span class="stub">
+          <small id="ticket-act"></small>
+          <b id="ticket-number"></b>
+          <small data-t="start.ticketScene"></small>
+        </span>
+      </button>
       <p id="progress"></p>
       <div id="acts"></div>
       <div id="chance"></div>
-      <div id="scenes"></div>
+      <div id="programme">
+        <h2><span id="programme-act"></span> <small data-t="start.programme"></small></h2>
+        <div id="scenes"></div>
+      </div>
       <div id="random" hidden>
         <p data-t="random.intro"></p>
         <div id="levels"></div>
       </div>
-      <button type="button" id="whats-new">
-        <span data-t="changelog.title"></span> <b id="unread" hidden></b>
-      </button>
-      <p>
-        <label for="language" data-t="start.language"></label>
-        <select id="language"></select>
-      </p>
+      <div class="more">
+        <button type="button" id="whats-new">
+          <span data-t="changelog.title"></span> <b id="unread" hidden></b>
+        </button>
+        <p>
+          <label for="language" data-t="start.language"></label>
+          <select id="language"></select>
+        </p>
+      </div>
       <footer>
         <span id="version"></span>
         <a data-legal="imprint" target="_blank" rel="noopener"></a>
@@ -57,14 +74,10 @@
     </main>
 
     <main id="game" hidden>
-      <p class="bar">
+      <div class="bar">
         <button type="button" id="home" data-t="game.home"></button>
-        <span id="status" role="status"></span>
-        <!-- Up here, no thumb hits it by mistake while walking -->
-        <button type="button" id="restart" data-t="game.restart"></button>
-      </p>
-      <div class="bar title">
         <h2 id="scene"></h2>
+        <span id="status" role="status"></span>
         <div class="switches">
           <button type="button" id="sound" data-label="game.sound">
             <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -82,25 +95,33 @@
             </svg>
           </button>
         </div>
+        <!-- Up here, no thumb hits it by mistake while walking -->
+        <button type="button" id="restart" data-t="game.restart"></button>
       </div>
       <p id="hint"></p>
       <div id="field">
-        <!-- Takes the place of the hint after several falls -->
-        <div id="prompter" hidden>
-          <p id="tip"></p>
-          <button type="button" id="show-way"></button>
-        </div>
         <div id="stage" class="stage">
           <div id="picture" tabindex="0" role="img"></div>
-          <!-- Close when the scene is solved, open for the next one -->
+          <!-- Closed when the scene is solved, and before every scene for a moment. Then the sign says which one
+               comes, just as the heading above the stage. -->
           <div id="drapes">
             <div></div>
             <div></div>
+            <p id="sign" aria-hidden="true">
+              <small id="sign-place"></small><b id="sign-name"></b>
+            </p>
           </div>
           <div id="confetti"></div>
           <div id="curtain">
             <p id="message" role="status"></p>
             <button type="button" class="go" id="next"></button>
+          </div>
+        </div>
+        <!-- The front row of the audience, where there is room. The prompter helps after several falls. -->
+        <div id="pit">
+          <div id="prompter" hidden>
+            <p id="tip"></p>
+            <button type="button" id="show-way"></button>
           </div>
         </div>
         <!-- One for each thumb. A swipe may leave them, only its start counts. -->
