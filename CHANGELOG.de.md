@@ -2,6 +2,17 @@
 
 Was sich für Spieler in Schattenseite ändert, die neueste Version zuerst. Das Spiel zeigt diese Datei unter „Was ist neu?“.
 
+## [0.1.13] - 2026-12-31 16:29 UTC - Akt 4
+
+### Neu
+
+- Akt 4 mit zehn neuen Szenen rund um einen Spiegel, vom Spiegelbild bis zum Spiegelsaal.
+- Spiegel: Die Lampe darin gibt manchen Gegenständen einen zweiten Schatten, der andersherum wandert. Treffen sich beide Schatten, wechselst du mit einem Sprung vom einen auf den anderen.
+
+### Behoben
+
+- Du fällst nicht mehr hindurch, wenn du von einem Schatten auf einen gleich hohen anderen läufst, während beide sinken.
+
 ## [0.1.12] - 2026-12-31 01:04 UTC - Eine neue Adresse
 
 ### Geändert

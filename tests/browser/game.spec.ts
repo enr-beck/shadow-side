@@ -226,6 +226,32 @@ test('a pendulum swings by itself and carries the figure', async ({ page }) => {
   expect(moved / ((await side()) - before)).toBeCloseTo(1.6, 1);
 });
 
+test('the lamp in the mirror casts a second shadow that moves the other way', async ({ page }) => {
+  await open(page);
+  await openScene(page, 'mirror');
+  const xOf = async (selector: string) =>
+    Number(/[\d.]+/.exec((await page.locator(selector).getAttribute('transform')) ?? '')?.[0]);
+  const casts = page.locator('#picture .cast');
+  await expect(casts).toHaveCount(2);
+  await expect(page.locator('#picture .thing')).toHaveCount(1);
+  const all = async () => [
+    await xOf('#picture .cast >> nth=0'),
+    await xOf('#picture .cast >> nth=1'),
+    await xOf('#picture .lamp'),
+    await xOf('#picture .twin'),
+  ];
+  await pass(page, 2);
+  const [first1, second1, lamp1, twin1] = await all();
+  await page.keyboard.down('ArrowRight');
+  await pass(page, 30);
+  await page.keyboard.up('ArrowRight');
+  const [first2, second2, lamp2, twin2] = await all();
+  expect(first2!).toBeLessThan(first1! - 50);
+  expect(second2! - second1!).toBeCloseTo(first1! - first2!, 1);
+  expect(lamp2!).toBeGreaterThan(lamp1! + 50);
+  expect(twin1! - twin2!).toBeCloseTo(lamp2! - lamp1!, 1);
+});
+
 test('after a fall, the figure is back at the start', async ({ page }) => {
   await open(page);
   await openScene(page, 'push');

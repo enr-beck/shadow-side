@@ -57,6 +57,8 @@ const en: Texts = {
     silk: 'The shadow of silk only carries you for a moment, then it tears. Shortly after, it is whole again.',
     pendulum:
       'Some things swing on their strings, and their shadow swings along. The lamp moves the whole swing.',
+    mirror:
+      'In some scenes, there is a mirror. The lamp in it gives some things a second shadow with a bright edge. Sideways, it moves the other way, but up and down just like the first one. Where both lie on top of each other, a jump takes you from one to the other.',
     star: 'There is a golden star in every scene. The door does not need it, but it only counts if you take it through the door.',
     prompter:
       'If you fail several times in a scene, the prompter whispers a clearer hint to you. If you like, a pale figure shows you how to start.',
@@ -211,6 +213,56 @@ const en: Texts = {
       name: 'Clockwork',
       hint: 'Crate, silk and thorns, each to its own beat. And the crate is needed once more at the bottom.',
       tip: 'Ride up on the crate and get the spark on the left. Change to the silk when the two meet, and drag the lamp to the left as you do. At the door, drag it a little to the right of the middle first and then all the way up. That way, the thorns swing past in front of you and the crate across the lock.',
+    },
+    mirror: {
+      name: 'Mirror image',
+      hint: 'There is a second lamp in the mirror, and it casts shadows too. Sideways, it moves exactly the other way.',
+      tip: 'Drag the lamp to the right and jump onto the left shadow. Drag it back to the mirror until both shadows lie on top of each other, and change to the one with the bright edge with a jump. If you drag the lamp to the right again now, it carries you to the door.',
+    },
+    detour: {
+      name: 'There and back',
+      hint: 'The door is right above you, the spark is far away. Each shadow only knows one side.',
+      tip: 'At the mirror, change to the shadow with the bright edge. Drag the lamp all the way to the right and down, and get the spark with a jump at the right edge. Back at the mirror, change to the other shadow, and it carries you to the door on the left.',
+    },
+    brambles: {
+      name: 'Thorns in the mirror',
+      hint: 'The thorns have a mirror image too. It hangs exactly where you want to jump off.',
+      tip: 'Ride the shadow with the bright edge all the way to the right and stay on its left half. Then drag the lamp all the way down until the thorns hang just above the crate, and jump over them to the door.',
+    },
+    twins: {
+      name: 'Twins',
+      hint: 'Two locks, but only one crate. Luckily, it is there twice.',
+      tip: 'Drag the lamp down a little and then to the right until there is a shadow on both locks. Leave it there. Jump onto the book, walk to its right edge and jump to the door.',
+    },
+    cloth: {
+      name: 'One cloth, two shadows',
+      hint: 'If the silk tears, both shadows are gone. Take a break in the middle.',
+      tip: 'Drag the lamp all the way to the right. Run across the left shadow of the silk onto the book and wait there until it is whole again. Then go on across the right shadow to the door, just as quickly.',
+    },
+    sides: {
+      name: 'Left and right',
+      hint: 'Two sparks, two shadows. You can change over in the middle.',
+      tip: 'Jump onto the crate and drag the lamp to the right and down. At the left edge, you reach the spark with a jump. Drag the lamp to the mirror, change to the other shadow with a jump and ride to the right spark. Back in the middle, drop down to the door.',
+    },
+    reversed: {
+      name: 'The wrong way round',
+      hint: 'This time, you are going left. The shadow you leave behind still has something to do.',
+      tip: 'Drag the lamp to the left, and a shadow comes towards you. At the mirror, change to the one with the bright edge and ride to the left, with the lamp a little lower. At the door, drag it back up until the other shadow lies on the lock on the right.',
+    },
+    pincer: {
+      name: 'Pincer of thorns',
+      hint: 'The thorns run to both sides, and they are faster than you. Let them pass above you.',
+      tip: 'Jump onto the crate and drag the lamp all the way down first: the thorns rise high above you. Only then ride to the middle, change over and ride to the right. There, just walk off the edge without jumping.',
+    },
+    unison: {
+      name: 'In step',
+      hint: 'The lamp drives the two shadows apart, but they always swing in the same direction.',
+      tip: 'Drag the lamp to the right and jump on when the left shadow arrives next to you. While it swings to the right, drag the lamp to the mirror and change to the shadow with the bright edge with a jump. Drag it to the right again, and jump to the door at its right end.',
+    },
+    hall: {
+      name: 'Hall of mirrors',
+      hint: 'Crate, silk and thorns, all of them twice. And the crate is needed once more at the bottom.',
+      tip: 'Ride all the way up on the left shadow of the crate and get the spark at its left edge. Jump onto the right shadow of the silk and drag the lamp to the right at once, and the door is close enough for a jump. Stand far to the right there, because the thorns come down along with the lamp. Drag it up until the crate lies on the lock.',
     },
   },
   changelog: {

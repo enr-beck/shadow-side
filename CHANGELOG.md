@@ -2,6 +2,19 @@
 
 What players notice in Shadow Side, newest version first. The game shows this file under “What’s new?”, and [CHANGELOG.de.md](CHANGELOG.de.md) to players who use it in German. The rules for new entries are in [CLAUDE.md](CLAUDE.md).
 
+## [0.1.13] - 2026-12-31 16:29 UTC - Act 4
+
+<!-- highlight -->
+
+### Added
+
+- Act 4 with ten new scenes about a mirror, from the mirror image to the hall of mirrors. ([#22](https://github.com/enr-beck/shadow-side/pull/22))
+- Mirrors: the lamp in them gives some things a second shadow that moves the other way. Where both shadows meet, you change from one to the other with a jump. ([#22](https://github.com/enr-beck/shadow-side/pull/22))
+
+### Fixed
+
+- You no longer fall through when you walk from one shadow onto another at the same height while both of them sink. ([#22](https://github.com/enr-beck/shadow-side/pull/22))
+
 ## [0.1.12] - 2026-12-31 01:04 UTC - A new address
 
 ### Changed

@@ -158,6 +158,59 @@ const read = (file: string) => readFileSync(new URL(file, root), 'utf8');
     near(later.x - onPendulum.x, after.x - before.x) && near(later.y, after.y),
     'it carries',
   );
+
+  /* A mirror to the left of the lamp. The second shadow starts 40 to the right of the first. */
+  const mirrored = readScene({
+    ...plan,
+    mirror: 460,
+    things: [
+      { kind: 'crate', shadow: [80, 330, 80, 20], scale: 2, mirrored: true },
+      { kind: 'thorns', shadow: [700, 380, 40, 20], scale: 1.5 },
+    ],
+    sparks: [],
+  });
+  assert.equal(mirrored.things.length, 3, 'only some things have a second shadow');
+  const [one, , two] = mirrored.things.map((thing) => (lampX: number, lampY: number) => {
+    const { x, y } = castBy(thing, { ...begin(mirrored), lampX, lampY });
+    return [x, y];
+  });
+  assert.deepEqual(
+    [one!(480, 100), two!(480, 100)],
+    [
+      [80, 330],
+      [120, 330],
+    ],
+  );
+  assert.deepEqual(
+    [one!(500, 100), two!(500, 100)],
+    [
+      [60, 330],
+      [140, 330],
+    ],
+  );
+  assert.deepEqual(one!(460, 90), two!(460, 90), 'and meet at the mirror, at the same height');
+  /* From one shadow onto the other, even while the lamp rises and both of them sink */
+  let across: State = { ...begin(mirrored), x: 130, y: 330, on: 1 };
+  for (let i = 0; i < 12; i++)
+    across = tick(mirrored, across, { walk: 1, jump: false, lampX: 480, lampY: 60 });
+  assert.equal(across.on, 3, 'walks across');
+  /* Where both lie on top of each other, every jump changes to the other one */
+  let hop: State = { ...begin(mirrored), x: 130, y: 330, on: 1, last: 1, lampX: 460 };
+  for (const on of [3, 1]) {
+    for (let i = 0; i < 60; i++)
+      hop = tick(mirrored, hop, { walk: 0, jump: i === 0, lampX: 460, lampY: 100 });
+    assert.equal(hop.on, on, 'a jump changes to the other shadow');
+  }
+  const twoCloths = readScene({
+    ...plan,
+    mirror: 460,
+    things: [{ kind: 'silk', shadow: [80, 330, 80, 20], scale: 2, mirrored: true }],
+    sparks: [],
+  });
+  let onCloth: State = { ...begin(twoCloths), x: 100, y: 330, on: 1 };
+  for (let i = 0; i < 65; i++)
+    onCloth = tick(twoCloths, onCloth, { walk: 0, jump: false, lampX: 480, lampY: 100 });
+  assert.ok(isTorn(onCloth, 0) && isTorn(onCloth, 1), 'silk tears with both of its shadows');
 }
 
 /* ---------- Scenes ---------- */
@@ -174,6 +227,14 @@ const read = (file: string) => readFileSync(new URL(file, root), 'utf8');
         state = tick(scene, state, inputFor(action, state, i));
     assert.ok(state.solved, `${plan.id}: the solution does not lead to the door`);
     assert.equal(solve(plan, false), null, `${plan.id}: can be solved without the lamp`);
+    /* The mirror hangs at a side of the area, so the lamp never gets behind it */
+    const { mirror, area, things } = plan;
+    assert.ok(mirror === undefined || mirror <= area[0] || mirror >= area[2], plan.id);
+    assert.equal(
+      mirror !== undefined,
+      things.some((t) => t.mirrored),
+      plan.id,
+    );
     /* The solver treats the star like one more spark */
     assert.ok(plan.star, `${plan.id}: no star`);
     assert.ok(!state.star, `${plan.id}: the star hangs on the usual way`);

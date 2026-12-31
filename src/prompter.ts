@@ -37,6 +37,16 @@ export const WAYS: Record<SceneId, string> = {
   rope: '>3 >^1 >4 .20 .l5',
   echo: '>15 .8 >^1 >4 .d1',
   clockwork: '>1 .15 >^1 >4 .d5',
+  mirror: '>4 .r3 >^1 >5 .l5 .^1 .6',
+  detour: '>4 .r3 >^1 >5 .l3 >2 .r4',
+  brambles: '>4 .r3 >^1 >5 .l3 >2 .r2',
+  twins: '>12 .d2 .r2',
+  cloth: '>3 .r5 >^1 >5 >^1 >3 .3',
+  sides: '.^1 .6 .r5 .d3',
+  reversed: '<4 .l3 <^1 <5 .r3',
+  pincer: '>4 .r2 >^1 >5 .d6',
+  unison: '>3 .r4 .15 >1 >^1 >4 .1',
+  hall: '>4 .r3 >^1 >4 .1 .d5',
 };
 
 /* Every action lasts this many steps */

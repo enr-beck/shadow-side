@@ -31,8 +31,9 @@ const LAMP = [
 
 /* Positions that are nearly the same count as one. So a solution is certain, but "null" (all positions
    tried) is only strong evidence that there is none. */
-const nearly = ({ things }: Scene, s: State) =>
+const nearly = ({ plan, things }: Scene, s: State) =>
   [s.x / 14, s.y / 14, s.speed / 180, s.on, s.lampX / 30, s.lampY / 30, s.sparks]
+    .concat(plan.mirror === undefined ? [] : s.last)
     .concat(s.touched.map(Math.ceil))
     .concat(things.map(({ swing }) => (swing ? ((s.time / swing.seconds) % 1) * PHASES : 0)))
     .map(Math.trunc)
