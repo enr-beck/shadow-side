@@ -2,6 +2,15 @@
 
 What players notice in Shadow Side, newest version first. The game shows this file under “What’s new?”, and [CHANGELOG.de.md](CHANGELOG.de.md) to players who use it in German. The rules for new entries are in [CLAUDE.md](CLAUDE.md).
 
+## [0.1.18] - 2026-12-31 21:44 UTC - Act 8
+
+<!-- highlight -->
+
+### Added
+
+- Act 8 with ten new scenes about sliding scenery, from the first bridge to the great transformation. ([#29](https://github.com/enr-beck/shadow-side/pull/29))
+- Plates: step on one, and all things with its sign run along their rails, towards the lamp or away from it. Their shadows become large and fast or small and slow, and stay that way until the next step. ([#29](https://github.com/enr-beck/shadow-side/pull/29))
+
 ## [0.1.17] - 2026-12-31 19:16 UTC - Act 7
 
 <!-- highlight -->

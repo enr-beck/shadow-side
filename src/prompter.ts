@@ -77,6 +77,16 @@ export const WAYS: Record<SceneId, string> = {
   descent: '>^1 >4 .9',
   sconces: '.^1 .6 .d4',
   festival: '>2 >^1 >3 .d3',
+  rails: '>4 .11 >^1 >6 .2',
+  footlights: '>2 .11 >4',
+  sizes: '>3 .11 .r3 >^1 >4 .1',
+  skip: '>1 >^1 >5 .8',
+  swap: '.r3 >3 >^1 >5 .2',
+  cover: '>5 >^1 >5 .1 .l7',
+  sails: '>2 .11 .l2',
+  fit: '>2 .11 .l1 >4',
+  twofold: '>2 .11',
+  transformation: '>3 .11 .r3 >^1 >4 .1',
 };
 
 /* Every action lasts this many steps */

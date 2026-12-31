@@ -17,7 +17,16 @@ const en: Texts = {
     act: (n) => `Act ${n}`,
     version: (v) => `Version ${v}`,
   },
-  acts: ['Lamp', 'Locks', 'Pendulums', 'Mirror', 'Glowing paint', 'Counterweights', 'Candles'],
+  acts: [
+    'Lamp',
+    'Locks',
+    'Pendulums',
+    'Mirror',
+    'Glowing paint',
+    'Counterweights',
+    'Candles',
+    'Sliding scenery',
+  ],
   game: {
     home: 'To the start',
     scene: (n, name) => `${n}. ${name}`,
@@ -66,6 +75,8 @@ const en: Texts = {
       'Two things on the same thread are counterweights: if you stand on the shadow of one, it sinks and the other one rises. If you leave it, both stay where they are.',
     candles:
       'Candles wipe out the part of a shadow that they light. There, it does not carry you, and thorns do no harm either. Fixed ledges stay as they are.',
+    rails:
+      'If you step on a plate, all things with the same sign move to the other end of their rails, and back again with the next step. Close to the lamp, a shadow is large and fast, close to the wall small and slow. It also moves away from the lamp or towards it.',
     star: 'There is a golden star in every scene. The door does not need it, but it only counts if you take it through the door.',
     prompter:
       'If you fail several times in a scene, the prompter whispers a clearer hint to you. If you like, a pale figure shows you how to start.',
@@ -420,6 +431,56 @@ const en: Texts = {
       name: 'Festival of lights',
       hint: 'A spark, a lock, thorns and five candles. At the door, you have to think back once more.',
       tip: 'Drag the lamp all the way down and get the spark at the top left. Then drag it to the left, and the shadow passes just above the four candles. Stay on the left of the upper ledge and drag the lamp all the way back to the top right. Then the thorns are in the light, and the crate lies on the lock.',
+    },
+    rails: {
+      name: 'The bridge',
+      hint: 'Step on the plate and watch what the shadow of the crate does.',
+      tip: 'Step on the plate and wait until the shadow is large and low. Jump onto it, drag the lamp all the way to the left and jump from its right edge to the door.',
+    },
+    footlights: {
+      name: 'Footlights',
+      hint: 'The lamp hangs so low that large shadows grow upwards. Make the thorns small.',
+      tip: 'Step on the plate, and the thorns shrink until you can jump over them. At the edge, drag the lamp to the right until the book is close enough. Ride across on it by dragging the lamp to the left.',
+    },
+    sizes: {
+      name: 'Large and small',
+      hint: 'Every plate moves whatever has its sign. Sometimes you need the crate large, sometimes small.',
+      tip: 'Step on the left plate and drag the lamp to the right, and the large shadow is close enough. The plate in the middle makes the crate and the thorns small. Climb up over the small crate, drag the lamp to the left and jump over the thorns.',
+    },
+    skip: {
+      name: 'Mind the plate',
+      hint: 'Not every plate does you a favour. Look at the signs.',
+      tip: 'Jump over the first plate, or the crate leaves too. The second plate only lifts the thorns. Then ride across on the crate: drag the lamp to the right first, and to the left once you stand on it.',
+    },
+    swap: {
+      name: 'Trading places',
+      hint: 'Two gaps and two bridges, but only one of them is down at a time.',
+      tip: 'Drag the lamp to the right and cross the book to the ledge. Step on the plate there: the book goes up, and the crate comes down. Drag the lamp back to the left and cross the crate to the door.',
+    },
+    cover: {
+      name: 'Two at one stroke',
+      hint: 'Two locks and only one crate. How large does its shadow have to be?',
+      tip: 'Ride to the right on the small crate by dragging the lamp to the left. Step on the plate over there, and the shadow gets large enough for both locks. Push it right over them with the lamp.',
+    },
+    sails: {
+      name: 'Large sails',
+      hint: 'The silk hangs too high. Bring it down and prepare everything before you jump.',
+      tip: 'Step on the plate. Then drag the lamp to the left until there are only narrow gaps between the two large cloths and on both sides. Run across without a break.',
+    },
+    fit: {
+      name: 'A perfect fit',
+      hint: 'Thorns do no harm in candlelight. But these are too wide for the light.',
+      tip: 'Step on the plate, and the thorns become narrow enough. Drag the lamp a little to the left until all of them are in the light, and walk through. The book is large now, too: jump onto its shadow and ride to the right.',
+    },
+    twofold: {
+      name: 'Twice as large',
+      hint: 'For the sparks, you need both shadows large, for the way to the door small.',
+      tip: 'Step on the plate and wait until both shadows are large. Drag the lamp to the right, and they take you left and right to the sparks. Then step on the plate once more and climb over the ledge on the right to the small shadows and the door.',
+    },
+    transformation: {
+      name: 'Transformation',
+      hint: 'Large, small and large again: the door only opens once everything is right below, too.',
+      tip: 'Take the large crate to the middle and jump to the left from there for the spark. Then make the crate and the thorns small and climb up. The last plate makes the crate large again. Push its shadow onto the lock with the lamp as soon as you are past the thorns.',
     },
   },
   changelog: {
