@@ -16,6 +16,8 @@ const de = {
     act: (n: number) => `Akt ${n}`,
     version: (v: string) => `Version ${v}`,
   },
+  /* What each act is about. On the narrow buttons of the start screen, so short. */
+  acts: ['Lampe', 'Schlösser', 'Pendel', 'Spiegel', 'Leuchtfarbe', 'Gegengewichte'],
   game: {
     home: 'Zum Start',
     scene: (n: number, name: string) => `${n}. ${name}`,

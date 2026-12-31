@@ -2,6 +2,12 @@
 
 What players notice in Shadow Side, newest version first. The game shows this file under “What’s new?”, and [CHANGELOG.de.md](CHANGELOG.de.md) to players who use it in German. The rules for new entries are in [CLAUDE.md](CLAUDE.md).
 
+## [0.1.16] - 2026-12-31 18:13 UTC - A shorter start screen
+
+### Changed
+
+- The start screen has a button for each act and only shows the scenes of the chosen one. The buttons name the topic of the act and count its solved scenes and stars. The start screen opens with the act you are in. ([#26](https://github.com/enr-beck/shadow-side/pull/26))
+
 ## [0.1.15] - 2026-12-31 17:41 UTC - Act 6
 
 <!-- highlight -->

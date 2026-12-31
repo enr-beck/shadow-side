@@ -194,7 +194,54 @@ body:has(#game:not([hidden], .solved)) #update {
   padding-inline: 32px;
   font-size: 22px;
 }
-.act {
+/* One button for each act, below them only the scenes of the chosen one */
+#acts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+  gap: 6px;
+  margin-bottom: 14px;
+}
+#acts button {
+  padding: 6px 2px;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+#acts button > span {
+  display: block;
+  font-size: 13px;
+  font-weight: 400;
+}
+#acts small {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  font-size: 14px;
+}
+#acts svg {
+  width: 16px;
+  margin-right: 3px;
+  vertical-align: -2px;
+}
+#acts svg path {
+  fill: var(--star);
+  stroke: light-dark(var(--star-edge), var(--paper));
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+#acts .done {
+  border-color: var(--gold);
+}
+#acts [aria-pressed='true'] {
+  border-color: transparent;
+  background: var(--go);
+  color: var(--go-ink);
+}
+#acts [aria-pressed='true'] path {
+  fill: currentcolor;
+  stroke: none;
+}
+#scenes {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
   gap: 10px;

@@ -17,6 +17,7 @@ const en: Texts = {
     act: (n) => `Act ${n}`,
     version: (v) => `Version ${v}`,
   },
+  acts: ['Lamp', 'Locks', 'Pendulums', 'Mirror', 'Glowing paint', 'Counterweights'],
   game: {
     home: 'To the start',
     scene: (n, name) => `${n}. ${name}`,
