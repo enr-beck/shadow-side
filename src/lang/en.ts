@@ -225,6 +225,13 @@ const en: Texts = {
     page: (n, all) => `Page ${n} of ${all}`,
   },
   update: { text: 'There is a new version.', reload: 'Reload' },
+  /* Only in the app that was installed from the old address, see src/move */
+  move: {
+    title: 'The theatre has moved',
+    text: 'The game has a new address. Open it here, and your progress comes along. You can then install it there again and delete this app.',
+    iphone:
+      'On iPhone and iPad, a newly installed app starts from the beginning. The progress stays in the browser there.',
+  },
   legal: { imprint: 'Imprint', privacy: 'Privacy' },
 };
 

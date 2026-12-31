@@ -227,6 +227,8 @@ const read = (file: string) => readFileSync(new URL(file, root), 'utf8');
     'src/store.ts': `'${name}.'`,
     'src/pwa.ts': `'${name}-files-'`,
     'src/service-worker.ts': `'${name}-files-'`,
+    'src/move/service-worker.ts': `'${name}-files-'`,
+    'src/move/index.html': `https://${host}/`,
     'deploy/setup.sh': `DOMAIN=${host}\n`,
     'deploy/deploy.sh': `/var/www/${name}}`,
     '.github/workflows/ci.yml': `https://${host}/version.txt`,

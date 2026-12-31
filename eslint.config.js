@@ -7,6 +7,7 @@ export default defineConfig(
   /* The intro is the same file in all games of Soft Cap Games, copied unchanged from soft-cap-brand. */
   globalIgnores([
     'dist/',
+    'dist-move/',
     'test-results/',
     'playwright-report/',
     'public/softcap-splash.js',
@@ -31,7 +32,7 @@ export default defineConfig(
   },
   {
     /* The service worker has a type check of its own. */
-    files: ['src/service-worker.ts'],
+    files: ['src/service-worker.ts', 'src/move/service-worker.ts'],
     languageOptions: {
       parserOptions: { projectService: false, project: './tsconfig.worker.json' },
     },

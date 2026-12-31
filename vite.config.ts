@@ -5,7 +5,7 @@ import { defineConfig, transformWithOxc, type Plugin } from 'vite';
 
 /* Puts licenses.txt into the build: the licenses of all dependencies, which are the fonts, and our own if
    there is a file LICENSE. Fonts may only be passed on together with their copyright and license. */
-const licenses: Plugin = {
+export const licenses: Plugin = {
   name: 'licenses',
   apply: 'build',
   generateBundle() {

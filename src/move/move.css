@@ -1,0 +1,18 @@
+/* In addition to src/style.css, only for the page about the move */
+#move img {
+  border-radius: 20px;
+}
+#move #go {
+  display: inline-block;
+  padding: 12px 18px;
+  border-radius: 10px;
+  background: var(--go);
+  color: var(--go-ink);
+  overflow-wrap: anywhere;
+}
+#move .legal a {
+  display: inline-block;
+  margin-right: 16px;
+  padding-block: 10px;
+  color: inherit;
+}

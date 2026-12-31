@@ -1,4 +1,5 @@
 dist/
+dist-move/
 package-lock.json
 public/softcap-splash.js
 *.md

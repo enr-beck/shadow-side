@@ -5,6 +5,7 @@ name: CI
 # (Settings → Secrets and variables → Actions). Without GAME_HOST, the game is only on GitHub Pages,
 # and without GitHub Pages it is only checked.
 #   variable GAME_HOST         address of the server
+#   variable MOVED             true: GitHub Pages forwards to the server instead of showing the game
 #   secret   GAME_SSH_KEY      private key of the user deploy-shadow-side
 #   secret   GAME_KNOWN_HOSTS  host key of the server
 #   secret   WEBSITE_TOKEN     starts the update of softcapgames.com, see "Publishing" in README.md
@@ -91,7 +92,7 @@ jobs:
         if: github.ref == 'refs/heads/main' && github.event.repository.has_pages
         uses: actions/upload-pages-artifact@v5
         with:
-          path: dist
+          path: ${{ vars.MOVED == 'true' && vars.GAME_HOST != '' && 'dist-move' || 'dist' }}
       - name: Save build for the server
         if: github.ref == 'refs/heads/main' && vars.GAME_HOST != ''
         run: |
@@ -129,10 +130,11 @@ jobs:
       - name: Check from outside
         run: test "$(curl -fsS --retry 5 --retry-all-errors --retry-delay 5 https://shadow-side.softcapgames.com/version.txt)" = "$GITHUB_SHA"
 
-  # Only once GitHub Pages is switched on, see "Publishing" in README.md
+  # Only once GitHub Pages is switched on, see "Publishing" in README.md.
+  # After the server, so that the page about the move never leads to nowhere
   deploy:
-    if: github.ref == 'refs/heads/main' && github.event.repository.has_pages
-    needs: [check, browser]
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' && github.event.repository.has_pages && needs.check.result == 'success' && needs.browser.result == 'success' && (needs.server.result == 'success' || needs.server.result == 'skipped') }}
+    needs: [check, browser, server]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
