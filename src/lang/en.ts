@@ -55,6 +55,8 @@ const en: Texts = {
     sparks: 'The door is locked until you have all sparks of the scene.',
     locks: 'If there is a lock on the wall, the door is only open while a shadow lies on it.',
     silk: 'The shadow of silk only carries you for a moment, then it tears. Shortly after, it is whole again.',
+    pendulum:
+      'Some things swing on their strings, and their shadow swings along. The lamp moves the whole swing.',
     star: 'There is a golden star in every scene. The door does not need it, but it only counts if you take it through the door.',
     prompter:
       'If you fail several times in a scene, the prompter whispers a clearer hint to you. If you like, a pale figure shows you how to start.',
@@ -159,6 +161,56 @@ const en: Texts = {
       name: 'Grand finale',
       hint: 'Silk, lock and thorns. At the top, it matters which way the lamp goes back.',
       tip: 'Ride the crate up to the spark and jump across the silk to the door. There, drag the lamp to the right a little first and then up until the crate lies on the lock. That way, the thorns come down next to you.',
+    },
+    pendulum: {
+      name: 'The pendulum',
+      hint: 'The crate swings by itself, and the lamp moves the whole swing.',
+      tip: 'Wait at the edge until the shadow arrives on the left, and jump on. Drag the lamp all the way to the left, and it swings further to the right. Only jump off when it reaches the end there.',
+    },
+    handover: {
+      name: 'Handover',
+      hint: 'Two pendulums that only ever meet for a moment.',
+      tip: 'Jump onto the crate and drag the lamp all the way down, so that both pendulums rise. Change to the book when the two meet in the middle. At its right end, jump to the door.',
+    },
+    chime: {
+      name: 'Chime',
+      hint: 'The crate keeps the beat. It does not hit the lock yet.',
+      tip: 'Ride across on the book and stand in front of the door. Then drag the lamp all the way to the right: the crate swings further to the left and hits the lock with every swing. Just wait at the door.',
+    },
+    scythe: {
+      name: 'The scythe',
+      hint: 'These thorns are too wide to jump over. Run after them, not towards them.',
+      tip: 'Wait on the left until the thorns swing back to the right, run after them and jump onto the platform. You are safe there. Once they are on the left, jump onto the book and drag the lamp to the left, and the door is close enough.',
+    },
+    trapeze: {
+      name: 'Trapeze',
+      hint: 'The swing alone does not reach either spark. Add a little with the lamp.',
+      tip: 'Jump onto the crate and drag the lamp all the way to the right, and it swings until it is below the left spark. Jump up there. For the right spark, drag the lamp all the way to the left. To get off, move it back to the middle.',
+    },
+    gust: {
+      name: 'Gust of wind',
+      hint: 'The silk does not last for a whole swing. Only get on once it has come to you.',
+      tip: 'Drag the lamp all the way to the left first. Jump on when the silk turns around on the left, and run to its right edge. It carries you just far enough to reach the other side with a jump.',
+    },
+    echo: {
+      name: 'Double chime',
+      hint: 'Two locks, two pendulums. They have to hit at the same moment.',
+      tip: 'Jump onto the book and drag the lamp down just a little. Now the crate and the book hit their locks at the same time, when both are furthest out. Jump to the door and wait there for that moment.',
+    },
+    ascent: {
+      name: 'Upswing',
+      hint: 'There are thorns halfway up. Rise while you are on the left.',
+      tip: 'Drag the lamp to the right a little and jump on when the crate arrives on the left. Drag the lamp far down at once, and you swing across above the thorns. Up there, drag it to the left and jump to the door at the right end.',
+    },
+    rope: {
+      name: 'Skipping rope',
+      hint: 'On the ride, the thorns come towards you. But they hang low.',
+      tip: 'Stay at the left edge of the crate, where the thorns cannot reach you yet. When they are furthest to the right, drag the lamp to the left and move to the right half. When the thorns come back, jump straight up, and then on to the other side at once.',
+    },
+    clockwork: {
+      name: 'Clockwork',
+      hint: 'Crate, silk and thorns, each to its own beat. And the crate is needed once more at the bottom.',
+      tip: 'Ride up on the crate and get the spark on the left. Change to the silk when the two meet, and drag the lamp to the left as you do. At the door, drag it a little to the right of the middle first and then all the way up. That way, the thorns swing past in front of you and the crate across the lock.',
     },
   },
   changelog: {

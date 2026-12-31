@@ -1,6 +1,6 @@
 /* The rules without texts and without the page. A shadow is a rectangle: x and y are its top left corner,
    distances are in units of the stage, times in seconds. */
-import type { Plan, Point, Rect } from './scenes.ts';
+import type { Plan, Point, Rect, Swing } from './scenes.ts';
 
 export const WIDTH = 960;
 export const HEIGHT = 540;
@@ -35,6 +35,8 @@ interface Hanging extends Box {
   scale: number;
   deadly: boolean;
   silk: boolean;
+  /* Here, the way is that of the thing itself */
+  swing: Required<Swing> | null;
 }
 export interface Scene {
   plan: Plan;
@@ -53,6 +55,8 @@ export interface State {
   on: number;
   lampX: number;
   lampY: number;
+  /* Seconds since the scene has begun. Moves whatever swings. */
+  time: number;
   /* Collected sparks, one bit each */
   sparks: number;
   /* Whether the star is collected. It only counts once the scene is solved. */
@@ -81,7 +85,7 @@ export function readScene(plan: Plan): Scene {
   return {
     plan,
     ledges: plan.ledges.map(box),
-    things: plan.things.map(({ kind, shadow: [x, y, w, h], scale }) => ({
+    things: plan.things.map(({ kind, shadow: [x, y, w, h], scale, swing }) => ({
       x: (x + lampX * (scale - 1)) / scale,
       y: (y + lampY * (scale - 1)) / scale,
       w: w / scale,
@@ -89,6 +93,7 @@ export function readScene(plan: Plan): Scene {
       scale,
       deadly: kind === 'thorns',
       silk: kind === 'silk',
+      swing: swing ? { passed: 0, ...swing, way: swing.way / scale } : null,
     })),
   };
 }
@@ -100,6 +105,7 @@ export const begin = ({ plan, things }: Scene): State => ({
   on: 0,
   lampX: plan.lamp[0],
   lampY: plan.lamp[1],
+  time: 0,
   sparks: 0,
   star: false,
   touched: things.map(() => 0),
@@ -108,6 +114,14 @@ export const begin = ({ plan, things }: Scene): State => ({
   solved: false,
 });
 
+/* Where a thing hangs at this time. Its strings are fixed at the top of the stage, so at both ends of the
+   swing it hangs a little higher. It stays upright, so its shadow is still a rectangle. */
+export function hangsAt(thing: Hanging, time: number): Hanging {
+  const { x, y, swing } = thing;
+  if (!swing) return thing;
+  const aside = swing.way * Math.sin(2 * Math.PI * (time / swing.seconds + swing.passed));
+  return { ...thing, x: x + aside, y: Math.sqrt(y * y - aside * aside) };
+}
 export const shadowOf = ({ x, y, w, h, scale }: Hanging, lampX: number, lampY: number): Box => ({
   x: x * scale - lampX * (scale - 1),
   y: y * scale - lampY * (scale - 1),
@@ -115,13 +129,17 @@ export const shadowOf = ({ x, y, w, h, scale }: Hanging, lampX: number, lampY: n
   h: h * scale,
 });
 
+/* The shadow of a thing right now */
+export const castBy = (thing: Hanging, { lampX, lampY, time }: State) =>
+  shadowOf(hangsAt(thing, time), lampX, lampY);
+
 export const hasSpark = (state: State, i: number) => (state.sparks & (1 << i)) !== 0;
 /* Torn silk casts no shadow */
 export const isTorn = (state: State, i: number) => (state.touched[i] ?? 0) > SILK;
 /* Whether there is a shadow on the lock */
 export const isDark = ({ things }: Scene, state: State, [lockX, lockY]: Point) =>
   things.some((thing, i) => {
-    const { x, y, w, h } = shadowOf(thing, state.lampX, state.lampY);
+    const { x, y, w, h } = castBy(thing, state);
     return !isTorn(state, i) && lockX > x && lockX < x + w && lockY > y && lockY < y + h;
   });
 export const isOpen = (scene: Scene, state: State) =>
@@ -131,7 +149,7 @@ export const isOpen = (scene: Scene, state: State) =>
 /* One step of STEP seconds */
 export function tick(scene: Scene, before: State, input: Input): State {
   const { plan, ledges, things } = scene;
-  const next = { ...before };
+  const next = { ...before, time: before.time + STEP };
 
   const lampWayX = input.lampX - before.lampX;
   const lampWayY = input.lampY - before.lampY;
@@ -147,10 +165,10 @@ export function tick(scene: Scene, before: State, input: Input): State {
       return touched && since < SILK + MEND ? since + STEP : 0;
     });
 
-  /* All shadows before and after the lamp has moved */
-  const shadows = ({ lampX, lampY }: State): Box[] => [
+  /* All shadows before and after this step */
+  const shadows = (state: State): Box[] => [
     ...ledges,
-    ...things.map((thing) => shadowOf(thing, lampX, lampY)),
+    ...things.map((thing) => castBy(thing, state)),
   ];
   const old = shadows(before);
   const now = shadows(next);

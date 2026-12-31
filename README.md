@@ -56,6 +56,8 @@ Every push is checked, and every pull request also for whether the texts for the
 
 **Adding a scene:** add it in `src/scenes.ts` with one of the moods, and its name, hint and clearer tip in all files of `src/lang/`. The start of a way for the prompter goes into `src/prompter.ts`. An act always has as many scenes as `ACT` says. Hang its star in a place that is hard to reach and not on the usual way. `npm test` then reports if a scene or its star cannot be solved, if it can be solved without moving the lamp, or if the prompter leads nowhere. The solver reacts faster than people, so also play it yourself.
 
+A thing with `swing` becomes a pendulum. The shadow is given for the middle of its swing.
+
 **Adding a language:** copy `src/lang/en.ts`, translate it, add a manifest in `public`, and add the language in `src/lang/index.ts`. The type check and `npm test` report anything missing. “What’s new?” then shows the English changelog.
 
 **TypeScript twice:** `tsc` is TypeScript 7 (`@typescript/native`). ESLint cannot use it yet, so the package `typescript` is version 6. Once typescript-eslint supports version 7, one of them is enough.
