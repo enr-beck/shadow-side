@@ -34,6 +34,7 @@ const LAMP = [
 const nearly = ({ plan, things }: Scene, s: State) =>
   [s.x / 14, s.y / 14, s.speed / 180, s.on, s.lampX / 30, s.lampY / 30, s.sparks]
     .concat(plan.mirror === undefined ? [] : s.last)
+    .concat(s.sunk.map((sunk) => sunk / (s.sunk.length > 1 ? 20 : 14) + 100))
     .concat(s.touched.map(Math.ceil))
     .concat(plan.paint ? Math.min(s.rest * 8, 3) : [])
     .concat(s.prints.flatMap((p) => (p ? [p.x / 60, p.y / 60, p.age] : -1)))
@@ -54,9 +55,12 @@ function toGo({ sparks, door }: Plan, state: State) {
 export function solve(plan: Plan, moveLamp: boolean, from?: State): Turn[] | null {
   const scene = readScene(plan);
   const actions: Action[] = [];
+  /* Counterweights make the search longer, so it leaves out what makes no difference: up and down in a flat area */
+  const isFlat = plan.weights && plan.area[3] - plan.area[1] < 30;
+  const lamps = LAMP.filter(([, y]) => !y || !isFlat);
   for (const walk of [1, 0, -1] as const)
     for (const jump of [false, true])
-      for (const lamp of moveLamp ? LAMP : LAMP.slice(0, 1)) actions.push({ walk, jump, lamp });
+      for (const lamp of moveLamp ? lamps : LAMP.slice(0, 1)) actions.push({ walk, jump, lamp });
 
   const seen = new Set<string>();
   /* Sorted roughly by how promising the positions are */

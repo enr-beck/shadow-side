@@ -6,7 +6,7 @@ A platform game in a paper theatre. You can only stand on shadows. Move the lamp
 
 **[Play it in your browser](https://shadow-side.softcapgames.com/)**, on a computer or a phone.
 
-The scenes are grouped into acts, and each act brings something new, such as locks, silk, pendulums, a mirror or glowing paint. Every scene hides a golden star, and the prompter helps whoever gets stuck.
+The scenes are grouped into acts, and each act brings something new, such as locks, silk, pendulums, a mirror, glowing paint or counterweights. Every scene hides a golden star, and the prompter helps whoever gets stuck.
 
 It is available in English and German and starts in the preferred language of your browser. It can be installed as an app and then also runs without a network.
 
@@ -46,6 +46,7 @@ Every push is checked, and every pull request also for whether the texts for the
 | `src/art/`, `src/fonts.css` | Tiles for valance, floor and paper, and the font |
 | `src/sound.ts`, `src/music.ts` | All sounds, calculated instead of recorded, and the piece of the music box as notes |
 | `src/finale.ts`, `src/finale-worker.ts` | The sound at the end of a scene and of an act, calculated in a worker |
+| `tests/check.ts`, `tests/scene.ts` | What `npm test` checks, and its checks of a single scene, which run at the same time on all cores |
 | `tests/solver.ts` | Searches for a way to the door, for `npm test` and the browser tests |
 | `src/lang/`, `src/i18n.ts` | All texts, one file per language, and the choice of language |
 | `src/store.ts` | What the browser remembers |
@@ -67,6 +68,8 @@ A thing with `swing` becomes a pendulum. The shadow is given for the middle of i
 A scene with `mirror` has an upright mirror at a side of the lamp's area. Things with `mirrored` then cast a second shadow, which moves sideways against the first. The two meet when the lamp is at the mirror.
 
 A scene with `paint` has glowing paint on that part of the wall. When the lamp moves on after a short rest, every shadow leaves a print there, which stays for three seconds. `npm test` does not check whether a scene needs the paint, so try it without.
+
+Two things in `weights` hang on one thread. While the figure stands on the shadow of one of them, it sinks and the other one rises, within the limits given there. Counterweights make the search of the solver longer, so give such scenes a flat area for the lamp.
 
 **Adding a language:** copy `src/lang/en.ts`, translate it, add a manifest in `public`, and add the language in `src/lang/index.ts`. The type check and `npm test` report anything missing. “What’s new?” then shows the English changelog.
 

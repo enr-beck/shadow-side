@@ -30,7 +30,7 @@ export const texts: Record<LanguageId, WebsiteTexts> = {
       },
       {
         title: 'Jeder Schatten hat sein Tempo',
-        text: 'Was weit vor der Wand hängt, wirft einen schnellen Schatten. Was nah an der Wand hängt, bewegt sich kaum. Pendel schwingen sogar von selbst, und die Lampe im Spiegel wirft Schatten, die andersherum wandern. Auf Leuchtfarbe bleibt sogar ein Abdruck zurück, der dich noch einen Moment trägt.',
+        text: 'Was weit vor der Wand hängt, wirft einen schnellen Schatten. Was nah an der Wand hängt, bewegt sich kaum. Pendel schwingen sogar von selbst, und die Lampe im Spiegel wirft Schatten, die andersherum wandern. Auf Leuchtfarbe bleibt sogar ein Abdruck zurück, der dich noch einen Moment trägt. Und hängen zwei Dinge am selben Faden, hebst du das eine, indem du auf dem Schatten des anderen sinkst.',
       },
       {
         title: 'Dornen und Funken',
@@ -74,7 +74,7 @@ export const texts: Record<LanguageId, WebsiteTexts> = {
       },
       {
         title: 'Every shadow has its own speed',
-        text: 'Whatever hangs far from the wall casts a fast shadow. Whatever hangs close to it hardly moves. Pendulums even swing by themselves, and the lamp in the mirror casts shadows that move the other way. On glowing paint, they even leave a print that carries you a moment longer.',
+        text: 'Whatever hangs far from the wall casts a fast shadow. Whatever hangs close to it hardly moves. Pendulums even swing by themselves, and the lamp in the mirror casts shadows that move the other way. On glowing paint, they even leave a print that carries you a moment longer. And where two things hang on the same thread, you lift one by sinking on the shadow of the other.',
       },
       {
         title: 'Thorns and sparks',

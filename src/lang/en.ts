@@ -61,6 +61,8 @@ const en: Texts = {
       'In some scenes, there is a mirror. The lamp in it gives some things a second shadow with a bright edge. Sideways, it moves the other way, but up and down just like the first one. Where both lie on top of each other, a jump takes you from one to the other.',
     paint:
       'Some walls have green glowing paint. If you let the lamp rest for a moment and then move it, every shadow leaves a print there, which stays for three seconds. It carries you like a shadow, but does not move. It also counts on a lock, and thorns stay dangerous.',
+    weights:
+      'Two things on the same thread are counterweights: if you stand on the shadow of one, it sinks and the other one rises. If you leave it, both stay where they are.',
     star: 'There is a golden star in every scene. The door does not need it, but it only counts if you take it through the door.',
     prompter:
       'If you fail several times in a scene, the prompter whispers a clearer hint to you. If you like, a pale figure shows you how to start.',
@@ -315,6 +317,56 @@ const en: Texts = {
       name: 'Darkroom',
       hint: 'Crate, silk, thorns and glowing paint. And up at the door, the work has only just begun.',
       tip: 'Ride up on the crate and get the spark on the left. Wait on the print of the crate until the silk comes down with the lamp going up, and ride up on it at once. Stand far to the right at the door, keep the lamp still for a moment at the bottom, then drag it all the way up. That way, the crate lies on one lock and its print on the other.',
+    },
+    weights: {
+      name: 'Counterweights',
+      hint: 'Book and crate hang on the same thread. If you stand on the shadow of one, it sinks and the other one rises.',
+      tip: 'Stay on the shadow of the book until it is all the way down. Jump onto the ledge next to it and drag the lamp all the way to the right. Jump onto the shadow of the crate and drag the lamp to the left at once, because now you are sinking again.',
+    },
+    ballast: {
+      name: 'Ballast',
+      hint: 'The thorns block the way. They hang on the same thread as the crate.',
+      tip: 'Stand on the crate and let it sink a little, and the thorns rise. Drag the lamp to the left, so that the crate carries you to the right. Jump across and walk below the thorns without jumping.',
+    },
+    scales: {
+      name: 'Just right',
+      hint: 'The shadow has to lie on the lock. Too high is a miss, too.',
+      tip: 'Let the left crate sink with you until the right one hangs as high as the lock, and then jump off. Push its shadow sideways onto the lock with the lamp. If it hangs too high, stand on it for a moment.',
+    },
+    thread: {
+      name: 'By a silken thread',
+      hint: 'This time, silk hangs on the thread. It tears before the crate is high enough.',
+      tip: 'Jump onto the silk and let yourself fall when it tears. The crate stays as high as it is. Wait until the silk is whole again and jump onto it once more. Then the crate takes you to the door.',
+    },
+    light: {
+      name: 'Light-footed',
+      hint: 'The longer you stand on the crate, the higher the thorns rise.',
+      tip: 'First drag the lamp all the way to the right, and the crate comes towards you. Jump onto it and drag the lamp to the left at once. From the right edge, jump over the thorns while they are still down.',
+    },
+    gears: {
+      name: 'Small pull, big effect',
+      hint: 'The book hangs close to the wall, the crate far in front of it. Its shadow rises much faster than yours sinks.',
+      tip: 'Stay on the book until it is all the way down, and jump onto the ledge next to it. Drag the lamp to the right until you can reach the crate. It takes you down quickly, so drag the lamp to the left as soon as you jump.',
+    },
+    wings: {
+      name: 'Two wings',
+      hint: 'The book lifts the crate, and the crate has a second shadow in the mirror.',
+      tip: 'Let the book sink with you, and both shadows of the crate rise. Change to one of them and drag the lamp to the right, and it carries you to a spark. For the other spark, lift the crate once more and take the other shadow.',
+    },
+    pace: {
+      name: 'Between the weights',
+      hint: 'There is no fixed ledge here. A crate swings in the middle, and it does not sink with you.',
+      tip: 'Let the book sink with you and jump onto the swinging crate when it comes to you. When it swings to the right, jump onto the other crate and drag the lamp to the left. From its right edge, you can reach the door.',
+    },
+    chain: {
+      name: 'Crossed threads',
+      hint: 'Two threads, four shadows. Each one lifts the next but one.',
+      tip: 'The second shadow lifts the fourth, and that one takes you to the door. So only touch the first one briefly and stay on the second until it is far down. The third one takes you to the fourth. Drag the lamp to the left on the way.',
+    },
+    balance: {
+      name: 'In balance',
+      hint: 'The book lifts the crate and belongs on the lock. The silk lifts the thorns at the door.',
+      tip: 'Let the book sink with you all the way down and jump onto the ledge. From there, jump onto the silk and stay until it almost tears, and the thorns hang high enough. The crate takes you on to the door. Walk below the thorns and push the book onto the lock with the lamp.',
     },
   },
   changelog: {

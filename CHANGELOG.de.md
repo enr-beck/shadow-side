@@ -2,6 +2,13 @@
 
 Was sich für Spieler in Schattenseite ändert, die neueste Version zuerst. Das Spiel zeigt diese Datei unter „Was ist neu?“.
 
+## [0.1.15] - 2026-12-31 17:41 UTC - Akt 6
+
+### Neu
+
+- Akt 6 mit zehn neuen Szenen rund um Gegengewichte, von der ersten Seilrolle bis zum Gleichgewicht.
+- Gegengewichte: Zwei Gegenstände hängen am selben Faden. Stehst du auf dem Schatten des einen, sinkt er und hebt den anderen, und beide bleiben dort, wenn du gehst.
+
 ## [0.1.14] - 2026-12-31 17:28 UTC - Akt 5
 
 ### Neu

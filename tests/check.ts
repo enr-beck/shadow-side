@@ -1,6 +1,9 @@
 /* Checks rules and texts without a browser: npm test. */
 import assert from 'node:assert/strict';
+import { once } from 'node:events';
 import { readdirSync, readFileSync } from 'node:fs';
+import { availableParallelism } from 'node:os';
+import { Worker } from 'node:worker_threads';
 import { ADDRESS } from '../src/address.ts';
 import {
   entryHtml,
@@ -11,13 +14,11 @@ import {
   newer,
   parseChangelog,
 } from '../src/changelog.ts';
-import { ACTION, inputFor, readWay, WAYS } from '../src/prompter.ts';
 import { preferredLanguage } from '../src/i18n.ts';
 import { LANGUAGES } from '../src/lang/index.ts';
 import {
   begin,
   castBy,
-  HEIGHT,
   type Input,
   isOpen,
   isTorn,
@@ -25,13 +26,11 @@ import {
   shadowOf,
   type State,
   tick,
-  WIDTH,
 } from '../src/rules.ts';
 import { buildFinale, FINALE_RATE } from '../src/finale.ts';
 import { MUSIC, noteToHertz } from '../src/music.ts';
 import { hasReason, newEntries, reminder, TEXTS } from '../scripts/website-reminder.ts';
-import { ACT, type Plan, type SceneId, SCENES } from '../src/scenes.ts';
-import { solve } from './solver.ts';
+import { ACT, type Plan, SCENES } from '../src/scenes.ts';
 
 const root = new URL('../', import.meta.url);
 const read = (file: string) => readFileSync(new URL(file, root), 'utf8');
@@ -254,49 +253,50 @@ const read = (file: string) => readFileSync(new URL(file, root), 'utf8');
   assert.ok(near(beside.x, 125 + 55), 'next to the paint, the shadow still carries');
   const pricked = paint({ ...left, x: 80, y: 455, on: -1 }, 1);
   assert.equal(pricked.lost, 'thorns', 'prints of thorns are dangerous, too');
+
+  /* A crate and thorns on one thread. The crate is twice as fast as its thing, the thorns one and a half times. */
+  const weighted = readScene({
+    ...plan,
+    things: [
+      { kind: 'crate', shadow: [80, 330, 80, 20], scale: 2 },
+      { kind: 'thorns', shadow: [700, 300, 40, 20], scale: 1.5 },
+    ],
+    weights: [{ pair: [0, 1], rise: 10, sink: 20 }],
+    sparks: [],
+  });
+  const load = (state: State, steps: number, input: Partial<Input> = {}) => {
+    for (let i = 0; i < steps; i++)
+      state = tick(weighted, state, { walk: 0, jump: false, lampX: 480, lampY: 100, ...input });
+    return state;
+  };
+  const heights = (state: State) => weighted.things.map((thing) => castBy(thing, state).y);
+  const alone = load(begin(weighted), 60);
+  assert.deepEqual(heights(alone), [330, 300], 'without the figure, nothing moves');
+  const loaded = load({ ...alone, x: 100, y: 330, on: 1 }, 15);
+  assert.ok(near(loaded.y, 346) && near(heights(loaded)[0]!, 346), 'it sinks with the figure');
+  assert.ok(near(heights(loaded)[1]!, 288), 'the other one rises');
+  const lowest = load(loaded, 120);
+  assert.ok(near(lowest.y, 370) && near(heights(lowest)[1]!, 270), 'until the thread ends');
+  const alight = load(load(lowest, 1, { jump: true, walk: -1 }), 60, { walk: -1 });
+  assert.notEqual(alight.on, 1);
+  assert.deepEqual(heights(alight), heights(lowest), 'both stay there afterwards');
 }
 
 /* ---------- Scenes ---------- */
 {
   assert.equal(new Set(SCENES.map((s) => s.id)).size, SCENES.length);
   assert.equal(SCENES.length % ACT, 0, 'every act is complete');
-  for (const plan of SCENES as readonly Plan[]) {
-    const scene = readScene(plan);
-    const solution = solve(plan, true);
-    assert.ok(solution, `${plan.id}: cannot be solved`);
-    let state = begin(scene);
-    for (const { action } of solution)
-      for (let i = 0; i < ACTION && !state.solved; i++)
-        state = tick(scene, state, inputFor(action, state, i));
-    assert.ok(state.solved, `${plan.id}: the solution does not lead to the door`);
-    assert.equal(solve(plan, false), null, `${plan.id}: can be solved without the lamp`);
-    /* The mirror hangs at a side of the area, so the lamp never gets behind it */
-    const { mirror, area, things } = plan;
-    assert.ok(mirror === undefined || mirror <= area[0] || mirror >= area[2], plan.id);
-    assert.equal(
-      mirror !== undefined,
-      things.some((t) => t.mirrored),
-      plan.id,
-    );
-    /* The paint is on the stage */
-    const { paint } = plan;
-    if (paint) assert.ok(paint[0] + paint[2] <= WIDTH && paint[1] + paint[3] <= HEIGHT, plan.id);
-    /* The solver treats the star like one more spark */
-    assert.ok(plan.star, `${plan.id}: no star`);
-    assert.ok(!state.star, `${plan.id}: the star hangs on the usual way`);
-    const withStar = { ...plan, sparks: [...plan.sparks, plan.star] };
-    assert.ok(solve(withStar, true), `${plan.id}: the star cannot be reached`);
-    /* What the prompter shows: only the start, and the rest has to be possible from there */
-    let shown = begin(scene);
-    for (const action of readWay(WAYS[plan.id as SceneId]))
-      for (let i = 0; i < ACTION; i++) {
-        shown = tick(scene, shown, inputFor(action, shown, i));
-        assert.ok(!shown.lost && !shown.solved, `${plan.id}: the prompter goes too far`);
+  /* The longest part. Every core takes the next scene as soon as it is free. */
+  const waiting = SCENES.map(({ id }) => id);
+  await Promise.all(
+    Array.from({ length: Math.min(availableParallelism(), waiting.length) }, async () => {
+      for (let id = waiting.shift(); id; id = waiting.shift()) {
+        const worker = new Worker(new URL('./scene.ts', import.meta.url), { workerData: id });
+        /* Whatever a worker throws is thrown here, too */
+        await once(worker, 'exit');
       }
-    assert.ok(shown.on >= 0, `${plan.id}: the prompter stops in the air`);
-    assert.ok(!shown.star, `${plan.id}: the prompter gives the star away`);
-    assert.ok(solve(plan, true, shown), `${plan.id}: the prompter leads into a dead end`);
-  }
+    }),
+  );
 }
 
 /* ---------- Music ---------- */

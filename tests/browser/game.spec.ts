@@ -271,6 +271,34 @@ test('a shadow leaves a print on glowing paint, which fades', async ({ page }) =
   await expect(prints).toHaveCount(0);
 });
 
+test('counterweights sink under the figure and stay there without it', async ({ page }) => {
+  await open(page);
+  await openScene(page, 'weights');
+  const heights = () =>
+    page
+      .locator('#picture .cast')
+      .evaluateAll((casts) =>
+        casts.map((cast) =>
+          Number(/ (-?[\d.]+)\)/.exec(cast.getAttribute('transform') ?? '')?.[1]),
+        ),
+      );
+  await expect(page.locator('#picture .wheel')).toHaveCount(2);
+  await pass(page, 20);
+  expect(await heights()).toEqual([420, 420]);
+  await page.keyboard.down('d');
+  await until(page, 'at the edge', ({ x }) => x > 100);
+  await page.keyboard.press('Space');
+  await until(page, 'on the book', ({ x, y }) => x > 200 && y > 420);
+  await page.keyboard.up('d');
+  await pass(page, 30);
+  const [book, crate] = await heights();
+  expect(book).toBeGreaterThan(440);
+  expect(book! - 420).toBeCloseTo(420 - crate!, 1);
+  expect((await look(page)).y).toBeCloseTo(book!, 1);
+  await pass(page, 120);
+  expect(await heights()).toEqual([510, 330]);
+});
+
 test('after a fall, the figure is back at the start', async ({ page }) => {
   await open(page);
   await openScene(page, 'push');

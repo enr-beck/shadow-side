@@ -57,6 +57,16 @@ export const WAYS: Record<SceneId, string> = {
   errand: '>3 >^1 >3 .3 .l9 .3 .r7',
   attic: '>7 >^1 >3 .1 .d6',
   darkroom: '>5 >^1 >4 .1 .d6',
+  weights: '>1 >^1 >4 .13 >^1 >3 .r2',
+  ballast: '>3 >^1 >4 .8',
+  scales: '>2 >^1 >4 .6',
+  thread: '>3 >^1 >4 .12',
+  light: '.r2 >3 >^1 >5 >l1',
+  gears: '>2 >^1 >5 .10',
+  wings: '<^1 <3 .10',
+  pace: '>1 >^1 >4 .6',
+  chain: '>1 >^1 >4 .4',
+  balance: '>1 >^1 >4 .15 >^1 >3 .1',
 };
 
 /* Every action lasts this many steps */
