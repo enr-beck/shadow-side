@@ -91,7 +91,7 @@ export function partsOf({ things, sparks, mirror, paint, weights, candles, locks
   return (Object.keys(has) as Part[]).filter((part) => has[part]);
 }
 
-/* For example: “Pendulum, thorns and a lock. Works with 3 moves of the lamp and 4 jumps, never both at once.” */
+/* For example: “Pendulum, thorns and a lock. Works with 3 moves of the lamp and 4 jumps.” */
 export function hintFor(plan: Plan, way: readonly Action[], texts: Texts) {
   const { parts, hint } = texts.random;
   const names = partsOf(plan).map((part) =>

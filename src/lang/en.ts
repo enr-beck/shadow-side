@@ -41,8 +41,7 @@ const en: Texts = {
   random: {
     title: 'Random',
     about: (levels) => `${levels} levels`,
-    intro:
-      'Rolled scenes, a different one with every click. All of them have a calm way: you never have to jump and move the lamp at once.',
+    intro: 'Rolled scenes, a different one with every click.',
     levels: { easy: 'Easy', medium: 'Medium', tricky: 'Tricky', hard: 'Hard' },
     level: ([a, b], [c, d]) => `${a} to ${b} mechanics, ${c} to ${d} lamp moves`,
     scene: (level, n) => `${level} ${n}`,
@@ -60,7 +59,7 @@ const en: Texts = {
       twoLocks: 'two locks',
     },
     hint: (parts, moves, jumps) =>
-      `${parts}. It works with ${moves} moves of the lamp and ${jumps} jumps, never both at once.`,
+      `${parts}. It works with ${moves} moves of the lamp and ${jumps} jumps.`,
     tip: 'This is how a calm way begins:',
     lamp: (directions) => `Move the lamp ${directions}.`,
     then: 'and then',

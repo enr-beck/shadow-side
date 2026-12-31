@@ -14,6 +14,7 @@ import {
   newer,
   parseChangelog,
 } from '../src/changelog.ts';
+import { POSTERS } from '../src/posters.ts';
 import { decode, encode } from '../src/code.ts';
 import { preferredLanguage } from '../src/i18n.ts';
 import { LANGUAGES } from '../src/lang/index.ts';
@@ -429,6 +430,7 @@ const read = (file: string) => readFileSync(new URL(file, root), 'utf8');
     >;
     assert.equal(manifest.lang, k);
     assert.equal(texts.acts.length, SCENES.length / ACT, `${k}: every act has a topic`);
+    assert.equal(POSTERS.length, SCENES.length / ACT, 'every act has a picture');
     assert.equal(manifest.name, texts.title, `${k}: the app is called like the game`);
     /* Browsers resolve it against the domain, so all games on GitHub Pages would be the same app */
     assert.ok(!('id' in manifest), `${k}: the manifest must not have an id`);

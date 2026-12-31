@@ -11,6 +11,7 @@ import {
 import { prepareHero } from './hero.ts';
 import { chosenLanguage, fillLanguageMenu, language, texts, useLanguage } from './i18n.ts';
 import { arrange, buildPicture, calm, goldStar } from './picture.ts';
+import { die, drawPoster } from './posters.ts';
 import { startServiceWorker, version } from './pwa.ts';
 import {
   LEVEL_NAMES,
@@ -72,7 +73,9 @@ function groupButton({ name, about, done, stars, all, showsAll }: Group) {
   topic.textContent = about;
   const count = document.createElement('small');
   count.innerHTML = `<span>✓ ${done}${of}</span><span>${STAR}${stars}</span>`;
-  button.append(name, topic, count);
+  const text = document.createElement('div');
+  text.append(name, topic, count);
+  button.append(text);
   button.setAttribute(
     'aria-label',
     `${name}, ${about}: ${texts.start.progress(done, all)}, ${texts.start.stars(stars, all)}`,
@@ -92,6 +95,10 @@ function drawActs() {
       stars: scenes.filter(({ id }) => starred.includes(id)).length,
       all: ACT,
     });
+    const poster = document.createElement('div');
+    poster.className = 'poster';
+    drawPoster(poster, act);
+    button.prepend(poster);
     return { button, act };
   });
   const random = groupButton({
@@ -101,6 +108,7 @@ function drawActs() {
     stars: starredRandom().size,
     all: RANDOM.length,
   });
+  random.insertAdjacentHTML('afterbegin', die(5));
   const buttons = [...acts, { button: random, act: 'random' as const }];
   for (const { button, act } of buttons) {
     button.setAttribute('aria-pressed', String(act === shownAct));
@@ -127,7 +135,7 @@ function drawChosen() {
 function drawLevels() {
   const solved = solvedRandom();
   const starred = starredRandom();
-  const buttons = LEVEL_NAMES.map((level) => {
+  const buttons = LEVEL_NAMES.map((level, i) => {
     const scenes = scenesOf(level);
     const { parts, moves } = LEVELS[level];
     const button = groupButton({
@@ -138,6 +146,7 @@ function drawLevels() {
       all: scenes.length,
       showsAll: true,
     });
+    button.insertAdjacentHTML('afterbegin', die(i + 1));
     button.onclick = () => {
       const scene = pickScene(level);
       if (scene) startRandom(scene);

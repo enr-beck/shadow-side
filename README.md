@@ -44,6 +44,7 @@ Every push is checked, and every pull request also for whether the texts for the
 | `src/random.ts`, `src/stock.ts` | The random scenes with their levels, hints and tips, and their stock |
 | `src/code.ts` | A whole scene as a short code, for the stock |
 | `src/picture.ts`, `src/backdrop.ts` | The drawing of a scene, also for the small pictures, and the painted scenery behind it |
+| `src/posters.ts` | The small pictures on the buttons of the acts and levels |
 | `src/hero.ts`, `src/confetti.ts` | The small stage on the start screen, and the confetti |
 | `src/art/`, `src/fonts.css` | Tiles for valance, floor and paper, and the font |
 | `src/sound.ts`, `src/music.ts` | All sounds, calculated instead of recorded, and the piece of the music box as notes |
@@ -64,7 +65,7 @@ Every push is checked, and every pull request also for whether the texts for the
 | `planning/` | Goal and phases, backlog, known problems of the environment |
 | `planning/prototype/` | The first playable version, a single page in German, and the check of its levels |
 
-**Adding a scene:** add it in `src/scenes.ts` with one of the moods, and its name, hint and clearer tip in all files of `src/lang/`. The start of a way for the prompter goes into `src/prompter.ts`. An act always has as many scenes as `ACT` says, and its topic is in `acts` in all files of `src/lang/`. Hang its star in a place that is hard to reach and not on the usual way. `npm test` then reports if a scene or its star cannot be solved, if it can be solved without moving the lamp, or if the prompter leads nowhere. The solver reacts faster than people, so also play it yourself.
+**Adding a scene:** add it in `src/scenes.ts` with one of the moods, and its name, hint and clearer tip in all files of `src/lang/`. The start of a way for the prompter goes into `src/prompter.ts`. An act always has as many scenes as `ACT` says, its topic is in `acts` in all files of `src/lang/`, and the small picture on its button in `src/posters.ts`. Hang its star in a place that is hard to reach and not on the usual way. `npm test` then reports if a scene or its star cannot be solved, if it can be solved without moving the lamp, or if the prompter leads nowhere. The solver reacts faster than people, so also play it yourself.
 
 A thing with `swing` becomes a pendulum. The shadow is given for the middle of its swing.
 

@@ -6,6 +6,7 @@ Whoever has solved all acts has nothing left to play. Rolled scenes in several l
 
 - **Four levels:** easy, medium, tricky and hard, by the number of mechanics at once and of lamp moves
 - **Start screen:** a row of its own below the acts leads to the levels, and each level starts a random unsolved scene
+- **Buttons:** a small picture for every act, dice for the random scenes, and a raised edge for all buttons
 - **Codes:** a scene fits into one short line, which the workshop in the [backlog](backlog.md) could use for links
 
 Out of scope: rolling within the game, showing or entering codes, choosing a certain random scene, more scenes for the stock.

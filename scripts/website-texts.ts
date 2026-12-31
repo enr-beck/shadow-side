@@ -45,7 +45,7 @@ export const texts: Record<LanguageId, WebsiteTexts> = {
       },
       {
         title: 'Zufall in Stufen',
-        text: `Neben den Akten warten ${random} gewürfelte Szenen in ${levels} Stufen von leicht bis schwer. Welche als Nächstes kommt, entscheidet der Zufall. Jede davon geht, ohne dass du zugleich springen und die Lampe bewegen musst.`,
+        text: `Neben den Akten warten ${random} gewürfelte Szenen in ${levels} Stufen von leicht bis schwer. Welche als Nächstes kommt, entscheidet der Zufall.`,
       },
       {
         title: 'Ein richtiges Theater',
@@ -93,7 +93,7 @@ export const texts: Record<LanguageId, WebsiteTexts> = {
       },
       {
         title: 'Random scenes by level',
-        text: `Besides the acts, ${random} rolled scenes are waiting in ${levels} levels from easy to hard. Chance decides which one comes next. Each of them works without jumping and moving the lamp at once.`,
+        text: `Besides the acts, ${random} rolled scenes are waiting in ${levels} levels from easy to hard. Chance decides which one comes next.`,
       },
       {
         title: 'A real theatre',

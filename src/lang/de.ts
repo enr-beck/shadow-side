@@ -42,8 +42,7 @@ const de = {
   random: {
     title: 'Zufall',
     about: (levels: number) => `${levels} Stufen`,
-    intro:
-      'Gewürfelte Szenen, bei jedem Klick eine andere. In allen gibt es einen ruhigen Weg: Du musst nie zugleich springen und die Lampe bewegen.',
+    intro: 'Gewürfelte Szenen, bei jedem Klick eine andere.',
     levels: { easy: 'Leicht', medium: 'Mittel', tricky: 'Knifflig', hard: 'Schwer' },
     level: ([a, b]: readonly [number, number], [c, d]: readonly [number, number]) =>
       `${a} bis ${b} Mechaniken, ${c} bis ${d} Lampenzüge`,
@@ -62,7 +61,7 @@ const de = {
       twoLocks: 'zwei Schlösser',
     },
     hint: (parts: string, moves: number, jumps: number) =>
-      `${parts}. Es geht mit ${moves} Lampenzügen und ${jumps} Sprüngen, nie beides zugleich.`,
+      `${parts}. Es geht mit ${moves} Lampenzügen und ${jumps} Sprüngen.`,
     tip: 'So fängt ein ruhiger Weg an:',
     lamp: (directions: string) => `Zieh die Lampe ${directions}.`,
     then: 'und dann',
