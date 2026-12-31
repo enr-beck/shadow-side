@@ -4,6 +4,10 @@
 
 A platform game in a paper theatre. You can only stand on shadows. Move the lamp, and all shadows move the other way, so you build your path to the door with light. The German title is *Schattenseite*.
 
+**[Play it in your browser](https://shadow-side.softcapgames.com/)**, on a computer or a phone.
+
+The scenes are grouped into acts, and each act brings something new, such as locks, silk or pendulums. Every scene hides a golden star, and the prompter helps whoever gets stuck.
+
 It is available in English and German and starts in the preferred language of your browser. It can be installed as an app and then also runs without a network.
 
 ## Development
@@ -33,12 +37,13 @@ Every push is checked, and every pull request also for whether the texts for the
 |---|---|
 | `src/index.html`, `src/style.css` | The page and all colours, for light and dark |
 | `src/main.ts` | Start screen with the list of scenes, and entry point |
+| `src/view.ts` | Finds elements of the page and switches between its views |
 | `src/scenes.ts`, `src/rules.ts` | The scenes as data, and the rules in steps of 1/60 s |
 | `src/game.ts`, `src/stage.ts` | The game on the page with its time and all input, and the stage with its camera and markers |
 | `src/prompter.ts` | The start of a way through every scene, which the pale figure shows |
 | `src/picture.ts`, `src/backdrop.ts` | The drawing of a scene, also for the small pictures, and the painted scenery behind it |
 | `src/hero.ts`, `src/confetti.ts` | The small stage on the start screen, and the confetti |
-| `src/art/` | Tiles for valance, floor and paper |
+| `src/art/`, `src/fonts.css` | Tiles for valance, floor and paper, and the font |
 | `src/sound.ts`, `src/music.ts` | All sounds, calculated instead of recorded, and the piece of the music box as notes |
 | `src/finale.ts`, `src/finale-worker.ts` | The sound at the end of a scene and of an act, calculated in a worker |
 | `tests/solver.ts` | Searches for a way to the door, for `npm test` and the browser tests |
@@ -47,7 +52,7 @@ Every push is checked, and every pull request also for whether the texts for the
 | `src/changelog.ts`, `src/whats-new.ts` | Reads the changelog, and shows it under “What’s new?” |
 | `src/pwa.ts`, `src/service-worker.ts` | Installable app, offline copy and notice about new versions |
 | `src/address.ts` | Address of the game, imprint and privacy notice |
-| `src/move/`, `src/transfer.ts` | What the old address shows, and how the progress gets to the new one |
+| `src/move/`, `src/transfer.ts`, `src/arrival.ts` | What the old address shows, and how the progress gets to the new one and is taken over there |
 | `public/softcap-splash.js` | The intro of Soft Cap Games, an unchanged copy from [soft-cap-brand](https://github.com/enr-beck/soft-cap-brand) |
 | `scripts/website.ts`, `scripts/website-texts.ts` | Pictures and texts for the page about the game on softcapgames.com |
 | `scripts/website-reminder.ts` | Reminds of these texts when a pull request adds something to the changelog |
@@ -73,7 +78,7 @@ Along with the game, CI publishes `website/`: texts, pictures and highlights for
 gh api -X POST repos/enr-beck/shadow-side/pages -f build_type=workflow
 ```
 
-From the next push to `main` on, the game is at <https://enr-beck.github.io/shadow-side/>. A private repository needs a paid plan for this.
+From the next push to `main` on, <https://enr-beck.github.io/shadow-side/> shows the game, or with `MOVED` the way to the new address, see below. A private repository needs a paid plan for this.
 
 **Own server:** the game runs at <https://shadow-side.softcapgames.com/>, behind the Caddy of [quadrant-reign](https://github.com/enr-beck/quadrant-reign). With `MOVED`, the old address <https://enr-beck.github.io/shadow-side/> forwards browsers there and takes the progress along. The installed app of the old address explains the move instead. Setting it up, once:
 
