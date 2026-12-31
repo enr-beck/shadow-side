@@ -6,7 +6,7 @@ A platform game in a paper theatre. You can only stand on shadows. Move the lamp
 
 **[Play it in your browser](https://shadow-side.softcapgames.com/)**, on a computer or a phone.
 
-The scenes are grouped into acts, and each act brings something new, such as locks, silk, pendulums, a mirror, glowing paint, counterweights or candles. Every scene hides a golden star, and the prompter helps whoever gets stuck.
+The scenes are grouped into acts, and each act brings something new, such as locks, silk, pendulums, a mirror, glowing paint, counterweights, candles or sliding scenery. Every scene hides a golden star, and the prompter helps whoever gets stuck.
 
 It is available in English and German and starts in the preferred language of your browser. It can be installed as an app and then also runs without a network.
 
@@ -72,6 +72,8 @@ A scene with `paint` has glowing paint on that part of the wall. When the lamp m
 Two things in `weights` hang on one thread. While the figure stands on the shadow of one of them, it sinks and the other one rises, within the limits given there. Counterweights make the search of the solver longer, so give such scenes a flat area for the lamp.
 
 `candles` light round spots of the wall. There, shadows of things do not carry and thorns do no harm, while ledges stay. `npm test` checks that nobody has to jump and move the lamp at once in such a scene.
+
+`plates` lie on ledges, and every step on one sends its things along their `rail` between the wall and the lamp, which changes the size, speed and place of their shadows. Things on a rail cannot swing or hang on a thread with a counterweight. Here, too, nobody has to jump and move the lamp at once.
 
 **Adding a language:** copy `src/lang/en.ts`, translate it, add a manifest in `public`, and add the language in `src/lang/index.ts`. The type check and `npm test` report anything missing. “What’s new?” then shows the English changelog.
 

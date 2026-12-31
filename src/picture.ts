@@ -13,8 +13,10 @@ import {
   inMirror,
   isDark,
   isOpen,
+  isPressed,
   isTorn,
   KEEP,
+  PLATE,
   PRINTS,
   type Scene,
   shadowOf,
@@ -133,6 +135,52 @@ const strings = ({ kind }: Thing, { y, w, h, thread }: Hanging, aside = 0) => {
   return [w * 0.2, w * 0.8].map((x) => `M${x - aside} ${-y}L${x} ${end}`).join('');
 };
 
+/* A sign on every plate, and the same one on the trolleys of all things that it moves */
+const SIGNS = [
+  '<circle class="sign-a" r="5"/>',
+  '<path class="sign-b" d="M0-6L6 5H-6z"/>',
+  '<path class="sign-c" d="M-4.5-4.5h9v9h-9z"/>',
+];
+/* The rail in perspective: its far end is high up and narrow, its near end lower and wide. depth: from 0 at the
+   wall to 1 at the lamp */
+const RAIL = { top: 10, way: 46 };
+const railAt = ({ w }: Box, depth: number) => ({
+  y: RAIL.top + RAIL.way * depth,
+  half: (w / 2) * (0.6 + 0.6 * depth),
+});
+/* How close to the lamp a thing on a rail is */
+function depthOf(first: Hanging, scale: number) {
+  const [low, high] = [
+    Math.min(first.scale, first.rail ?? 0),
+    Math.max(first.scale, first.rail ?? 0),
+  ];
+  return (scale - low) / (high - low);
+}
+/* What is closer to the lamp is closer to the audience too, so it looks a little larger. Only for the eye. */
+function looks(hanging: Hanging, depth: number): Box {
+  const size = 0.8 + 0.4 * depth;
+  const { x, y, w, h } = hanging;
+  return { x: x + (w * (1 - size)) / 2, y: y + (h * (1 - size)) / 2, w: w * size, h: h * size };
+}
+function rail(hanging: Hanging) {
+  const [far, near] = [railAt(hanging, 0), railAt(hanging, 1)];
+  const middle = hanging.x + hanging.w / 2;
+  const sleepers = [0.12, 0.37, 0.62, 0.87].map((depth) => {
+    const { y, half } = railAt(hanging, depth);
+    return `M${-half} ${y}H${half}`;
+  });
+  return `<g class="rail" transform="translate(${middle} 0)"><path class="sleepers" d="${sleepers.join('')}"/>
+    <path d="M${-far.half} ${far.y}L${-near.half} ${near.y}M${far.half} ${far.y}L${near.half} ${near.y}"/></g>`;
+}
+const trolley = ({ plates = [] }: Plan, { of }: Hanging) => {
+  const signs = SIGNS.filter((_, i) => plates[i]?.moves.includes(of));
+  return `<g class="trolley"><path class="bar"/>${signs.map((sign, i) => `<g transform="translate(${(i - (signs.length - 1) / 2) * 17} 0)"><circle class="badge" r="9"/>${sign}</g>`).join('')}</g>`;
+};
+const plate = ([x, y]: readonly [number, number], i: number) =>
+  `<g class="plate" transform="translate(${x} ${y})"><path class="base" d="M${-PLATE - 4} 0h${2 * PLATE + 8}v5h${-2 * PLATE - 8}z"/>
+    <path class="top" d="M${-PLATE} 0l4-7h${2 * PLATE - 8}l4 7z"/>
+    <g transform="translate(0 15)"><circle class="badge" r="9"/>${SIGNS[i]}</g></g>`;
+
 function thing(t: Thing, hanging: Hanging) {
   const { kind } = t;
   const { x, y, w, h } = hanging;
@@ -154,7 +202,7 @@ function thing(t: Thing, hanging: Hanging) {
       rect('crate', { x: 0, y: 0, w, h }, 2) +
       `<path class="boards" d="M2 2H${w - 2}V${h - 2}H2zL${w - 2} ${h - 2}"/>`,
   };
-  return `<g class="thing" transform="translate(${x} ${y})"><path class="string" d="${strings(t, hanging)}"/>${under}${shapes[kind]}</g>`;
+  return `<g class="thing" transform="translate(${x} ${y})"><path class="string" d="${hanging.rail === null ? strings(t, hanging) : ''}"/>${under}${shapes[kind]}</g>`;
 }
 
 /* Around its top left corner, because only its position changes: its size does
@@ -225,6 +273,8 @@ export interface Picture {
   things: Element[];
   strings: Element[];
   wheels: Element[];
+  trolleys: Element[];
+  plates: Element[];
   casts: Element[];
   beams: Element[];
   prints: Element[];
@@ -302,6 +352,11 @@ export function buildPicture(place: Element, scene: Scene, key: string, extra = 
       .join('')}
     ${plan.mirror === undefined ? '' : mirrorAt(plan.mirror, top, bottom)}
     ${pulleys(scene)}
+    ${things
+      .filter((t) => t.rail !== null && t.mirror === null)
+      .map((t) => rail(t) + trolley(plan, t))
+      .join('')}
+    ${(plan.plates ?? []).map(({ at }, i) => plate(at, i)).join('')}
     ${casts
       .filter(({ hanging }) => hanging.mirror === null)
       .map(({ t, hanging }) => thing(t, hanging))
@@ -326,6 +381,8 @@ export function buildPicture(place: Element, scene: Scene, key: string, extra = 
     things: all('.thing'),
     strings: all('.thing .string'),
     wheels: all('.wheel'),
+    trolleys: all('.trolley'),
+    plates: all('.plate'),
     casts: all('.cast'),
     beams: all('.beam'),
     prints: all('.print'),
@@ -344,6 +401,12 @@ export function buildPicture(place: Element, scene: Scene, key: string, extra = 
 
 const move = (element: Element | null | undefined, x: number, y: number) =>
   element?.setAttribute('transform', `translate(${x.toFixed(2)} ${y.toFixed(2)})`);
+
+const resize = (element: Element | undefined, { x, y }: Box, size: number) =>
+  element?.setAttribute(
+    'transform',
+    `translate(${x.toFixed(2)} ${y.toFixed(2)}) scale(${size.toFixed(4)})`,
+  );
 
 /* The outline of a thing and its shadow together: the convex hull of all their corners */
 function outline(a: Box, b: Box) {
@@ -387,6 +450,26 @@ const silkStrength = (since: number) => (since > SILK ? 0 : 0.8 - (since / SILK)
 /* A print fades until it is gone, so everybody sees how much time is left. */
 const printStrength = (age: number) => 1 - 0.75 * Math.min(1, age / KEEP);
 
+/* A thing on a rail, which changes its size and that of its shadow. For the shadow from the lamp in the mirror,
+   thing and trolley are missing. */
+function slide(
+  hanging: Hanging,
+  scale: number,
+  cast: Box,
+  parts: Record<'thing' | 'cast' | 'beam' | 'trolley', Element | undefined>,
+) {
+  const depth = depthOf(hanging, scale);
+  const seen = looks(hanging, depth);
+  resize(parts.cast, cast, scale / hanging.scale);
+  resize(parts.thing, seen, seen.w / hanging.w);
+  parts.beam?.setAttribute('d', outline(seen, cast));
+  const { y, half } = railAt(hanging, depth);
+  move(parts.trolley, hanging.x + hanging.w / 2, y);
+  const down = seen.y - y + (hanging.deadly ? seen.h / 2 : 0);
+  const strings = [-1, 1].map((side) => `M${side * half * 0.7} 0L${side * seen.w * 0.3} ${down}`);
+  parts.trolley?.querySelector('.bar')?.setAttribute('d', `M${-half} 0H${half}${strings.join('')}`);
+}
+
 /* Puts everything where it belongs */
 export function arrange(parts: Picture, scene: Scene, state: State, pose: Pose) {
   const { lampX, lampY } = state;
@@ -395,6 +478,7 @@ export function arrange(parts: Picture, scene: Scene, state: State, pose: Pose) 
   move(parts.halo, lampX, lampY);
   move(parts.lamp, lampX, lampY);
   if (scene.plan.mirror !== undefined) move(parts.twin, inMirror(scene.plan.mirror, lampX), lampY);
+  let trolleys = 0;
   scene.things.forEach((hanging, i) => {
     const cast = castBy(hanging, state);
     const now = hangsAt(hanging, state);
@@ -404,6 +488,15 @@ export function arrange(parts: Picture, scene: Scene, state: State, pose: Pose) 
     if ((hanging.swing || hanging.thread) && t && hanging.mirror === null) {
       move(parts.things[i], now.x, now.y);
       parts.strings[i]?.setAttribute('d', strings(t, now, now.x - hanging.x));
+    }
+    if (hanging.rail !== null) {
+      const trolley = hanging.mirror === null ? parts.trolleys[trolleys++] : undefined;
+      slide(hanging, now.scale, cast, {
+        thing: parts.things[i],
+        cast: parts.casts[i],
+        beam: parts.beams[i],
+        trolley,
+      });
     }
     if (!hanging.silk) return;
     const strength = String(silkStrength(state.touched[i] ?? 0));
@@ -425,6 +518,9 @@ export function arrange(parts: Picture, scene: Scene, state: State, pose: Pose) 
     for (const wheel of parts.wheels.slice(2 * i, 2 * i + 2))
       wheel.setAttribute('transform', `rotate(${angle.toFixed(1)})`);
   });
+  scene.plan.plates?.forEach(({ at }, i) =>
+    parts.plates[i]?.classList.toggle('pressed', isPressed(scene, state, at)),
+  );
   scene.plan.locks?.forEach((lock, i) =>
     parts.locks[i]?.classList.toggle('dark', isDark(scene, state, lock)),
   );

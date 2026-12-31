@@ -21,6 +21,8 @@ export interface Thing {
   shadow: Rect;
   /* How much larger than the thing its shadow is. The further from the wall, the larger and faster. */
   scale: number;
+  /* Runs on a rail between the lamp and the wall. This is the scale at its other end. */
+  rail?: number;
   /* Swings on its strings. The lamp moves the whole swing. */
   swing?: Swing;
   /* The lamp in the mirror gives it a second shadow */
@@ -54,6 +56,9 @@ export interface Plan {
   /* Candles at the wall: middle and radius of their light. In it, no shadow of a thing carries, and no thorns
      are dangerous. The ledges stay. */
   candles?: readonly (readonly [x: number, y: number, radius: number])[];
+  /* Plates on the ledges: middle, height, and the numbers of the things that every step on it sends to the
+     other end of their rails */
+  plates?: readonly { at: Point; moves: readonly number[] }[];
   /* Left foot of the figure */
   start: Point;
   /* Middle of the threshold */
@@ -1356,7 +1361,7 @@ export const SCENES = [
       [380, 430, 34],
       [600, 430, 34],
     ],
-    star: [330, 270],
+    star: [330, 288],
   },
   {
     /* The thorns are too high to jump over. Only in the light is there a way through. */
@@ -1514,6 +1519,224 @@ export const SCENES = [
       [812, 190, 66],
     ],
     star: [60, 140],
+  },
+  {
+    /* Far from the lamp, the crate is short, slow and out of reach. Close to it, its shadow is a bridge. */
+    id: 'rails',
+    mood: 'evening',
+    lamp: [500, 100],
+    area: [400, 80, 600, 150],
+    ledges: [
+      [20, 440, 180, 24],
+      [790, 440, 150, 24],
+    ],
+    start: [40, 440],
+    door: [880, 440],
+    things: [{ kind: 'crate', shadow: [422, 270, 104, 26], scale: 1.3, rail: 2.6 }],
+    plates: [{ at: [130, 440], moves: [0] }],
+    sparks: [],
+    star: [474, 150],
+  },
+  {
+    /* The lamp hangs at the height of the floor, so shadows grow upwards. Only the small thorns can be jumped over. */
+    id: 'footlights',
+    mood: 'forest',
+    lamp: [270, 420],
+    area: [250, 404, 350, 422],
+    ledges: [
+      [20, 430, 420, 24],
+      [850, 430, 90, 24],
+    ],
+    start: [30, 430],
+    door: [900, 430],
+    things: [
+      { kind: 'thorns', shadow: [327, 285, 66, 150], scale: 3, rail: 1.1 },
+      { kind: 'book', shadow: [625, 430, 110, 28], scale: 2 },
+    ],
+    plates: [{ at: [100, 430], moves: [0] }],
+    sparks: [],
+    star: [590, 280],
+  },
+  {
+    /* The crate has to be large to get to the middle, and small and high to get up to the door. The second plate
+       also makes the thorns small enough to jump over. */
+    id: 'sizes',
+    mood: 'night',
+    lamp: [640, 110],
+    area: [640, 105, 740, 170],
+    ledges: [
+      [20, 440, 135, 24],
+      [345, 350, 125, 20],
+      [630, 180, 310, 24],
+    ],
+    start: [40, 440],
+    door: [905, 180],
+    things: [
+      { kind: 'crate', shadow: [484, 260, 112, 26], scale: 1.25, rail: 2.4 },
+      { kind: 'thorns', shadow: [773, 106, 114, 144], scale: 2.2, rail: 1.1 },
+    ],
+    plates: [
+      { at: [100, 440], moves: [0] },
+      { at: [415, 350], moves: [0, 1] },
+    ],
+    sparks: [],
+    star: [250, 215],
+  },
+  {
+    /* Only the second plate helps. The first one also takes the crate away, so it has to be jumped over. */
+    id: 'skip',
+    mood: 'morning',
+    lamp: [500, 100],
+    area: [440, 90, 560, 110],
+    ledges: [
+      [20, 430, 260, 24],
+      [840, 430, 100, 24],
+    ],
+    start: [30, 430],
+    door: [905, 430],
+    things: [
+      { kind: 'crate', shadow: [452, 430, 216, 40], scale: 2.4, rail: 1.3 },
+      { kind: 'thorns', shadow: [766, 172, 60, 252], scale: 2.4, rail: 1.2 },
+    ],
+    plates: [
+      { at: [130, 430], moves: [0, 1] },
+      { at: [230, 430], moves: [1] },
+    ],
+    sparks: [],
+    star: [480, 275],
+  },
+  {
+    /* One plate moves both, so there is always only one bridge. */
+    id: 'swap',
+    mood: 'evening',
+    lamp: [420, 100],
+    area: [420, 90, 540, 110],
+    ledges: [
+      [20, 430, 150, 24],
+      [400, 430, 130, 24],
+      [800, 430, 140, 24],
+    ],
+    start: [40, 430],
+    door: [890, 430],
+    things: [
+      { kind: 'book', shadow: [374, 446, 110, 30], scale: 2.2, rail: 1.25 },
+      { kind: 'crate', shadow: [525, 294, 62, 18], scale: 1.25, rail: 2.2 },
+    ],
+    plates: [{ at: [465, 430], moves: [0, 1] }],
+    sparks: [],
+    star: [430, 190],
+  },
+  {
+    /* The small crate is the way across, but only the large one covers both locks. */
+    id: 'cover',
+    mood: 'night',
+    lamp: [600, 100],
+    area: [300, 90, 600, 120],
+    ledges: [
+      [20, 370, 210, 24],
+      [650, 290, 290, 24],
+    ],
+    start: [50, 370],
+    door: [890, 290],
+    things: [{ kind: 'crate', shadow: [330, 295, 104, 26], scale: 1.3, rail: 2.5 }],
+    plates: [{ at: [730, 290], moves: [0] }],
+    sparks: [],
+    locks: [
+      [365, 495],
+      [495, 495],
+    ],
+    star: [270, 165],
+  },
+  {
+    /* Both cloths are too high at first. No time to move the lamp on them, so it has to be right before. */
+    id: 'sails',
+    mood: 'forest',
+    lamp: [560, 100],
+    area: [400, 90, 560, 110],
+    ledges: [
+      [20, 430, 170, 24],
+      [720, 430, 220, 24],
+    ],
+    start: [40, 430],
+    door: [890, 430],
+    things: [
+      { kind: 'silk', shadow: [370, 298, 96, 14], scale: 1.2, rail: 2 },
+      { kind: 'silk', shadow: [458, 252, 84, 12], scale: 1.2, rail: 2.6 },
+    ],
+    plates: [{ at: [120, 430], moves: [0, 1] }],
+    sparks: [],
+    star: [420, 170],
+  },
+  {
+    /* Only the small thorns fit into the light, and only the large book reaches across. */
+    id: 'fit',
+    mood: 'night',
+    lamp: [352, 100],
+    area: [308, 95, 352, 105],
+    ledges: [
+      [20, 430, 420, 24],
+      [800, 430, 140, 24],
+    ],
+    start: [30, 430],
+    door: [890, 430],
+    things: [
+      { kind: 'thorns', shadow: [187, 316, 198, 492], scale: 3, rail: 1.4 },
+      { kind: 'book', shadow: [413, 247, 50, 14], scale: 1.25, rail: 2.8 },
+    ],
+    plates: [{ at: [90, 430], moves: [0, 1] }],
+    sparks: [],
+    candles: [[330, 372, 75]],
+    star: [330, 288],
+  },
+  {
+    /* Large for the sparks at the sides, small for the way up to the door */
+    id: 'twofold',
+    mood: 'morning',
+    mirror: 480,
+    lamp: [500, 100],
+    area: [480, 84, 700, 104],
+    ledges: [
+      [390, 440, 180, 24],
+      [620, 365, 80, 20],
+      [430, 205, 100, 20],
+    ],
+    start: [400, 440],
+    door: [480, 205],
+    things: [
+      { kind: 'crate', shadow: [425, 292, 100, 26], scale: 1.25, rail: 2.2, mirrored: true },
+    ],
+    plates: [{ at: [480, 440], moves: [0] }],
+    sparks: [
+      [170, 330],
+      [790, 330],
+    ],
+    star: [700, 190],
+  },
+  {
+    /* The crate is needed large, small and large again. */
+    id: 'transformation',
+    mood: 'evening',
+    lamp: [640, 110],
+    area: [640, 105, 740, 170],
+    ledges: [
+      [20, 440, 135, 24],
+      [345, 350, 125, 20],
+      [630, 180, 310, 24],
+    ],
+    start: [40, 440],
+    door: [905, 180],
+    things: [
+      { kind: 'crate', shadow: [484, 260, 112, 26], scale: 1.25, rail: 2.4 },
+      { kind: 'thorns', shadow: [813, 106, 114, 144], scale: 2.2, rail: 1.1 },
+    ],
+    plates: [
+      { at: [100, 440], moves: [0] },
+      { at: [415, 350], moves: [0, 1] },
+      { at: [670, 180], moves: [0] },
+    ],
+    sparks: [[250, 215]],
+    locks: [[250, 425]],
+    star: [60, 240],
   },
 ] as const satisfies readonly Plan[];
 

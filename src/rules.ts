@@ -27,6 +27,11 @@ const MEND = 1.5;
 /* How fast a thing on a thread with a counterweight sinks under the figure. Its shadow is faster. */
 const SINK = 32;
 
+/* A thing takes this many seconds from one end of its rail to the other */
+const SLIDE = 1.3;
+/* Half the width of a plate */
+export const PLATE = 22;
+
 /* When the lamp moves on after resting this long, all shadows leave a print on the glowing paint. The print
    stays for KEEP seconds. */
 const REST = 0.3;
@@ -47,6 +52,8 @@ export interface Hanging extends Box {
   scale: number;
   deadly: boolean;
   silk: boolean;
+  /* The scale at the other end of its rail */
+  rail: number | null;
   /* Here, the way is that of the thing itself */
   swing: Required<Swing> | null;
   /* The number of the thing in the plan */
@@ -85,6 +92,8 @@ export interface State {
   /* For every thread with counterweights: how far its first thing has sunk since the start. The other one has
      risen as far. */
   sunk: readonly number[];
+  /* For every thing in the plan: where it is on its rail, from 0 at the start to 1, and to which end it goes */
+  slides: readonly { at: number; to: 0 | 1 }[];
   /* Collected sparks, one bit each */
   sparks: number;
   /* Whether the star is collected. It only counts once the scene is solved. */
@@ -119,19 +128,22 @@ export function readScene(plan: Plan): Scene {
     const of = (plan.weights ?? []).findIndex(({ pair }) => pair.includes(thing));
     return of < 0 ? null : { of, way: plan.weights?.[of]?.pair[0] === thing ? 1 : -1 };
   };
-  const things = plan.things.map(({ kind, shadow: [x, y, w, h], scale, swing }, of): Hanging => ({
-    x: (x + lampX * (scale - 1)) / scale,
-    y: (y + lampY * (scale - 1)) / scale,
-    w: w / scale,
-    h: h / scale,
-    scale,
-    deadly: kind === 'thorns',
-    silk: kind === 'silk',
-    swing: swing ? { passed: 0, ...swing, way: swing.way / scale } : null,
-    of,
-    mirror: null,
-    thread: threadOf(of),
-  }));
+  const things = plan.things.map(
+    ({ kind, shadow: [x, y, w, h], scale, swing, rail }, of): Hanging => ({
+      x: (x + lampX * (scale - 1)) / scale,
+      y: (y + lampY * (scale - 1)) / scale,
+      w: w / scale,
+      h: h / scale,
+      scale,
+      deadly: kind === 'thorns',
+      silk: kind === 'silk',
+      rail: rail ?? null,
+      swing: swing ? { passed: 0, ...swing, way: swing.way / scale } : null,
+      of,
+      mirror: null,
+      thread: threadOf(of),
+    }),
+  );
   const { mirror } = plan;
   const seen =
     mirror === undefined
@@ -150,6 +162,7 @@ export const begin = ({ plan, things }: Scene): State => ({
   lampY: plan.lamp[1],
   time: 0,
   sunk: (plan.weights ?? []).map(() => 0),
+  slides: plan.things.map(() => ({ at: 0, to: 0 })),
   sparks: 0,
   star: false,
   touched: things.map(() => 0),
@@ -163,8 +176,13 @@ export const begin = ({ plan, things }: Scene): State => ({
 
 /* Where a thing hangs right now. The strings of a pendulum are fixed at the top of the stage, so at both ends of the
    swing it hangs a little higher. It stays upright, so its shadow is still a rectangle. */
-export function hangsAt(thing: Hanging, { time, sunk }: State): Hanging {
-  const { x, y, swing, thread } = thing;
+export function hangsAt(thing: Hanging, { time, sunk, slides }: State): Hanging {
+  const { x, y, swing, thread, rail, scale, of } = thing;
+  if (rail !== null) {
+    const at = slides[of]?.at ?? 0;
+    /* Starts and stops gently */
+    return { ...thing, scale: scale + (rail - scale) * at * at * (3 - 2 * at) };
+  }
   if (thread) return { ...thing, y: y + thread.way * (sunk[thread.of] ?? 0) };
   if (!swing) return thing;
   const aside = swing.way * Math.sin(2 * Math.PI * (time / swing.seconds + swing.passed));
@@ -289,6 +307,13 @@ function isLit(candles: Plan['candles'], { x, y, w, h }: Box) {
   return true;
 }
 
+/* Whether the figure stands on a plate */
+export const isPressed = ({ ledges }: Scene, { on, x, y }: State, [plateX, plateY]: Point) =>
+  on >= 0 &&
+  on < ledges.length &&
+  Math.abs(y - plateY) < 1 &&
+  Math.abs(x + FIGURE_WIDTH / 2 - plateX) < PLATE;
+
 /* One step of STEP seconds */
 export function tick(scene: Scene, before: State, input: Input): State {
   const { plan, ledges, things } = scene;
@@ -301,6 +326,11 @@ export function tick(scene: Scene, before: State, input: Input): State {
   const [left, top, right, bottom] = plan.area;
   next.lampX = clamp(before.lampX + lampWayX * part, left, right);
   next.lampY = clamp(before.lampY + lampWayY * part, top, bottom);
+  if (plan.plates)
+    next.slides = before.slides.map(({ at, to }) => ({
+      at: clamp(at + (to ? 1 : -1) * (STEP / SLIDE), 0, 1),
+      to,
+    }));
   const load = things[before.on - ledges.length];
   if (load?.thread) {
     const { of, way } = load.thread;
@@ -345,7 +375,9 @@ export function tick(scene: Scene, before: State, input: Input): State {
   const wasOn = old[standing];
   const ground = torn(standing) ? undefined : now[standing];
   if (wasOn && ground) {
-    next.x += ground.x - wasOn.x;
+    /* While a shadow grows or shrinks, the figure stays above the same part of it */
+    const middle = before.x + FIGURE_WIDTH / 2 - wasOn.x;
+    next.x += ground.x - wasOn.x + (wasOn.w ? middle * (ground.w / wasOn.w - 1) : 0);
     next.y = ground.y;
   }
   next.x = clamp(next.x + input.walk * WALK * STEP, 0, WIDTH - FIGURE_WIDTH);
@@ -398,6 +430,12 @@ export function tick(scene: Scene, before: State, input: Input): State {
   }
 
   if (next.on >= 0) next.last = next.on;
+  /* Only the step onto a plate counts, not standing on it */
+  for (const { at, moves } of plan.plates ?? [])
+    if (isPressed(scene, next, at) && !isPressed(scene, before, at))
+      next.slides = next.slides.map((slide, i) =>
+        moves.includes(i) ? { at: slide.at, to: slide.to ? 0 : 1 } : slide,
+      );
 
   /* Thorns and door are a little smaller than they look, sparks a little larger */
   const inThorns = now.some((shadow, i) => {

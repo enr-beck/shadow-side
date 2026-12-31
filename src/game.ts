@@ -9,6 +9,7 @@ import {
   hasSpark,
   type Input,
   isDark,
+  isPressed,
   isTorn,
   LAMP_SPEED,
   readScene,
@@ -221,6 +222,12 @@ function listen(before: State) {
   if (before.on < 0 && state.on >= 0 && before.speed > SOFT) play('land');
   if (state.sparks !== before.sparks) play('spark');
   if (state.star && !before.star) play('star');
+  if (
+    scene.plan.plates?.some(
+      ({ at }) => isPressed(scene, state, at) && !isPressed(scene, before, at),
+    )
+  )
+    play('lock');
   if (scene.things.some((_, i) => isTorn(state, i) && !isTorn(before, i))) play('tear');
   for (const lock of scene.plan.locks ?? []) {
     const dark = isDark(scene, state, lock);

@@ -823,6 +823,46 @@ body:has(#game:not([hidden], .solved)) #update {
     transform: scale(1.02, 1.08) skewX(4deg);
   }
 }
+.rail path {
+  fill: none;
+  stroke: var(--string);
+  stroke-width: 3;
+}
+.rail .sleepers {
+  stroke-width: 2;
+  opacity: 0.45;
+}
+.trolley .bar {
+  fill: none;
+  stroke: var(--string);
+  stroke-width: 2.5;
+}
+.badge {
+  fill: var(--paper);
+  stroke: var(--figure);
+  stroke-width: 1.5;
+}
+.sign-a {
+  fill: var(--teal);
+}
+.sign-b {
+  fill: var(--red);
+}
+.sign-c {
+  fill: var(--crate-edge);
+}
+.plate .base {
+  fill: var(--figure);
+}
+.plate .top {
+  fill: var(--gold);
+  stroke: var(--figure);
+  stroke-width: 1.5;
+  transition: transform 0.1s;
+}
+.plate.pressed .top {
+  transform: scaleY(0.3);
+}
 .twin {
   opacity: 0.45;
 }

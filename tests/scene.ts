@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { workerData } from 'node:worker_threads';
 import { ACTION, inputFor, readWay, WAYS } from '../src/prompter.ts';
-import { begin, HEIGHT, readScene, tick, WIDTH } from '../src/rules.ts';
+import { begin, HEIGHT, isPressed, PLATE, readScene, tick, WIDTH } from '../src/rules.ts';
 import { type Plan, type SceneId, SCENES } from '../src/scenes.ts';
 import { solve } from './solver.ts';
 
@@ -50,6 +50,42 @@ if (plan.candles) {
   for (const [x, y] of plan.locks ?? [])
     for (const [cx, cy, radius] of candles)
       assert.ok(Math.hypot(x - cx, y - cy) > radius, `${plan.id}: a candle lights a lock`);
+}
+/* The same goes for plates. They lie on ledges and move things on rails, and the figure does not start on one. */
+const { plates } = plan;
+assert.equal(
+  plates !== undefined,
+  things.some((t) => t.rail),
+  plan.id,
+);
+if (plates) {
+  assert.ok(
+    solve(plan, true, { calm: true }),
+    `${plan.id}: only for those who do two things at once`,
+  );
+  assert.equal(
+    solve({ ...plan, plates: [] }, true, { calm: true }),
+    null,
+    `${plan.id}: the plates make no difference`,
+  );
+  for (const { at, moves } of plates) {
+    const [x, y] = at;
+    assert.ok(
+      plan.ledges.some(([left, top, w]) => top === y && x - PLATE >= left && x + PLATE <= left + w),
+      `${plan.id}: a plate in the air`,
+    );
+    assert.ok(moves.length && moves.every((i) => things[i]?.rail), `${plan.id}: moves nothing`);
+    assert.ok(!isPressed(scene, begin(scene), at), `${plan.id}: starts on a plate`);
+  }
+  things.forEach(({ rail, scale, swing }, i) => {
+    if (!rail) return;
+    assert.ok(rail > 1 && rail !== scale && !swing, `${plan.id}: thing ${i}`);
+    assert.ok(!plan.weights?.some(({ pair }) => pair.includes(i)), `${plan.id}: thing ${i}`);
+    assert.ok(
+      plates.some(({ moves }) => moves.includes(i)),
+      `${plan.id}: nothing moves thing ${i}`,
+    );
+  });
 }
 /* The solver treats the star like one more spark */
 assert.ok(plan.star, `${plan.id}: no star`);
