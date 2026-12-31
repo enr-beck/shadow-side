@@ -265,10 +265,11 @@ export function tick(scene: Scene, before: State, input: Input): State {
   const firstPrint = ledges.length + things.length;
 
   /* All shadows before and after this step. Prints stand still. */
+  const prints = next.prints.map((print) => print ?? NOWHERE);
   const shadows = (state: State): Box[] => [
     ...ledges,
     ...things.map((thing) => castBy(thing, state)),
-    ...next.prints.map((print) => print ?? NOWHERE),
+    ...prints,
   ];
   const old = shadows(before);
   const now = shadows(next);
@@ -318,7 +319,7 @@ export function tick(scene: Scene, before: State, input: Input): State {
     let best: Box | undefined;
     now.forEach((shadow, i) => {
       const y = old[i]?.y ?? shadow.y;
-      if (deadly(i) || torn(i) || !above(shadow)) return;
+      if (!above(shadow) || deadly(i) || torn(i)) return;
       const passed = from <= y + 0.01 && next.y >= shadow.y && next.y - shadow.y < CATCH;
       if (!passed || (next.speed < 0 && shadow.y >= y)) return;
       /* Where both shadows of a thing lie on top of each other, a jump leads from one to the other */
@@ -342,11 +343,11 @@ export function tick(scene: Scene, before: State, input: Input): State {
   /* Thorns and door are a little smaller than they look, sparks a little larger */
   const inThorns = now.some(
     ({ x, y, w, h }, i) =>
-      deadly(i) &&
       next.x + FIGURE_WIDTH - 5 > x &&
       next.x + 5 < x + w &&
       next.y - 4 > y &&
-      next.y - FIGURE_HEIGHT + 6 < y + h,
+      next.y - FIGURE_HEIGHT + 6 < y + h &&
+      deadly(i),
   );
   const middle = next.x + FIGURE_WIDTH / 2;
   const reaches = ([x, y]: Point) =>

@@ -36,7 +36,7 @@ const nearly = ({ plan, things }: Scene, s: State) =>
     .concat(plan.mirror === undefined ? [] : s.last)
     .concat(s.touched.map(Math.ceil))
     .concat(plan.paint ? Math.min(s.rest * 8, 3) : [])
-    .concat(s.prints.flatMap((p) => (p ? [p.x / 30, p.y / 30, p.age * 2] : -1)))
+    .concat(s.prints.flatMap((p) => (p ? [p.x / 60, p.y / 60, p.age] : -1)))
     .concat(things.map(({ swing }) => (swing ? ((s.time / swing.seconds) % 1) * PHASES : 0)))
     .map(Math.trunc)
     .join();

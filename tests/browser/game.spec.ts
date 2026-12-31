@@ -42,7 +42,8 @@ test('the first scene can be solved and stays solved', async ({ page }) => {
 for (let from = 0; from < SCENES.length; from += ACT) {
   const act = from / ACT + 1;
   test(`act ${act} can be solved one scene after the other`, async ({ page }) => {
-    test.slow();
+    /* The solver alone needs up to a minute for all scenes of an act on GitHub */
+    test.setTimeout(180_000);
     await page.addInitScript(
       ([key, ids]) => {
         if (!localStorage.getItem(key)) localStorage.setItem(key, ids);
