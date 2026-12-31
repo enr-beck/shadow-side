@@ -2,6 +2,19 @@
 
 What players notice in Shadow Side, newest version first. The game shows this file under “What’s new?”, and [CHANGELOG.de.md](CHANGELOG.de.md) to players who use it in German. The rules for new entries are in [CLAUDE.md](CLAUDE.md).
 
+## [0.1.19] - 2026-12-31 22:02 UTC - Random scenes
+
+<!-- highlight -->
+
+### Added
+
+- Random scenes in four levels, from easy to hard. You find them on the start screen below the acts, and chance decides which one you get. ([#28](https://github.com/enr-beck/shadow-side/pull/28))
+- Every random scene has a star, and the prompter helps there too. ([#28](https://github.com/enr-beck/shadow-side/pull/28))
+
+### Changed
+
+- The buttons for the acts have small pictures of what is new in them, and all buttons look a little nicer. ([#28](https://github.com/enr-beck/shadow-side/pull/28))
+
 ## [0.1.18] - 2026-12-31 21:44 UTC - Act 8
 
 <!-- highlight -->

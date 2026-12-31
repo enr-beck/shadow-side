@@ -1,7 +1,16 @@
 /* The game: solving the scenes, falls, thorns, sparks, the lamp, saved progress and the languages. */
 import { expect, type Page, test } from '@playwright/test';
 import { LANGUAGES } from '../../src/lang/index.ts';
-import { hasSpark, WIDTH } from '../../src/rules.ts';
+import { ACTION, inputFor } from '../../src/prompter.ts';
+import {
+  LEVEL_NAMES,
+  RANDOM,
+  type RandomScene,
+  readRandom,
+  scenesOf,
+  startOf,
+} from '../../src/random.ts';
+import { begin, hasSpark, readScene, tick, WIDTH } from '../../src/rules.ts';
 import { ACT, SCENES } from '../../src/scenes.ts';
 import { solve } from '../solver.ts';
 import { expectToFit, KEY, watchErrors } from './helpers.ts';
@@ -592,7 +601,7 @@ test('the start screen shows one act, and the buttons switch between them', asyn
   );
   await open(page);
   const acts = page.locator('#acts button');
-  const chosen = page.locator('#acts [aria-pressed="true"]');
+  const chosen = page.locator(':is(#acts, #chance) [aria-pressed="true"]');
   const scenes = page.locator('#scenes button');
   const label = (act: number, done: number, stars = 0) =>
     `${de.start.act(act)}, ${de.acts[act - 1]}: ${de.start.progress(done, ACT)}, ${de.start.stars(stars, ACT)}`;
@@ -618,6 +627,111 @@ test('the start screen shows one act, and the buttons switch between them', asyn
   );
   await page.locator('#home').click();
   await expect(chosen).toHaveAccessibleName(label(SCENES.length / ACT, 0));
+});
+
+/* The way of a random scene, with where the rules put the figure after every action */
+function turnsOf(random: RandomScene) {
+  const { plan, way } = readRandom(random);
+  const scene = readScene(plan);
+  let state = begin(scene);
+  return way.map((action) => {
+    for (let i = 0; i < ACTION && !state.solved; i++)
+      state = tick(scene, state, inputFor(action, state, i));
+    return { action, state };
+  });
+}
+/* The random scene on the page */
+async function rolled(page: Page) {
+  const heading = await page.locator('#scene').textContent();
+  const found = RANDOM.find(
+    ({ level, number }) => de.random.scene(de.random.levels[level], number) === heading,
+  );
+  if (!found) throw new Error(`No random scene: ${heading}`);
+  return found;
+}
+
+test('random scenes of every level can be solved', async ({ page }) => {
+  test.setTimeout(120_000);
+  await open(page);
+  const random = page.locator('#chance button');
+  const levels = page.locator('#levels button');
+  await expect(page.locator('#random')).toBeHidden();
+  await random.click();
+  await expect(page.locator('#scenes')).toBeHidden();
+  await expect(levels).toHaveCount(LEVEL_NAMES.length);
+  await expectToFit(page);
+  for (const [i, level] of LEVEL_NAMES.entries()) {
+    await levels.nth(i).click();
+    const scene = await rolled(page);
+    expect(scene.level).toBe(level);
+    await expectToFit(page);
+    await replay(page, readRandom(scene).plan, turnsOf(scene));
+    await expect(message(page)).toHaveText(de.game.solved);
+    if (i === 0) {
+      /* On to another one of the same level */
+      await page.locator('#next').click();
+      const after = await rolled(page);
+      expect(after.level).toBe(level);
+      expect(after.id).not.toBe(scene.id);
+    }
+    await page.locator('#home').click();
+    await expect(random).toHaveAttribute('aria-pressed', 'true');
+    await expect(levels.nth(i)).toHaveAccessibleName(
+      new RegExp(de.start.progress(1, scenesOf(level).length)),
+    );
+  }
+  /* The acts are counted on their own */
+  await expect(page.locator('#progress')).toHaveText(de.start.progress(0, SCENES.length));
+  await page.reload();
+  await expect(random).toHaveAccessibleName(
+    new RegExp(de.start.progress(LEVEL_NAMES.length, RANDOM.length)),
+  );
+});
+
+test('a level of random scenes ends with applause and can be played again', async ({ page }) => {
+  const scenes = scenesOf('easy');
+  const last = scenes.at(-1)!;
+  const others = scenes.slice(0, -1).map(({ id }) => id);
+  await page.addInitScript(([key, ids]) => localStorage.setItem(key, ids), [
+    KEY + 'random-solved',
+    JSON.stringify([...others, 'unknown']),
+  ] as const);
+  await open(page);
+  await page.locator('#chance button').click();
+  const easy = page.locator('#levels button').first();
+  await easy.click();
+  expect((await rolled(page)).id).toBe(last.id);
+  await replay(page, readRandom(last).plan, turnsOf(last));
+  await expect(message(page)).toHaveText(de.random.levelSolved(de.random.levels.easy));
+  await page.locator('#next').click();
+  await expect(easy).toHaveClass(/done/);
+  await easy.click();
+  expect((await rolled(page)).level).toBe('easy');
+});
+
+test('the prompter also knows random scenes', async ({ page }) => {
+  await open(page);
+  await page.locator('#chance button').click();
+  await page.locator('#levels button').first().click();
+  for (let i = 0; i < 3; i++) {
+    /* Not the lamp, which may already be at the border of its area */
+    await page.keyboard.down('a');
+    await pass(page, 5);
+    await page.keyboard.up('a');
+    await page.keyboard.press('r');
+  }
+  await expect(page.locator('#tip')).toContainText(de.random.tip);
+  await page.locator('#show-way').click();
+  await expect(message(page)).toHaveText(de.prompter.showing);
+  /* Long enough for the longest way at half speed, and the pause after it */
+  const longest = Math.max(...RANDOM.map((scene) => startOf(readRandom(scene).way).length));
+  for (
+    let i = 0;
+    i < longest + 8 && (await message(page).textContent()) !== de.prompter.yourTurn;
+    i++
+  )
+    await pass(page, 2 * ACTION + 2);
+  await expect(message(page)).toHaveText(de.prompter.yourTurn);
 });
 
 test('the lamp on the start screen follows the pointer', async ({ page }) => {

@@ -3,7 +3,7 @@
 import { expect, type Page } from '@playwright/test';
 import { ACTION } from '../../src/prompter.ts';
 import { begin, FIGURE_WIDTH, HEIGHT, readScene, STEP } from '../../src/rules.ts';
-import { ACT, type SceneId, SCENES } from '../../src/scenes.ts';
+import { ACT, type Plan, type SceneId, SCENES } from '../../src/scenes.ts';
 import type { Turn } from '../solver.ts';
 
 /* A picture of the page, in milliseconds. Playwright's clock always uses this value. */
@@ -85,11 +85,13 @@ export async function playFirstScene(page: Page) {
    be exactly where the rules put it. */
 export async function replay(
   page: Page,
-  id: SceneId,
+  scene: SceneId | Plan,
   turns: Turn[],
   check?: (turn: Turn) => Promise<void>,
 ) {
-  const start = begin(readScene(SCENES.find((s) => s.id === id)!));
+  const plan = typeof scene === 'string' ? SCENES.find((s) => s.id === scene)! : scene;
+  const { id } = plan;
+  const start = begin(readScene(plan));
   expect(await look(page)).toMatchObject({ x: start.x, y: start.y });
   let held: string[] = [];
   /* The first picture only starts the time */

@@ -1,9 +1,12 @@
 /* What softcapgames.com says about the game. Numbers come from the code, so they are always right. */
 import type { LanguageId } from '../src/lang/index.ts';
+import { LEVEL_NAMES, RANDOM } from '../src/random.ts';
 import { ACT, SCENES } from '../src/scenes.ts';
 
 const scenes = SCENES.length;
 const acts = scenes / ACT;
+const random = RANDOM.length;
+const levels = LEVEL_NAMES.length;
 const moods = new Set(SCENES.map(({ mood }) => mood)).size;
 
 interface WebsiteTexts {
@@ -39,6 +42,10 @@ export const texts: Record<LanguageId, WebsiteTexts> = {
       {
         title: 'Zum Ausprobieren',
         text: 'Nach einem Sturz stehst du sofort wieder am Anfang der Szene. Kommst du nicht weiter, flüstert dir der Souffleur einen Tipp zu. Wer mehr will, holt sich in jeder Szene den goldenen Stern.',
+      },
+      {
+        title: 'Zufall in Stufen',
+        text: `Neben den Akten warten ${random} gewürfelte Szenen in ${levels} Stufen von leicht bis schwer. Welche als Nächstes kommt, entscheidet der Zufall.`,
       },
       {
         title: 'Ein richtiges Theater',
@@ -83,6 +90,10 @@ export const texts: Record<LanguageId, WebsiteTexts> = {
       {
         title: 'Made for trying things out',
         text: 'After a fall, you are back at the start of the scene at once. If you get stuck, the prompter whispers a hint to you. If you want more, get the golden star in every scene.',
+      },
+      {
+        title: 'Random scenes by level',
+        text: `Besides the acts, ${random} rolled scenes are waiting in ${levels} levels from easy to hard. Chance decides which one comes next.`,
       },
       {
         title: 'A real theatre',

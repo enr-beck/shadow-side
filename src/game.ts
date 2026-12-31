@@ -2,7 +2,19 @@
 import { celebrate, stopCelebrating } from './confetti.ts';
 import { texts } from './i18n.ts';
 import { calm, type Pose } from './picture.ts';
-import { ACTION, inputFor, readWay, WAYS } from './prompter.ts';
+import { type Action as Move, ACTION, inputFor, readWay, WAYS } from './prompter.ts';
+import {
+  hintFor,
+  pickScene,
+  type RandomScene,
+  readRandom,
+  saveRandom,
+  scenesOf,
+  solvedRandom,
+  starredRandom,
+  startOf,
+  tipFor,
+} from './random.ts';
 import {
   begin,
   clamp,
@@ -18,7 +30,7 @@ import {
   STEP,
   tick,
 } from './rules.ts';
-import { ACT, type SceneId, SCENES } from './scenes.ts';
+import { ACT, type Plan, type SceneId, SCENES } from './scenes.ts';
 import { buildStage, drawStage, onStage, pixel, seesAll } from './stage.ts';
 import { hum, isOn, play, soundFor, type Switch, toggle } from './sound.ts';
 import { load, save } from './store.ts';
@@ -60,7 +72,28 @@ const SLOW = 0.5;
 const PAUSE = 36;
 const wantsCalm = matchMedia('(prefers-reduced-motion: reduce)');
 
-let index = 0;
+/* What is played: a scene of an act or a random one, with everything that differs between the two */
+interface Piece {
+  plan: Plan;
+  heading: string;
+  name: string;
+  hint: string;
+  tip: string;
+  /* What the pale figure shows */
+  way: readonly Move[];
+  hasStar: boolean;
+  /* Saves that it is solved, and says how the evening goes on */
+  finish: (star: boolean) => Ending;
+}
+interface Ending {
+  message: string;
+  /* Longer applause */
+  big: boolean;
+  /* The number of a scene, a random one, or null for the start screen */
+  next: number | RandomScene | null;
+}
+let piece: Piece;
+let next: Ending['next'] = null;
 let scene: Scene;
 let state: State;
 let pose: Pose;
@@ -73,11 +106,11 @@ let jump = 0;
 let fallen = 0;
 
 interface Shown {
-  way: ReturnType<typeof readWay>;
+  way: readonly Move[];
   steps: number;
 }
 /* Failed attempts at each scene since the page was opened, until it is solved */
-const attempts = new Map<SceneId, number>();
+const attempts = new Map<string, number>();
 /* What the pale figure does, and how many steps of it have passed. null while the player plays. */
 let shown: Shown | null = null;
 
@@ -96,8 +129,8 @@ export const solvedScenes = () => savedScenes('solved');
 /* The scenes whose star is won */
 export const starredScenes = () => savedScenes('stars');
 
-/* The scene after the current one, null after the last */
-export const sceneAfter = () => (index < SCENES.length - 1 ? index + 1 : null);
+/* What follows the solved scene */
+export const sceneAfter = () => next;
 
 function drawStatus() {
   const all = scene.plan.sparks.length;
@@ -244,18 +277,16 @@ function sway(before: State, walks: boolean) {
   pose.squash = landed ? 1 : Math.max(0, pose.squash - STEP * 6);
 }
 
-const sceneId = () => (SCENES[index] ?? SCENES[0]).id;
-
 /* Returns how many attempts at this scene have failed by now */
 function countAttempt() {
-  const count = (attempts.get(sceneId()) ?? 0) + 1;
-  attempts.set(sceneId(), count);
+  const count = (attempts.get(piece.plan.id) ?? 0) + 1;
+  attempts.set(piece.plan.id, count);
   return count;
 }
 
 /* After several attempts, there is a clearer hint. src/style.css decides where. */
 function drawPrompter() {
-  const helps = (attempts.get(sceneId()) ?? 0) >= ATTEMPTS;
+  const helps = (attempts.get(piece.plan.id) ?? 0) >= ATTEMPTS;
   $('prompter').hidden = !helps;
   $('show-way').textContent = shown ? texts.prompter.stop : texts.prompter.show;
 }
@@ -264,7 +295,7 @@ function drawPrompter() {
 function showWay() {
   startAgain();
   held.clear();
-  shown = { way: readWay(WAYS[sceneId()]), steps: 0 };
+  shown = { way: piece.way, steps: 0 };
   $('picture').classList.add('pale');
   $('game').classList.add('moving');
   $('message').textContent = texts.prompter.showing;
@@ -277,24 +308,17 @@ function takeOver() {
 }
 
 function finish() {
-  const id = sceneId();
-  attempts.delete(id);
-  save('solved', [...new Set([...solvedScenes(), id])]);
-  if (state.star) save('stars', [...new Set([...starredScenes(), id])]);
+  attempts.delete(piece.plan.id);
+  const ending = piece.finish(state.star);
+  ({ next } = ending);
   hum(0);
-  const isLast = sceneAfter() === null;
-  const endsAct = (index + 1) % ACT === 0;
-  $('message').textContent = isLast
-    ? texts.game.allSolved
-    : endsAct
-      ? texts.game.actSolved((index + 1) / ACT)
-      : texts.game.solved;
+  $('message').textContent = ending.message;
   if (state.star) $('message').textContent += ` ${texts.game.withStar}`;
-  play(endsAct ? 'act' : 'solved');
-  $('next').textContent = isLast ? texts.game.home : texts.game.next;
+  play(ending.big ? 'act' : 'solved');
+  $('next').textContent = next === null ? texts.game.home : texts.game.next;
   /* src/style.css then shows the button, and the notice about a new version again */
   $('game').classList.add('solved');
-  celebrate($('confetti'), endsAct ? 90 : 30);
+  celebrate($('confetti'), ending.big ? 90 : 30);
   $('next').focus({ preventScroll: true });
   checkTime();
 }
@@ -323,17 +347,75 @@ function giveUp() {
   startAgain();
 }
 
+/* A scene of an act */
 export function openScene(i: number) {
   const plan = SCENES[i];
   if (!plan) return;
-  index = i;
+  const { id } = plan;
+  const isLast = i === SCENES.length - 1;
+  const endsAct = (i + 1) % ACT === 0;
+  open({
+    plan,
+    ...texts.scenes[id],
+    heading: texts.game.scene(i + 1, texts.scenes[id].name),
+    way: readWay(WAYS[id]),
+    hasStar: starredScenes().includes(id),
+    finish: (star) => {
+      save('solved', [...new Set([...solvedScenes(), id])]);
+      if (star) save('stars', [...new Set([...starredScenes(), id])]);
+      return {
+        message: isLast
+          ? texts.game.allSolved
+          : endsAct
+            ? texts.game.actSolved((i + 1) / ACT)
+            : texts.game.solved,
+        big: endsAct,
+        next: isLast ? null : i + 1,
+      };
+    },
+  });
+}
+
+export function openRandom(random: RandomScene) {
+  const { id, level, number } = random;
+  const { plan, way } = readRandom(random);
+  const name = texts.random.scene(texts.random.levels[level], number);
+  const isDone = () => {
+    const solved = solvedRandom();
+    return scenesOf(level).every((other) => solved.has(other.id));
+  };
+  open({
+    plan,
+    heading: name,
+    name,
+    hint: hintFor(plan, way, texts),
+    tip: tipFor(plan, way, texts),
+    way: startOf(way),
+    hasStar: starredRandom().has(id),
+    finish: (star) => {
+      const wasDone = isDone();
+      saveRandom(random, star);
+      /* Afterwards, the scenes of the level can be played again */
+      const big = !wasDone && isDone();
+      return {
+        message: big ? texts.random.levelSolved(texts.random.levels[level]) : texts.game.solved,
+        big,
+        next: big ? null : (pickScene(level, random) ?? null),
+      };
+    },
+  });
+}
+
+function open(opened: Piece) {
+  piece = opened;
+  next = null;
+  const { plan, heading, name, hint, tip, hasStar } = piece;
   scene = readScene(plan);
-  const { name, hint, tip } = texts.scenes[plan.id];
-  $('scene').textContent = texts.game.scene(i + 1, name);
+  $('scene').textContent = heading;
   $('hint').textContent = hint;
   $('tip').textContent = tip;
   $('picture').setAttribute('aria-label', texts.game.stage(name));
-  buildStage(scene, starredScenes().includes(plan.id));
+  buildStage(scene, hasStar);
   soundFor(plan.mood);
   show('game');
   startAgain();

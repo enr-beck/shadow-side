@@ -121,11 +121,29 @@ select {
   min-height: 44px;
   padding: 8px 16px;
   border: 2px solid var(--line);
-  border-radius: 10px;
+  border-radius: 12px;
   background: var(--card);
   color: inherit;
   font: inherit;
   cursor: pointer;
+}
+/* Thick paper: it lies a little above the page and gives way when pressed */
+button {
+  --edge: var(--line);
+  box-shadow: 0 3px 0 var(--edge);
+  transition:
+    transform 0.1s,
+    box-shadow 0.1s;
+}
+@media (hover: hover) {
+  button:not(:disabled):hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 0 var(--edge);
+  }
+}
+button:not(:disabled):active {
+  transform: translateY(3px);
+  box-shadow: 0 0 0 var(--edge);
 }
 button:disabled {
   opacity: 0.5;
@@ -139,6 +157,7 @@ a {
   color: inherit;
 }
 .go {
+  --edge: color-mix(in srgb, var(--go), #3a1a45 45%);
   border-color: transparent;
   background: var(--go);
   color: var(--go-ink);
@@ -197,52 +216,112 @@ body:has(#game:not([hidden], .solved)) #update {
   padding-inline: 32px;
   font-size: 22px;
 }
-/* One button for each act, below them only the scenes of the chosen one */
-#acts {
+/* One button for each act, and a row of its own for the random scenes. Below them only the scenes of the chosen act, or
+   a button for each level. */
+:is(#acts, #chance, #levels) {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
-  gap: 6px;
+  gap: 11px 8px;
   margin-bottom: 14px;
 }
-#acts button {
+:is(#acts, #chance, #levels) button {
+  overflow: hidden;
   padding: 6px 2px;
   font-size: 16px;
   font-weight: 600;
   line-height: 1.3;
 }
-#acts button > span {
+:is(#acts, #chance, #levels) button span:not(small span) {
   display: block;
   font-size: 13px;
   font-weight: 400;
 }
-#acts small {
+:is(#acts, #chance, #levels) small {
   display: flex;
   justify-content: center;
   gap: 12px;
   font-size: 14px;
 }
-#acts svg {
+:is(#acts, #chance, #levels) small svg {
   width: 16px;
   margin-right: 3px;
   vertical-align: -2px;
 }
-#acts svg path {
+:is(#acts, #chance, #levels) small svg path {
   fill: var(--star);
   stroke: light-dark(var(--star-edge), var(--paper));
   stroke-width: 2;
   stroke-linejoin: round;
 }
-#acts .done {
+:is(#acts, #chance, #levels) .done {
+  --edge: var(--gold);
   border-color: var(--gold);
 }
-#acts [aria-pressed='true'] {
-  border-color: transparent;
+:is(#acts, #chance) [aria-pressed='true'] {
+  --edge: color-mix(in srgb, var(--go), #3a1a45 45%);
+  border-color: var(--go);
   background: var(--go);
   color: var(--go-ink);
 }
-#acts [aria-pressed='true'] path {
+:is(#acts, #chance) [aria-pressed='true'] small path {
   fill: currentcolor;
   stroke: none;
+}
+@media (min-width: 600px) {
+  #acts {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+#acts button {
+  padding: 0 0 6px;
+}
+.poster {
+  margin-bottom: 4px;
+  border-bottom: 3px solid var(--gold);
+}
+.poster svg {
+  display: block;
+  width: 100%;
+}
+.poster .area {
+  display: none;
+}
+.die {
+  flex: none;
+  width: 44px;
+}
+.die .edge {
+  fill: var(--page);
+}
+.die .face {
+  fill: var(--paper);
+  stroke: var(--crate-edge);
+  stroke-width: 1.5;
+}
+.die circle {
+  fill: var(--red);
+}
+:is(#chance, #levels) button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 8px;
+}
+#chance div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 16px;
+}
+#levels {
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  margin-bottom: 24px;
+}
+#levels button {
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 8px;
 }
 #scenes {
   display: grid;

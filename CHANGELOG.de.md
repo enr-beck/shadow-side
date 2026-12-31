@@ -2,6 +2,17 @@
 
 Was sich für Spieler in Schattenseite ändert, die neueste Version zuerst. Das Spiel zeigt diese Datei unter „Was ist neu?“.
 
+## [0.1.19] - 2026-12-31 22:02 UTC - Zufallsszenen
+
+### Neu
+
+- Zufallsszenen in vier Stufen, von leicht bis schwer. Du findest sie auf dem Startbildschirm unter den Akten, und welche du bekommst, entscheidet der Zufall.
+- Auch jede Zufallsszene hat einen Stern, und der Souffleur hilft dort ebenfalls.
+
+### Geändert
+
+- Die Knöpfe der Akte zeigen kleine Bilder davon, was dort neu ist, und alle Knöpfe sehen etwas schöner aus.
+
 ## [0.1.18] - 2026-12-31 21:44 UTC - Akt 8
 
 ### Neu
