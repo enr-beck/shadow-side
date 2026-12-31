@@ -6,7 +6,7 @@ A platform game in a paper theatre. You can only stand on shadows. Move the lamp
 
 **[Play it in your browser](https://shadow-side.softcapgames.com/)**, on a computer or a phone.
 
-The scenes are grouped into acts, and each act brings something new, such as locks, silk, pendulums or a mirror. Every scene hides a golden star, and the prompter helps whoever gets stuck.
+The scenes are grouped into acts, and each act brings something new, such as locks, silk, pendulums, a mirror or glowing paint. Every scene hides a golden star, and the prompter helps whoever gets stuck.
 
 It is available in English and German and starts in the preferred language of your browser. It can be installed as an app and then also runs without a network.
 
@@ -65,6 +65,8 @@ Every push is checked, and every pull request also for whether the texts for the
 A thing with `swing` becomes a pendulum. The shadow is given for the middle of its swing.
 
 A scene with `mirror` has an upright mirror at a side of the lamp's area. Things with `mirrored` then cast a second shadow, which moves sideways against the first. The two meet when the lamp is at the mirror.
+
+A scene with `paint` has glowing paint on that part of the wall. When the lamp moves on after a short rest, every shadow leaves a print there, which stays for three seconds. `npm test` does not check whether a scene needs the paint, so try it without.
 
 **Adding a language:** copy `src/lang/en.ts`, translate it, add a manifest in `public`, and add the language in `src/lang/index.ts`. The type check and `npm test` report anything missing. “What’s new?” then shows the English changelog.
 

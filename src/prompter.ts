@@ -47,6 +47,16 @@ export const WAYS: Record<SceneId, string> = {
   pincer: '>4 .r2 >^1 >5 .d6',
   unison: '>3 .r4 .15 >1 >^1 >4 .1',
   hall: '>4 .r3 >^1 >4 .1 .d5',
+  afterglow: '>3 >^1 >3 .3 .l9 .3 .r7',
+  reminder: '.r3 >5 >^1 >6 .l9',
+  fabric: '>4 >^1 >4 .1 .l3',
+  storeys: '>7 >^1 >4 .1 .d6 .3 .u2',
+  burrs: '>17 .2 .l3 .3 .r3',
+  snapshot: '>3 .7 >^1 >4 .2',
+  double: '>8 >^1 >5',
+  errand: '>3 >^1 >3 .3 .l9 .3 .r7',
+  attic: '>7 >^1 >3 .1 .d6',
+  darkroom: '>5 >^1 >4 .1 .d6',
 };
 
 /* Every action lasts this many steps */

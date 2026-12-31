@@ -42,7 +42,8 @@ test('the first scene can be solved and stays solved', async ({ page }) => {
 for (let from = 0; from < SCENES.length; from += ACT) {
   const act = from / ACT + 1;
   test(`act ${act} can be solved one scene after the other`, async ({ page }) => {
-    test.slow();
+    /* The solver alone needs up to a minute for all scenes of an act on GitHub */
+    test.setTimeout(180_000);
     await page.addInitScript(
       ([key, ids]) => {
         if (!localStorage.getItem(key)) localStorage.setItem(key, ids);
@@ -250,6 +251,24 @@ test('the lamp in the mirror casts a second shadow that moves the other way', as
   expect(second2! - second1!).toBeCloseTo(first1! - first2!, 1);
   expect(lamp2!).toBeGreaterThan(lamp1! + 50);
   expect(twin1! - twin2!).toBeCloseTo(lamp2! - lamp1!, 1);
+});
+
+test('a shadow leaves a print on glowing paint, which fades', async ({ page }) => {
+  await open(page);
+  await openScene(page, 'reminder');
+  const prints = page.locator('#picture .print:not(:empty)');
+  await pass(page, 30);
+  await expect(prints).toHaveCount(0);
+  await page.keyboard.down('ArrowRight');
+  await pass(page, 10);
+  await page.keyboard.up('ArrowRight');
+  await expect(prints).toHaveCount(1);
+  const strength = async () => Number(await prints.getAttribute('opacity'));
+  const before = await strength();
+  await pass(page, 60);
+  expect(await strength()).toBeLessThan(before - 0.2);
+  await pass(page, 130);
+  await expect(prints).toHaveCount(0);
 });
 
 test('after a fall, the figure is back at the start', async ({ page }) => {

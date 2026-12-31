@@ -17,6 +17,7 @@ import { LANGUAGES } from '../src/lang/index.ts';
 import {
   begin,
   castBy,
+  HEIGHT,
   type Input,
   isOpen,
   isTorn,
@@ -24,6 +25,7 @@ import {
   shadowOf,
   type State,
   tick,
+  WIDTH,
 } from '../src/rules.ts';
 import { buildFinale, FINALE_RATE } from '../src/finale.ts';
 import { MUSIC, noteToHertz } from '../src/music.ts';
@@ -211,6 +213,47 @@ const read = (file: string) => readFileSync(new URL(file, root), 'utf8');
   for (let i = 0; i < 65; i++)
     onCloth = tick(twoCloths, onCloth, { walk: 0, jump: false, lampX: 480, lampY: 100 });
   assert.ok(isTorn(onCloth, 0) && isTorn(onCloth, 1), 'silk tears with both of its shadows');
+
+  /* Glowing paint behind the left part of the crate's shadow, and all of that of the thorns */
+  const painted = readScene({
+    ...plan,
+    paint: [60, 300, 60, 200],
+    things: [
+      { kind: 'crate', shadow: [80, 330, 80, 20], scale: 2 },
+      { kind: 'thorns', shadow: [70, 440, 40, 20], scale: 1.5 },
+    ],
+    sparks: [],
+    locks: [[90, 340]],
+  });
+  const paint = (state: State, steps: number, input: Partial<Input> = {}) => {
+    for (let i = 0; i < steps; i++)
+      state = tick(painted, state, {
+        walk: 0,
+        jump: false,
+        lampX: state.lampX,
+        lampY: state.lampY,
+        ...input,
+      });
+    return state;
+  };
+  const count = (state: State) => state.prints.filter(Boolean).length;
+  const onPainted: State = { ...begin(painted), x: 90, y: 330, on: 1 };
+  const hasty = paint(paint(onPainted, 5), 10, { lampX: 400 });
+  assert.equal(count(hasty), 0, 'no print unless the lamp has rested');
+  assert.ok(near(hasty.x, onPainted.x + 55), 'so the shadow carries');
+  assert.equal(count(paint(paint(onPainted, 30), 10, { lampX: 483 })), 0, 'a finger may tremble');
+  const left = paint(paint(onPainted, 30), 30, { lampX: 400 });
+  assert.equal(count(left), 2, 'every shadow leaves a print');
+  const { x, y, w, h } = left.prints[0]!;
+  assert.deepEqual([x, y, w, h], [80, 330, 40, 20], 'only on the paint');
+  assert.deepEqual([left.x, left.y], [90, 330], 'and the figure stays on it');
+  assert.ok(isOpen(painted, left), 'a print covers a lock');
+  const faded = paint(left, 170);
+  assert.ok(count(faded) === 0 && faded.y > 330 && !isOpen(painted, faded), 'until it is gone');
+  const beside = paint(paint({ ...onPainted, x: 125 }, 30), 10, { lampX: 400 });
+  assert.ok(near(beside.x, 125 + 55), 'next to the paint, the shadow still carries');
+  const pricked = paint({ ...left, x: 80, y: 455, on: -1 }, 1);
+  assert.equal(pricked.lost, 'thorns', 'prints of thorns are dangerous, too');
 }
 
 /* ---------- Scenes ---------- */
@@ -235,6 +278,9 @@ const read = (file: string) => readFileSync(new URL(file, root), 'utf8');
       things.some((t) => t.mirrored),
       plan.id,
     );
+    /* The paint is on the stage */
+    const { paint } = plan;
+    if (paint) assert.ok(paint[0] + paint[2] <= WIDTH && paint[1] + paint[3] <= HEIGHT, plan.id);
     /* The solver treats the star like one more spark */
     assert.ok(plan.star, `${plan.id}: no star`);
     assert.ok(!state.star, `${plan.id}: the star hangs on the usual way`);

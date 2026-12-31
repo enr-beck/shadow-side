@@ -3,6 +3,7 @@
 import { backdrop } from './backdrop.ts';
 import {
   type Box,
+  box,
   castBy,
   FIGURE_WIDTH,
   hangsAt,
@@ -12,6 +13,8 @@ import {
   isDark,
   isOpen,
   isTorn,
+  KEEP,
+  PRINTS,
   type Scene,
   shadowOf,
   SILK,
@@ -175,6 +178,12 @@ const mirrorAt = (x: number, top: number, bottom: number) => {
   <g class="twin">${LAMP_SHAPE}</g>`;
 };
 
+/* The outline of a print. The paint may have cut it off, so its size changes. */
+const printShape = (deadly: boolean, { x, y, w, h }: Box) =>
+  deadly
+    ? `<path d="${spikes(w, h)}" transform="translate(${x} ${y})"/>`
+    : rect('', { x, y, w, h }, 3);
+
 export interface Picture {
   svg: SVGSVGElement;
   light: Element;
@@ -183,6 +192,7 @@ export interface Picture {
   strings: Element[];
   casts: Element[];
   beams: Element[];
+  prints: Element[];
   door: Element;
   sparks: Element[];
   locks: Element[];
@@ -220,6 +230,7 @@ export function buildPicture(place: Element, scene: Scene, key: string, extra = 
     ${backdrop(plan.mood)}
     <circle class="halo" r="100" fill="${halo}"/>
     ${rect('area', { x: left, y: top, w: right - left, h: bottom - top })}
+    ${plan.paint ? rect('paint', box(plan.paint), 12) : ''}
     ${ledges.map((l) => rect('shadow', l, 3) + rect('ledge', { ...l, h: 4 })).join('')}
     <g class="door" transform="translate(${doorX} ${doorY})">
       <circle class="door-glow" cy="-34" r="70" fill="${halo}"/>
@@ -227,6 +238,7 @@ export function buildPicture(place: Element, scene: Scene, key: string, extra = 
       <path class="opening" d="M-17 0V-45a17 17 0 0 1 34 0V0z"/>
       <path class="lock" d="M-5-32a5 5 0 1 1 7 4.6V-17h-4v-10.4A5 5 0 0 1-5-32z"/>
     </g>
+    ${plan.paint ? casts.map(({ hanging }) => `<g class="print${hanging.deadly ? ' deadly' : ''}"></g>`.repeat(PRINTS)).join('') : ''}
     ${casts.map(() => '<path class="beam"/>').join('')}
     ${casts.map(({ t, hanging }) => shadow(t, shadowOf(hanging, 0, 0), hanging.mirror !== null)).join('')}
     ${plan.sparks
@@ -267,6 +279,7 @@ export function buildPicture(place: Element, scene: Scene, key: string, extra = 
     strings: all('.thing .string'),
     casts: all('.cast'),
     beams: all('.beam'),
+    prints: all('.print'),
     door: one('.door'),
     sparks: all('.spark'),
     locks: all('.keyhole'),
@@ -322,6 +335,9 @@ function tail(wind: number, time: number) {
 /* How dark the shadow of silk is. It fades until it tears, so everybody sees how much time is left. */
 const silkStrength = (since: number) => (since > SILK ? 0 : 0.8 - (since / SILK) * 0.5);
 
+/* A print fades until it is gone, so everybody sees how much time is left. */
+const printStrength = (age: number) => 1 - 0.75 * Math.min(1, age / KEEP);
+
 /* Puts everything where it belongs */
 export function arrange(parts: Picture, scene: Scene, state: State, pose: Pose) {
   const { lampX, lampY } = state;
@@ -345,6 +361,13 @@ export function arrange(parts: Picture, scene: Scene, state: State, pose: Pose) 
     for (const element of [parts.casts[i], parts.beams[i]])
       element?.setAttribute('opacity', strength);
     parts.things[i]?.classList.toggle('torn', isTorn(state, i));
+  });
+  parts.prints.forEach((element, i) => {
+    const print = state.prints[i];
+    const deadly = scene.things[Math.floor(i / PRINTS)]?.deadly ?? false;
+    const shape = print ? printShape(deadly, print) : '';
+    if (element.innerHTML !== shape) element.innerHTML = shape;
+    if (print) element.setAttribute('opacity', printStrength(print.age).toFixed(3));
   });
   scene.plan.locks?.forEach((lock, i) =>
     parts.locks[i]?.classList.toggle('dark', isDark(scene, state, lock)),

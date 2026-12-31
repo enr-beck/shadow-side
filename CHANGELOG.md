@@ -2,6 +2,15 @@
 
 What players notice in Shadow Side, newest version first. The game shows this file under “What’s new?”, and [CHANGELOG.de.md](CHANGELOG.de.md) to players who use it in German. The rules for new entries are in [CLAUDE.md](CLAUDE.md).
 
+## [0.1.14] - 2026-12-31 17:28 UTC - Act 5
+
+<!-- highlight -->
+
+### Added
+
+- Act 5 with ten new scenes about glowing paint, from the afterglow to the darkroom. ([#24](https://github.com/enr-beck/shadow-side/pull/24))
+- Glowing paint: let the lamp rest for a moment, and every shadow on the paint leaves a print when you move it. For three seconds, you can stand on it while the shadow moves on. ([#24](https://github.com/enr-beck/shadow-side/pull/24))
+
 ## [0.1.13] - 2026-12-31 16:29 UTC - Act 4
 
 <!-- highlight -->

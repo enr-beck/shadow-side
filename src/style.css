@@ -34,6 +34,9 @@
   --silk: #f4a9b8;
   --silver: #e8f7ff;
   --glint: #9cc7de;
+  --paint: #a8ffd0;
+  --paint-edge: #eafff2;
+  --print: #0f5a50;
   --paper: #fff3d6;
   --page: #d8c49a;
   --crate: #c97b34;
@@ -726,6 +729,20 @@ body:has(#game:not([hidden], .solved)) #update {
 }
 .shine {
   fill: var(--glint);
+}
+.paint {
+  fill: var(--paint);
+  fill-opacity: 0.4;
+  stroke: var(--paint-edge);
+  stroke-width: 2;
+}
+.print {
+  fill: var(--print);
+  stroke: var(--paint-edge);
+  stroke-width: 3;
+}
+.print.deadly {
+  fill: var(--thorn-shadow);
 }
 .twin {
   opacity: 0.45;

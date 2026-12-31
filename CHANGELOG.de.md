@@ -2,6 +2,13 @@
 
 Was sich für Spieler in Schattenseite ändert, die neueste Version zuerst. Das Spiel zeigt diese Datei unter „Was ist neu?“.
 
+## [0.1.14] - 2026-12-31 17:28 UTC - Akt 5
+
+### Neu
+
+- Akt 5 mit zehn neuen Szenen rund um Leuchtfarbe, vom Nachleuchten bis zur Dunkelkammer.
+- Leuchtfarbe: Lass die Lampe kurz ruhen, dann hinterlässt jeder Schatten auf der Farbe einen Abdruck, sobald du sie bewegst. Drei Sekunden lang kannst du darauf stehen, während der Schatten weiterzieht.
+
 ## [0.1.13] - 2026-12-31 16:29 UTC - Akt 4
 
 ### Neu

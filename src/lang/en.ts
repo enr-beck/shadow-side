@@ -59,6 +59,8 @@ const en: Texts = {
       'Some things swing on their strings, and their shadow swings along. The lamp moves the whole swing.',
     mirror:
       'In some scenes, there is a mirror. The lamp in it gives some things a second shadow with a bright edge. Sideways, it moves the other way, but up and down just like the first one. Where both lie on top of each other, a jump takes you from one to the other.',
+    paint:
+      'Some walls have green glowing paint. If you let the lamp rest for a moment and then move it, every shadow leaves a print there, which stays for three seconds. It carries you like a shadow, but does not move. It also counts on a lock, and thorns stay dangerous.',
     star: 'There is a golden star in every scene. The door does not need it, but it only counts if you take it through the door.',
     prompter:
       'If you fail several times in a scene, the prompter whispers a clearer hint to you. If you like, a pale figure shows you how to start.',
@@ -263,6 +265,56 @@ const en: Texts = {
       name: 'Hall of mirrors',
       hint: 'Crate, silk and thorns, all of them twice. And the crate is needed once more at the bottom.',
       tip: 'Ride all the way up on the left shadow of the crate and get the spark at its left edge. Jump onto the right shadow of the silk and drag the lamp to the right at once, and the door is close enough for a jump. Stand far to the right there, because the thorns come down along with the lamp. Drag it up until the crate lies on the lock.',
+    },
+    afterglow: {
+      name: 'Afterglow',
+      hint: 'Green glowing paint remembers shadows. Let the lamp rest for a moment, then drag it away.',
+      tip: 'Ride the first shadow onto the glowing paint and keep the lamp still for a moment. Then drag it to the right: you stay on the print, and the second shadow comes towards you. Jump across and drag the lamp to the left to ride to the door.',
+    },
+    reminder: {
+      name: 'Reminder',
+      hint: 'Two locks, and only one book in front of them. But the wall has a short memory.',
+      tip: 'Drag the lamp to the right to bring the crate closer, then ride it to the door with the lamp going left. There, the shadow of the book lies on the right lock. Keep still for a moment, then quickly drag the lamp to the right until it lies on the left one, too.',
+    },
+    fabric: {
+      name: 'Remembered by the cloth',
+      hint: 'Silk tears after a moment. Its print lasts longer.',
+      tip: 'Let the lamp rest before you jump onto the silk, and move it as soon as you stand above the glowing paint: the print does not tear. That way, you get to the right edge of the paint in short stages. From there, fetch the crate and ride to the door.',
+    },
+    storeys: {
+      name: 'Storeys',
+      hint: 'The book hangs too high, and it always rises along with the crate. Almost always.',
+      tip: 'Jump onto the crate, drag the lamp all the way down and keep it still for a moment. Then drag it all the way up: you stay up there on the print, and the book comes down to you. Jump onto it and ride up to the door with the lamp going down.',
+    },
+    burrs: {
+      name: 'Key of thorns',
+      hint: 'Only the thorns reach the lock. But the glowing paint just remembers their tips.',
+      tip: 'Wait on the floor below the ledge of the door. Drag the lamp to the left until the thorns lie on the lock, and keep it still for a moment. Drag it back to the right, and once the thorns are past you, run to the door below their print.',
+    },
+    snapshot: {
+      name: 'Snapshot',
+      hint: 'The two of them always swing in step. A little tug at the lamp captures the moment.',
+      tip: 'Jump onto the crate and wait until it is all the way to the right. Then give the lamp a short tug: you stay on the print while the crate swings back. When the book swings over to you, jump across and ride it to the door.',
+    },
+    double: {
+      name: 'Double exposure',
+      hint: 'Three locks, one book and a mirror. Looking twice is enough.',
+      tip: 'Jump onto the crate and change to the shadow with the bright edge with a jump at the mirror. With the lamp going right, it carries you to the door. There, drag the lamp to the mirror, keep it still for a moment and drag it to the right again until the book lies on both outer locks.',
+    },
+    errand: {
+      name: 'Errand',
+      hint: 'The door is right next to you, the spark at the other end. You have to get there and back.',
+      tip: 'Going there works just like in Afterglow: wait on the print and fetch the second shadow. At its far right, jump to the spark. For the way back, ride onto the glowing paint with the lamp going right, keep still for a moment, and fetch the first shadow back with the lamp going left.',
+    },
+    attic: {
+      name: 'Attic',
+      hint: 'Two storeys in a row. Each print only lasts three seconds.',
+      tip: 'Ride up on the crate and keep the lamp still for a moment at the bottom. Drag the lamp up, and the book comes down: jump onto it and do the same once more. From the upper crate, jump to the door on the left.',
+    },
+    darkroom: {
+      name: 'Darkroom',
+      hint: 'Crate, silk, thorns and glowing paint. And up at the door, the work has only just begun.',
+      tip: 'Ride up on the crate and get the spark on the left. Wait on the print of the crate until the silk comes down with the lamp going up, and ride up on it at once. Stand far to the right at the door, keep the lamp still for a moment at the bottom, then drag it all the way up. That way, the crate lies on one lock and its print on the other.',
     },
   },
   changelog: {
