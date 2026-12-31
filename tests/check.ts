@@ -280,6 +280,35 @@ const read = (file: string) => readFileSync(new URL(file, root), 'utf8');
   const alight = load(load(lowest, 1, { jump: true, walk: -1 }), 60, { walk: -1 });
   assert.notEqual(alight.on, 1);
   assert.deepEqual(heights(alight), heights(lowest), 'both stay there afterwards');
+
+  /* A candle in the middle of a wide crate, one at the ledge, and one that lights the lower part of the thorns */
+  const candlelit = readScene({
+    ...plan,
+    things: [
+      { kind: 'crate', shadow: [200, 330, 200, 20], scale: 2 },
+      { kind: 'thorns', shadow: [600, 100, 40, 300], scale: 2 },
+    ],
+    candles: [
+      [300, 330, 40],
+      [60, 400, 30],
+      [620, 370, 60],
+    ],
+    sparks: [],
+  });
+  const glow = (from: Partial<State>, steps: number, input: Partial<Input> = {}) => {
+    let state: State = { ...begin(candlelit), ...from };
+    for (let i = 0; i < steps; i++)
+      state = tick(candlelit, state, { walk: 0, jump: false, lampX: 480, lampY: 100, ...input });
+    return state;
+  };
+  const onLit = { y: 330, on: 1, last: 1 };
+  assert.equal(glow({ ...onLit, x: 230 }, 30).on, 1, 'the shadow carries next to the light');
+  assert.equal(glow({ ...onLit, x: 350 }, 30).on, 1, 'on both sides');
+  assert.ok(glow({ ...onLit, x: 288 }, 30).y > 330, 'but not in it');
+  assert.ok(glow({ ...onLit, x: 230 }, 10, { lampX: 400 }).y > 330, 'also when it comes closer');
+  assert.equal(glow({ x: 50 }, 30).on, 0, 'ledges stay');
+  assert.equal(glow({ x: 608, y: 400, on: -1 }, 1).lost, null, 'no thorns in the light');
+  assert.equal(glow({ x: 608, y: 300, on: -1 }, 1).lost, 'thorns', 'but above it');
 }
 
 /* ---------- Scenes ---------- */

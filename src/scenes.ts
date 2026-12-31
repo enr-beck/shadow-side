@@ -51,6 +51,9 @@ export interface Plan {
   mirror?: number;
   /* A part of the wall with glowing paint, on which shadows leave prints */
   paint?: Rect;
+  /* Candles at the wall: middle and radius of their light. In it, no shadow of a thing carries, and no thorns
+     are dangerous. The ledges stay. */
+  candles?: readonly (readonly [x: number, y: number, radius: number])[];
   /* Left foot of the figure */
   start: Point;
   /* Middle of the threshold */
@@ -1290,6 +1293,227 @@ export const SCENES = [
     sparks: [],
     locks: [[245, 505]],
     star: [410, 215],
+  },
+  {
+    /* No way around the candles on the left: the lamp has to rest while the figure jumps over the hole. The large
+       one can be passed above. */
+    id: 'candles',
+    mood: 'night',
+    lamp: [650, 90],
+    area: [240, 80, 660, 200],
+    ledges: [
+      [20, 440, 130, 24],
+      [800, 440, 140, 24],
+    ],
+    start: [50, 440],
+    door: [885, 440],
+    things: [{ kind: 'crate', shadow: [165, 440, 200, 28], scale: 2 }],
+    sparks: [],
+    candles: [
+      [410, 440, 38],
+      [410, 380, 38],
+      [410, 320, 38],
+      [640, 440, 62],
+    ],
+    star: [410, 190],
+  },
+  {
+    /* The way up. At every height, a candle lights the other side of the crate. */
+    id: 'chandelier',
+    mood: 'morning',
+    lamp: [480, 80],
+    area: [472, 70, 488, 385],
+    ledges: [
+      [150, 480, 170, 24],
+      [640, 130, 200, 24],
+    ],
+    start: [180, 480],
+    door: [780, 130],
+    things: [{ kind: 'crate', shadow: [360, 480, 240, 28], scale: 2.2 }],
+    sparks: [],
+    candles: [
+      [430, 400, 55],
+      [548, 255, 60],
+      [430, 110, 45],
+    ],
+    star: [210, 270],
+  },
+  {
+    /* After the first jump, the figure stands on the wrong side for the second candle and has to walk back. */
+    id: 'lights',
+    mood: 'forest',
+    lamp: [660, 100],
+    area: [220, 90, 680, 110],
+    ledges: [
+      [20, 430, 120, 24],
+      [810, 430, 130, 24],
+    ],
+    start: [40, 430],
+    door: [885, 430],
+    things: [{ kind: 'crate', shadow: [160, 430, 170, 28], scale: 2 }],
+    sparks: [],
+    candles: [
+      [380, 430, 34],
+      [600, 430, 34],
+    ],
+    star: [330, 270],
+  },
+  {
+    /* The thorns are too high to jump over. Only in the light is there a way through. */
+    id: 'cleansed',
+    mood: 'night',
+    lamp: [560, 110],
+    area: [240, 100, 640, 120],
+    ledges: [[20, 430, 920, 24]],
+    start: [50, 430],
+    door: [885, 430],
+    things: [
+      { kind: 'thorns', shadow: [300, 210, 60, 220], scale: 2 },
+      { kind: 'book', shadow: [740, 345, 90, 26], scale: 1.5 },
+    ],
+    sparks: [],
+    candles: [[560, 372, 82]],
+    star: [650, 210],
+  },
+  {
+    /* The thorns differ in speed, so only one of them is in its light at a time. In between, there is room to wait. */
+    id: 'sentries',
+    mood: 'forest',
+    lamp: [600, 110],
+    area: [300, 100, 680, 120],
+    ledges: [
+      [20, 430, 920, 24],
+      [455, 345, 90, 20],
+    ],
+    start: [40, 430],
+    door: [890, 430],
+    things: [
+      { kind: 'thorns', shadow: [230, 200, 50, 230], scale: 1.6 },
+      { kind: 'thorns', shadow: [500, 200, 50, 230], scale: 2.2 },
+    ],
+    sparks: [],
+    candles: [
+      [375, 372, 78],
+      [625, 372, 78],
+    ],
+    star: [500, 225],
+  },
+  {
+    /* No time to move the lamp on silk. It has to be low before the figure sets off, so that both hang above the light. */
+    id: 'veils',
+    mood: 'morning',
+    lamp: [560, 90],
+    area: [340, 80, 640, 240],
+    ledges: [
+      [20, 430, 180, 24],
+      [710, 430, 230, 24],
+    ],
+    start: [50, 430],
+    door: [885, 430],
+    things: [
+      { kind: 'silk', shadow: [260, 430, 120, 18], scale: 1.4 },
+      { kind: 'silk', shadow: [400, 450, 120, 18], scale: 2 },
+    ],
+    sparks: [],
+    candles: [
+      [340, 425, 48],
+      [560, 425, 48],
+    ],
+    star: [570, 195],
+  },
+  {
+    /* The hole wanders by itself, and the lamp moves the swing on. */
+    id: 'flicker',
+    mood: 'night',
+    lamp: [600, 110],
+    area: [380, 100, 620, 120],
+    ledges: [
+      [20, 430, 170, 24],
+      [800, 430, 140, 24],
+    ],
+    start: [50, 430],
+    door: [885, 430],
+    things: [
+      { kind: 'crate', shadow: [250, 430, 190, 28], scale: 1.8, swing: { way: 80, seconds: 5 } },
+    ],
+    sparks: [],
+    candles: [[480, 430, 40]],
+    star: [700, 262],
+  },
+  {
+    /* The book sinks into the light, so only its left end carries all the way down. */
+    id: 'descent',
+    mood: 'evening',
+    lamp: [560, 110],
+    area: [380, 104, 640, 118],
+    ledges: [
+      [20, 400, 130, 24],
+      [375, 420, 95, 24],
+      [810, 290, 130, 24],
+    ],
+    start: [50, 400],
+    door: [880, 290],
+    things: [
+      { kind: 'book', shadow: [175, 420, 170, 32], scale: 1.8 },
+      { kind: 'crate', shadow: [500, 420, 130, 32], scale: 1.8 },
+    ],
+    weights: [{ pair: [0, 1], rise: 0, sink: 50 }],
+    sparks: [],
+    candles: [
+      [305, 490, 50],
+      [640, 350, 34],
+    ],
+    star: [410, 230],
+  },
+  {
+    /* On the left, there is a hole to jump over, and on the right, the crate has to stay above the light. */
+    id: 'sconces',
+    mood: 'morning',
+    mirror: 480,
+    lamp: [500, 110],
+    area: [480, 80, 720, 300],
+    ledges: [[390, 480, 180, 24]],
+    start: [430, 480],
+    door: [530, 480],
+    things: [{ kind: 'crate', shadow: [385, 440, 150, 28], scale: 1.9, mirrored: true }],
+    sparks: [
+      [170, 170],
+      [790, 170],
+    ],
+    candles: [
+      [320, 440, 42],
+      [320, 370, 42],
+      [320, 300, 42],
+      [650, 420, 70],
+    ],
+    star: [150, 420],
+  },
+  {
+    /* At the door, the lamp has to go back: the thorns into the light, and the crate onto the lock. */
+    id: 'festival',
+    mood: 'night',
+    lamp: [650, 90],
+    area: [260, 80, 660, 330],
+    ledges: [
+      [20, 470, 130, 24],
+      [700, 250, 240, 24],
+    ],
+    start: [50, 470],
+    door: [900, 250],
+    things: [
+      { kind: 'crate', shadow: [165, 470, 190, 28], scale: 2 },
+      { kind: 'thorns', shadow: [790, 130, 40, 120], scale: 1.15 },
+    ],
+    sparks: [[230, 170]],
+    locks: [[250, 484]],
+    candles: [
+      [420, 470, 40],
+      [420, 405, 40],
+      [420, 340, 40],
+      [420, 275, 40],
+      [812, 190, 66],
+    ],
+    star: [60, 140],
   },
 ] as const satisfies readonly Plan[];
 

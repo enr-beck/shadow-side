@@ -17,7 +17,7 @@ const de = {
     version: (v: string) => `Version ${v}`,
   },
   /* What each act is about. On the narrow buttons of the start screen, so short. */
-  acts: ['Lampe', 'Schlösser', 'Pendel', 'Spiegel', 'Leuchtfarbe', 'Gegengewichte'],
+  acts: ['Lampe', 'Schlösser', 'Pendel', 'Spiegel', 'Leuchtfarbe', 'Gegengewichte', 'Kerzen'],
   game: {
     home: 'Zum Start',
     scene: (n: number, name: string) => `${n}. ${name}`,
@@ -65,6 +65,8 @@ const de = {
       'Auf manchen Wänden ist grüne Leuchtfarbe. Lässt du die Lampe kurz ruhen und bewegst sie dann, hinterlässt dort jeder Schatten einen Abdruck, der drei Sekunden bleibt. Er trägt dich wie ein Schatten, wandert aber nicht mit. Auch auf einem Schloss zählt er, und Dornen bleiben gefährlich.',
     weights:
       'Hängen zwei Gegenstände am selben Faden, sind sie Gegengewichte: Stehst du auf dem Schatten des einen, sinkt er, und der andere steigt. Gehst du herunter, bleiben beide, wo sie sind.',
+    candles:
+      'Kerzen löschen den Teil eines Schattens aus, den sie beleuchten. Dort trägt er dich nicht, und auch Dornen sind dort harmlos. Feste Absätze bleiben, wie sie sind.',
     star: 'In jeder Szene hängt ein goldener Stern. Die Tür braucht ihn nicht, aber er zählt nur, wenn du mit ihm durch die Tür gehst.',
     prompter:
       'Kommst du in einer Szene mehrmals nicht weiter, flüstert dir der Souffleur einen deutlicheren Tipp zu. Auf Wunsch macht dir eine blasse Figur den Anfang vor.',
@@ -369,6 +371,56 @@ const de = {
       name: 'Im Gleichgewicht',
       hint: 'Das Buch hebt die Kiste und gehört auf das Schloss. Die Seide hebt die Dornen an der Tür.',
       tip: 'Lass dich auf dem Buch ganz nach unten sinken und spring auf den Absatz. Spring von dort auf die Seide und bleib, bis sie fast reißt, dann hängen die Dornen hoch genug. Weiter geht es über die Kiste zur Tür. Lauf unter den Dornen hindurch und schieb das Buch mit der Lampe auf das Schloss.',
+    },
+    candles: {
+      name: 'Kerzenschein',
+      hint: 'Wo Kerzenlicht auf den Schatten fällt, trägt er nicht.',
+      tip: 'Zieh die Lampe nach links, bis das Loch in der Mitte des Schattens liegt. Halte an und spring hinüber. Zieh die Lampe dann erst nach unten und danach ganz nach links.',
+    },
+    chandelier: {
+      name: 'Kronleuchter',
+      hint: 'Hinauf geht es im Zickzack. Jede Kerze leuchtet auf eine andere Seite des Schattens.',
+      tip: 'Stell dich auf die rechte Seite des Schattens und zieh die Lampe nach unten, bis die erste Kerze unter dir liegt. Halte zwischen zwei Kerzen an und geh auf die andere Seite: vor der zweiten nach links, danach wieder nach rechts zur Tür.',
+    },
+    lights: {
+      name: 'Zwei Lichter',
+      hint: 'Zwei Kerzen, zwei Löcher. Nach dem ersten Sprung stehst du auf der falschen Seite.',
+      tip: 'Halte die Lampe an, wenn das Loch in der Mitte liegt, und spring hinüber. Lass den Schatten danach nur ein Stück weiterfahren und lauf zu seinem linken Rand zurück, bevor die zweite Kerze kommt.',
+    },
+    cleansed: {
+      name: 'Im Schutz des Lichts',
+      hint: 'Über diese Dornen springt niemand. Aber auch ihr Schatten erlischt im Kerzenlicht.',
+      tip: 'Bleib stehen und zieh die Lampe nach links, bis die Dornen mitten im Licht der Kerze stehen. Dann kannst du einfach hindurchlaufen, ohne zu springen.',
+    },
+    sentries: {
+      name: 'Zwei Wächter',
+      hint: 'Zwei Dornen, zwei Kerzen, aber nur eine Lampe.',
+      tip: 'Zieh die Lampe nach links, bis die ersten Dornen im Licht stehen, und lauf hindurch. Warte zwischen den Kerzen und zieh die Lampe ein Stück zurück, bis die zweiten Dornen im Licht stehen.',
+    },
+    veils: {
+      name: 'Über den Flammen',
+      hint: 'Seide lässt dir keine Zeit für die Lampe. Richte alles her, bevor du losläufst.',
+      tip: 'Zieh die Lampe weit nach unten und ein wenig nach links, bis beide Tücher über dem Licht der Kerzen hängen. Spring erst dann los, von Tuch zu Tuch und weiter zur Tür.',
+    },
+    flicker: {
+      name: 'Flackern',
+      hint: 'Die Kiste schwingt durch das Licht, und das Loch wandert mit.',
+      tip: 'Spring auf die Kiste, wenn sie zu dir kommt. Stell die Lampe weiter nach links und bleib auf dem Rand, der nicht ins Licht gerät. Kommt das Loch auf dich zu, spring darüber.',
+    },
+    descent: {
+      name: 'Dem Licht entgegen',
+      hint: 'Das Buch hebt die Kiste. Aber unter ihm brennt eine Kerze.',
+      tip: 'Bleib links auf dem Buch, dort trägt es dich weiter. Hängt die Kiste deutlich höher als vorher, spring über das Loch auf den Absatz. Zieh die Lampe nach rechts, bis du die Kiste erreichst, und spring über sie zur Tür. Achte auf die kleine Kerze.',
+    },
+    sconces: {
+      name: 'Doppelt beleuchtet',
+      hint: 'Zwei Schatten, zwei Funken. Links und rechts stehen die Kerzen verschieden.',
+      tip: 'Nach rechts: Zieh die Lampe erst nach unten und dann nach rechts, so bleibt der Schatten über der großen Kerze. Nach links: Halte an, wenn das Loch in der Mitte des Schattens liegt, und spring hinüber.',
+    },
+    festival: {
+      name: 'Lichterfest',
+      hint: 'Ein Funke, ein Schloss, Dornen und fünf Kerzen. An der Tür musst du noch einmal zurückdenken.',
+      tip: 'Zieh die Lampe ganz nach unten und hol links oben den Funken. Zieh sie dann nach links, so fährt der Schatten knapp über die vier Kerzen. Bleib oben links auf dem Absatz stehen und zieh die Lampe ganz zurück nach rechts oben. Dann stehen die Dornen im Licht, und die Kiste liegt auf dem Schloss.',
     },
   },
   changelog: {

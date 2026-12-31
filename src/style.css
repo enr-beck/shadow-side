@@ -37,6 +37,9 @@
   --paint: #a8ffd0;
   --paint-edge: #eafff2;
   --print: #0f5a50;
+  --candle: #ffd06a;
+  --candle-rim: #fff0bd;
+  --flame: #f08a24;
   --paper: #fff3d6;
   --page: #d8c49a;
   --crate: #c97b34;
@@ -791,6 +794,35 @@ body:has(#game:not([hidden], .solved)) #update {
 .print.deadly {
   fill: var(--thorn-shadow);
 }
+.candle-light {
+  fill: var(--candle);
+  opacity: 0.5;
+}
+.rim {
+  fill: none;
+  stroke: var(--candle-rim);
+  stroke-width: 2.5;
+  stroke-dasharray: 3 5;
+}
+.holder {
+  fill: var(--crate-edge);
+}
+.wax,
+.core {
+  fill: var(--paper);
+}
+.flame {
+  fill: var(--flame);
+  animation: flicker 0.9s ease-in-out infinite alternate;
+}
+@keyframes flicker {
+  from {
+    transform: scale(0.94, 0.9) skewX(-4deg);
+  }
+  to {
+    transform: scale(1.02, 1.08) skewX(4deg);
+  }
+}
 .twin {
   opacity: 0.45;
 }
@@ -970,7 +1002,8 @@ body:has(#game:not([hidden], .solved)) #update {
   fill: var(--red);
 }
 @media (prefers-reduced-motion: reduce) {
-  .star path {
+  .star path,
+  .flame {
     animation: none;
   }
   .collected .burst,

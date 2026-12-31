@@ -51,8 +51,13 @@ function toGo({ sparks, door }: Plan, state: State) {
   return Math.hypot(door[0] - state.x, door[1] - state.y);
 }
 
-/* from: where the search starts, if not at the start of the scene */
-export function solve(plan: Plan, moveLamp: boolean, from?: State): Turn[] | null {
+/* from: where the search starts, if not at the start of the scene. calm: only moves the lamp while the figure
+   stands still, so nobody has to do both at once. */
+export function solve(
+  plan: Plan,
+  moveLamp: boolean,
+  { from, calm = false }: { from?: State; calm?: boolean } = {},
+): Turn[] | null {
   const scene = readScene(plan);
   const actions: Action[] = [];
   /* Counterweights make the search longer, so it leaves out what makes no difference: up and down in a flat area */
@@ -81,10 +86,12 @@ export function solve(plan: Plan, moveLamp: boolean, from?: State): Turn[] | nul
     if (++tried > LIMIT) throw new Error(`${plan.id}: no result after ${LIMIT} positions`);
     for (const action of actions) {
       if (action.jump && entry.state.on < 0) continue;
+      const movesLamp = action.lamp[0] !== 0 || action.lamp[1] !== 0;
+      if (calm && movesLamp && (action.walk || action.jump || entry.state.on < 0)) continue;
       let { state } = entry;
       for (let i = 0; i < ACTION && !state.lost && !state.solved; i++)
         state = tick(scene, state, inputFor(action, state, i));
-      if (state.lost) continue;
+      if (state.lost || (calm && movesLamp && state.on < 0)) continue;
       const next: Entry = { state, length: entry.length + 1, action, before: entry };
       if (state.solved) return turns(next);
       const key = nearly(scene, state);

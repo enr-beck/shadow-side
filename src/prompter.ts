@@ -67,6 +67,16 @@ export const WAYS: Record<SceneId, string> = {
   pace: '>1 >^1 >4 .6',
   chain: '>1 >^1 >4 .4',
   balance: '>1 >^1 >4 .15 >^1 >3 .1',
+  candles: '>5 .l3 >^1 >3 .3',
+  chandelier: '>5 >^1 >5 .d2',
+  lights: '>5 .l3 >^1 >3 .3',
+  cleansed: '.l5 >8',
+  sentries: '.l5 >14',
+  veils: '.d3 .l2 >4',
+  flicker: '>4 .2 >^1 >4 .2',
+  descent: '>^1 >4 .9',
+  sconces: '.^1 .6 .d4',
+  festival: '>2 >^1 >3 .d3',
 };
 
 /* Every action lasts this many steps */

@@ -22,7 +22,7 @@ import {
   type State,
   WIDTH,
 } from './rules.ts';
-import type { Thing } from './scenes.ts';
+import type { Plan, Thing } from './scenes.ts';
 
 /* What the figure looks like, apart from its position */
 export interface Pose {
@@ -203,6 +203,15 @@ const mirrorAt = (x: number, top: number, bottom: number) => {
   <g class="twin">${LAMP_SHAPE}</g>`;
 };
 
+/* A candle, a little below the middle of its light so that the flame is in it */
+const candle = ([x, y, radius]: NonNullable<Plan['candles']>[number]) =>
+  `<g class="candle" transform="translate(${x} ${y})">
+    <circle class="rim" r="${radius}"/>
+    <path class="holder" d="M-13 27H13L9 33H-9z"/>
+    ${rect('wax', { x: -6, y: 2, w: 12, h: 25 }, 2)}
+    <g class="flame"><path d="M0-19C8-8 7 1 0 1S-8-8 0-19z"/><path class="core" d="M0-10C4-4 3 0 0 0S-4-4 0-10z"/></g>
+  </g>`;
+
 /* The outline of a print. The paint may have cut it off, so its size changes. */
 const printShape = (deadly: boolean, { x, y, w, h }: Box) =>
   deadly
@@ -237,6 +246,7 @@ export function buildPicture(place: Element, scene: Scene, key: string, extra = 
   const [left, top, right, bottom] = plan.area;
   const [doorX, doorY] = plan.door;
   const halo = `url(#halo-${key})`;
+  const candles = plan.candles ?? [];
   /* There is always a partner */
   const casts = things.flatMap((hanging) => {
     const t = plan.things[hanging.of];
@@ -251,6 +261,13 @@ export function buildPicture(place: Element, scene: Scene, key: string, extra = 
       <radialGradient id="halo-${key}">
         <stop class="halo-near" offset="0"/><stop class="halo-middle" offset="0.35"/><stop class="halo-far" offset="1"/>
       </radialGradient>
+      ${
+        candles.length
+          ? `<mask id="unlit-${key}" maskUnits="userSpaceOnUse" x="0" y="0" width="${WIDTH}" height="${HEIGHT}">
+        <rect width="${WIDTH}" height="${HEIGHT}" fill="#fff"/>${candles.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}"/>`).join('')}
+      </mask>`
+          : ''
+      }
     </defs>
     <rect width="${WIDTH}" height="${HEIGHT}" fill="url(#light-${key})"/>
     ${backdrop(plan.mood)}
@@ -264,9 +281,13 @@ export function buildPicture(place: Element, scene: Scene, key: string, extra = 
       <path class="opening" d="M-17 0V-45a17 17 0 0 1 34 0V0z"/>
       <path class="lock" d="M-5-32a5 5 0 1 1 7 4.6V-17h-4v-10.4A5 5 0 0 1-5-32z"/>
     </g>
+    ${candles.map(([x, y, r]) => `<circle class="candle-light" cx="${x}" cy="${y}" r="${r}"/><circle class="candle-light" cx="${x}" cy="${y}" r="${r * 0.6}"/>`).join('')}
+    <g${candles.length ? ` mask="url(#unlit-${key})"` : ''}>
     ${plan.paint ? casts.map(({ hanging }) => `<g class="print${hanging.deadly ? ' deadly' : ''}"></g>`.repeat(PRINTS)).join('') : ''}
     ${casts.map(() => '<path class="beam"/>').join('')}
     ${casts.map(({ t, hanging }) => shadow(t, shadowOf(hanging, 0, 0), hanging.mirror !== null)).join('')}
+    </g>
+    ${candles.map(candle).join('')}
     ${plan.sparks
       .map(
         ([x, y]) =>

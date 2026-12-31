@@ -17,7 +17,7 @@ const en: Texts = {
     act: (n) => `Act ${n}`,
     version: (v) => `Version ${v}`,
   },
-  acts: ['Lamp', 'Locks', 'Pendulums', 'Mirror', 'Glowing paint', 'Counterweights'],
+  acts: ['Lamp', 'Locks', 'Pendulums', 'Mirror', 'Glowing paint', 'Counterweights', 'Candles'],
   game: {
     home: 'To the start',
     scene: (n, name) => `${n}. ${name}`,
@@ -64,6 +64,8 @@ const en: Texts = {
       'Some walls have green glowing paint. If you let the lamp rest for a moment and then move it, every shadow leaves a print there, which stays for three seconds. It carries you like a shadow, but does not move. It also counts on a lock, and thorns stay dangerous.',
     weights:
       'Two things on the same thread are counterweights: if you stand on the shadow of one, it sinks and the other one rises. If you leave it, both stay where they are.',
+    candles:
+      'Candles wipe out the part of a shadow that they light. There, it does not carry you, and thorns do no harm either. Fixed ledges stay as they are.',
     star: 'There is a golden star in every scene. The door does not need it, but it only counts if you take it through the door.',
     prompter:
       'If you fail several times in a scene, the prompter whispers a clearer hint to you. If you like, a pale figure shows you how to start.',
@@ -368,6 +370,56 @@ const en: Texts = {
       name: 'In balance',
       hint: 'The book lifts the crate and belongs on the lock. The silk lifts the thorns at the door.',
       tip: 'Let the book sink with you all the way down and jump onto the ledge. From there, jump onto the silk and stay until it almost tears, and the thorns hang high enough. The crate takes you on to the door. Walk below the thorns and push the book onto the lock with the lamp.',
+    },
+    candles: {
+      name: 'Candlelight',
+      hint: 'Where candlelight falls on the shadow, it does not carry.',
+      tip: 'Drag the lamp to the left until the hole is in the middle of the shadow. Stop there and jump across. Then drag the lamp down first and all the way to the left after that.',
+    },
+    chandelier: {
+      name: 'Chandelier',
+      hint: 'The way up is a zigzag. Each candle lights another side of the shadow.',
+      tip: 'Stand on the right side of the shadow and drag the lamp down until the first candle is below you. Stop between two candles and change sides: to the left before the second one, then back to the right for the door.',
+    },
+    lights: {
+      name: 'Two lights',
+      hint: 'Two candles, two holes. After the first jump, you are on the wrong side.',
+      tip: 'Stop the lamp when the hole is in the middle, and jump across. Then let the shadow move on only a little and walk back to its left edge before the second candle comes.',
+    },
+    cleansed: {
+      name: 'In the safety of light',
+      hint: 'Nobody can jump over these thorns. But their shadow goes out in candlelight, too.',
+      tip: 'Stay where you are and drag the lamp to the left until the thorns are in the middle of the candlelight. Then simply walk through without jumping.',
+    },
+    sentries: {
+      name: 'Two guards',
+      hint: 'Two sets of thorns, two candles, but only one lamp.',
+      tip: 'Drag the lamp to the left until the first thorns are in the light, and walk through. Wait between the candles and drag the lamp back a little until the second thorns are in the light.',
+    },
+    veils: {
+      name: 'Above the flames',
+      hint: 'Silk leaves you no time for the lamp. Prepare everything before you set off.',
+      tip: 'Drag the lamp far down and a little to the left until both cloths hang above the candlelight. Only then set off, from cloth to cloth and on to the door.',
+    },
+    flicker: {
+      name: 'Flickering',
+      hint: 'The crate swings through the light, and the hole moves along.',
+      tip: 'Jump onto the crate when it comes to you. Move the lamp further to the left and stay on the edge that does not get into the light. When the hole comes towards you, jump over it.',
+    },
+    descent: {
+      name: 'Down into the light',
+      hint: 'The book lifts the crate. But a candle burns below it.',
+      tip: 'Stay on the left of the book, where it keeps carrying you. Once the crate hangs much higher than before, jump over the hole onto the ledge. Drag the lamp to the right until you can reach the crate, and take it to the door. Mind the small candle.',
+    },
+    sconces: {
+      name: 'Lit twice',
+      hint: 'Two shadows, two sparks. The candles on the left and on the right differ.',
+      tip: 'To the right: drag the lamp down first and then to the right, so that the shadow stays above the large candle. To the left: stop when the hole is in the middle of the shadow, and jump across.',
+    },
+    festival: {
+      name: 'Festival of lights',
+      hint: 'A spark, a lock, thorns and five candles. At the door, you have to think back once more.',
+      tip: 'Drag the lamp all the way down and get the spark at the top left. Then drag it to the left, and the shadow passes just above the four candles. Stay on the left of the upper ledge and drag the lamp all the way back to the top right. Then the thorns are in the light, and the crate lies on the lock.',
     },
   },
   changelog: {
