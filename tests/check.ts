@@ -33,7 +33,9 @@ import {
 } from '../src/random.ts';
 import {
   begin,
+  type Box,
   castBy,
+  type Hanging,
   type Input,
   isOpen,
   isTorn,
@@ -328,6 +330,49 @@ const read = (file: string) => readFileSync(new URL(file, root), 'utf8');
   assert.equal(glow({ x: 608, y: 300, on: -1 }, 1).lost, 'thorns', 'but above it');
 }
 
+/* ---------- Plates and rails ---------- */
+{
+  const slide = readScene({
+    id: 'slide',
+    mood: 'evening',
+    lamp: [480, 100],
+    area: [300, 80, 660, 300],
+    ledges: [[0, 400, 300, 20]],
+    start: [20, 400],
+    door: [900, 400],
+    things: [
+      { kind: 'crate', shadow: [430, 300, 100, 20], scale: 1.25, rail: 2.5 },
+      { kind: 'book', shadow: [600, 300, 100, 20], scale: 1.25 },
+    ],
+    plates: [{ at: [150, 400], moves: [0] }],
+    sparks: [],
+  });
+  const run = (from: Partial<State>, steps: number, input: Partial<Input> = {}) => {
+    let state: State = { ...begin(slide), ...from };
+    for (let i = 0; i < steps; i++)
+      state = tick(slide, state, { walk: 0, jump: false, lampX: 480, lampY: 100, ...input });
+    return state;
+  };
+  const [crate, book] = slide.things as [Hanging, Hanging];
+  const round = (box: Box) => [box.x, box.y, box.w, box.h].map(Math.round);
+  const pressed = run({}, 30, { walk: 1 });
+  assert.equal(pressed.slides[0]!.to, 1, 'the step onto the plate');
+  const near = run(pressed, 120);
+  /* Twice as large, and twice as far from the lamp */
+  assert.deepEqual(round(castBy(crate, near)), [380, 500, 200, 40]);
+  assert.deepEqual(round(castBy(book, near)), [600, 300, 100, 20], 'only what belongs to it moves');
+  assert.equal(near.slides[0]!.to, 1, 'standing on it does nothing more');
+  const back = run(run(near, 30, { walk: 1 }), 30, { walk: -1 });
+  assert.equal(back.slides[0]!.to, 0, 'the next step');
+  assert.deepEqual(round(castBy(crate, run(back, 120))), [430, 300, 100, 20], 'sends it back');
+  assert.equal(run({}, 20, { jump: true, walk: 1 }).slides[0]!.to, 0, 'not while jumping over it');
+  /* Three quarters of the way along the shadow, before and after */
+  const rider = { x: 505 - 12, y: 300, on: 1, last: 1, slides: [{ at: 0, to: 1 }] as const };
+  const carried = run(rider, 120);
+  assert.equal(carried.on, 1);
+  assert.deepEqual([Math.round(carried.x + 12), Math.round(carried.y)], [530, 500]);
+}
+
 /* ---------- Scenes ---------- */
 {
   assert.equal(new Set(SCENES.map((s) => s.id)).size, SCENES.length);
@@ -355,7 +400,8 @@ const read = (file: string) => readFileSync(new URL(file, root), 'utf8');
     const { id, ...plan } = decode(code, SCENES[i]!.id);
     assert.equal(encode({ id, ...plan }), code, `${id}: the code changes`);
     /* What is left out has a default */
-    const seen = (scene: Plan) => JSON.stringify(readScene({ ...scene, id: '' }).things);
+    const seen = (scene: Plan) =>
+      JSON.stringify([readScene({ ...scene, id: '' }).things, scene.plates]);
     assert.equal(seen(plan as Plan), seen(SCENES[i]!), `${id}: the code loses something`);
     assert.match(code, /^[\w.,-]+$/, 'fits into a link');
   }
@@ -363,7 +409,7 @@ const read = (file: string) => readFileSync(new URL(file, root), 'utf8');
     '',
     '2_mevening',
     '1_mevening',
-    `${codes[0]!}_q1,2`,
+    `${codes[0]!}_y1,2`,
     codes[0]!.replace('_s', '_sx'),
   ])
     assert.throws(() => decode(broken, ''), broken);

@@ -320,6 +320,21 @@ test('the lamp moves a shadow into candlelight, and there it does not carry', as
   await expect(message(page)).toHaveText(de.game.fall);
 });
 
+test('a step on a plate brings the crate closer to the lamp, and its shadow grows', async ({
+  page,
+}) => {
+  await open(page);
+  await openScene(page, 'rails');
+  const width = async () => (await page.locator('#picture .cast .shadow').boundingBox())!.width;
+  const small = await width();
+  await page.keyboard.down('d');
+  await until(page, 'on the plate', ({ x }) => x > 120);
+  await page.keyboard.up('d');
+  await expect(page.locator('#picture .plate')).toHaveClass(/pressed/);
+  await pass(page, 100);
+  expect((await width()) / small).toBeCloseTo(2, 1);
+});
+
 test('after a fall, the figure is back at the start', async ({ page }) => {
   await open(page);
   await openScene(page, 'push');

@@ -1,5 +1,5 @@
 /* A whole scene as a short code: one line that also fits into a link. Parts are separated by _, each is a letter with
-   its numbers. A thing also has its scale, and three numbers for its swing. A capital letter means that it has a
+   its numbers. A thing also has its scale, and then one number for its rail or three for its swing. A capital letter means that it has a
    second shadow in the mirror.
 
    1_mevening_l480,100_a300,90,660,190_f20,440,180,24_c260,430,120,30,1.6_s50,440_d880,440 */
@@ -8,8 +8,8 @@ import type { Mood, Plan, Point, Rect, Thing, Weights } from './scenes.ts';
 const VERSION = '1';
 const MOODS: readonly Mood[] = ['evening', 'forest', 'night', 'morning'];
 const KINDS = { c: 'crate', b: 'book', t: 'thorns', i: 'silk' } as const;
-/* Lamp, area, reflecting mirror, paint, candles, fixed ledges, weights, sparks, locks, start, door and star */
-const OTHERS = 'larpkfwzosdx';
+/* Lamp, area, reflecting mirror, paint, candles, fixed ledges, weights, plates, sparks, locks, start, door and star */
+const OTHERS = 'larpkfwqzosdx';
 type KindLetter = keyof typeof KINDS;
 const isKind = (letter: string): letter is KindLetter => Object.hasOwn(KINDS, letter);
 
@@ -23,13 +23,15 @@ export function encode(plan: Plan): string {
   if (plan.paint) add('p', plan.paint);
   for (const candle of plan.candles ?? []) add('k', candle);
   for (const ledge of plan.ledges) add('f', ledge);
-  for (const { kind, shadow, scale, swing, mirrored } of plan.things) {
+  for (const { kind, shadow, scale, rail, swing, mirrored } of plan.things) {
     const letter = Object.keys(KINDS).find((k) => isKind(k) && KINDS[k] === kind) ?? '';
     const numbers = [...shadow, scale];
-    if (swing) numbers.push(swing.way, swing.seconds, swing.passed ?? 0);
+    if (rail !== undefined) numbers.push(rail);
+    else if (swing) numbers.push(swing.way, swing.seconds, swing.passed ?? 0);
     add(mirrored ? letter.toUpperCase() : letter, numbers);
   }
   for (const { pair, rise, sink } of plan.weights ?? []) add('w', [...pair, rise, sink]);
+  for (const { at, moves } of plan.plates ?? []) add('q', [...at, ...moves]);
   for (const spark of plan.sparks) add('z', spark);
   for (const lock of plan.locks ?? []) add('o', lock);
   add('s', plan.start);
@@ -72,7 +74,7 @@ export function decode(code: string, id: string): Plan {
   const things = read.flatMap(({ letter, numbers }): Thing[] => {
     const kind = letter.toLowerCase();
     if (!isKind(kind)) return [];
-    const [x, y, w, h, scale, way, seconds, passed] = numbers;
+    const [x, y, w, h, scale, wayOrRail, seconds, passed] = numbers;
     if (x === undefined || y === undefined || w === undefined || h === undefined || !scale)
       throw wrong(letter);
     return [
@@ -80,7 +82,11 @@ export function decode(code: string, id: string): Plan {
         kind: KINDS[kind],
         shadow: [x, y, w, h],
         scale,
-        ...(way && seconds ? { swing: { way, seconds, passed: passed ?? 0 } } : {}),
+        ...(wayOrRail && seconds
+          ? { swing: { way: wayOrRail, seconds, passed: passed ?? 0 } }
+          : wayOrRail
+            ? { rail: wayOrRail }
+            : {}),
         ...(letter === kind ? {} : { mirrored: true }),
       },
     ];
@@ -88,6 +94,12 @@ export function decode(code: string, id: string): Plan {
   const weights = all<readonly [number, number, number, number]>('w', 4).map(
     ([a, b, rise, sink]): Weights => ({ pair: [a, b], rise, sink }),
   );
+  const plates = read
+    .filter(({ letter }) => letter === 'q')
+    .map(({ numbers: [x, y, ...moves] }) => {
+      if (x === undefined || y === undefined) throw wrong('q');
+      return { at: [x, y] as const, moves };
+    });
   const candles = all<readonly [number, number, number]>('k', 3);
   const [mirror] = all<readonly [number]>('r', 1);
   const [paint] = all<Rect>('p', 4);
@@ -107,6 +119,7 @@ export function decode(code: string, id: string): Plan {
     ...(paint ? { paint } : {}),
     ...(candles.length ? { candles } : {}),
     ...(weights.length ? { weights } : {}),
+    ...(plates.length ? { plates } : {}),
     ...(star ? { star } : {}),
   };
 }

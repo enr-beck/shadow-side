@@ -17,7 +17,16 @@ const de = {
     version: (v: string) => `Version ${v}`,
   },
   /* What each act is about. On the narrow buttons of the start screen, so short. */
-  acts: ['Lampe', 'Schlösser', 'Pendel', 'Spiegel', 'Leuchtfarbe', 'Gegengewichte', 'Kerzen'],
+  acts: [
+    'Lampe',
+    'Schlösser',
+    'Pendel',
+    'Spiegel',
+    'Leuchtfarbe',
+    'Gegengewichte',
+    'Kerzen',
+    'Schiebekulissen',
+  ],
   game: {
     home: 'Zum Start',
     scene: (n: number, name: string) => `${n}. ${name}`,
@@ -110,6 +119,8 @@ const de = {
       'Hängen zwei Gegenstände am selben Faden, sind sie Gegengewichte: Stehst du auf dem Schatten des einen, sinkt er, und der andere steigt. Gehst du herunter, bleiben beide, wo sie sind.',
     candles:
       'Kerzen löschen den Teil eines Schattens aus, den sie beleuchten. Dort trägt er dich nicht, und auch Dornen sind dort harmlos. Feste Absätze bleiben, wie sie sind.',
+    rails:
+      'Trittst du auf eine Platte, fahren alle Gegenstände mit demselben Zeichen an das andere Ende ihrer Schiene, und beim nächsten Tritt wieder zurück. Nah an der Lampe ist ein Schatten groß und schnell, nah an der Wand klein und langsam. Dabei wandert er auch von der Lampe weg oder zu ihr hin.',
     star: 'In jeder Szene hängt ein goldener Stern. Die Tür braucht ihn nicht, aber er zählt nur, wenn du mit ihm durch die Tür gehst.',
     prompter:
       'Kommst du in einer Szene mehrmals nicht weiter, flüstert dir der Souffleur einen deutlicheren Tipp zu. Auf Wunsch macht dir eine blasse Figur den Anfang vor.',
@@ -464,6 +475,56 @@ const de = {
       name: 'Lichterfest',
       hint: 'Ein Funke, ein Schloss, Dornen und fünf Kerzen. An der Tür musst du noch einmal zurückdenken.',
       tip: 'Zieh die Lampe ganz nach unten und hol links oben den Funken. Zieh sie dann nach links, so fährt der Schatten knapp über die vier Kerzen. Bleib oben links auf dem Absatz stehen und zieh die Lampe ganz zurück nach rechts oben. Dann stehen die Dornen im Licht, und die Kiste liegt auf dem Schloss.',
+    },
+    rails: {
+      name: 'Die Brücke',
+      hint: 'Tritt auf die Platte und sieh dir an, was der Schatten der Kiste macht.',
+      tip: 'Tritt auf die Platte und warte, bis der Schatten groß ist und unten hängt. Spring auf ihn, zieh die Lampe ganz nach links und spring von seinem rechten Rand zur Tür.',
+    },
+    footlights: {
+      name: 'Rampenlicht',
+      hint: 'Die Lampe hängt so tief, dass große Schatten nach oben wachsen. Mach die Dornen klein.',
+      tip: 'Tritt auf die Platte, dann schrumpfen die Dornen, und du kannst über sie springen. Am Rand ziehst du die Lampe nach rechts, bis das Buch nah genug ist. Fahr mit ihm hinüber, indem du sie nach links ziehst.',
+    },
+    sizes: {
+      name: 'Groß und klein',
+      hint: 'Jede Platte bewegt alles, was ihr Zeichen trägt. Mal brauchst du die Kiste groß, mal klein.',
+      tip: 'Tritt auf die linke Platte und zieh die Lampe nach rechts, dann ist der große Schatten nah genug. Die Platte in der Mitte macht Kiste und Dornen klein. Steig über die kleine Kiste nach oben, zieh die Lampe nach links und spring über die Dornen.',
+    },
+    skip: {
+      name: 'Nicht drauftreten',
+      hint: 'Nicht jede Platte tut dir einen Gefallen. Achte auf die Zeichen.',
+      tip: 'Spring über die erste Platte, sonst fährt auch die Kiste weg. Die zweite Platte hebt nur die Dornen. Fahr dann auf der Kiste hinüber: Zieh die Lampe erst nach rechts und, sobald du auf ihr stehst, nach links.',
+    },
+    swap: {
+      name: 'Platztausch',
+      hint: 'Zwei Lücken und zwei Brücken, aber immer nur eine davon ist unten.',
+      tip: 'Zieh die Lampe nach rechts und spring über das Buch auf den Absatz. Tritt dort auf die Platte: Das Buch verschwindet nach oben, und die Kiste kommt herunter. Zieh die Lampe wieder nach links und spring über sie zur Tür.',
+    },
+    cover: {
+      name: 'Zwei auf einen Streich',
+      hint: 'Zwei Schlösser und nur eine Kiste. Wie groß muss ihr Schatten sein?',
+      tip: 'Fahr auf der kleinen Kiste nach rechts, indem du die Lampe nach links ziehst. Tritt drüben auf die Platte, dann wird der Schatten groß genug für beide Schlösser. Schieb ihn mit der Lampe genau darüber.',
+    },
+    sails: {
+      name: 'Große Segel',
+      hint: 'Die Seide hängt zu hoch. Hol sie herunter und richte alles her, bevor du losspringst.',
+      tip: 'Tritt auf die Platte. Zieh die Lampe dann nach links, bis zwischen den beiden großen Tüchern und zu beiden Seiten nur schmale Lücken sind. Lauf ohne Pause hinüber.',
+    },
+    fit: {
+      name: 'Passt genau',
+      hint: 'Im Kerzenlicht sind Dornen harmlos. Aber diese hier sind zu breit für das Licht.',
+      tip: 'Tritt auf die Platte, dann werden die Dornen schmal genug. Zieh die Lampe ein kleines Stück nach links, bis sie ganz im Licht stehen, und lauf hindurch. Auch das Buch ist nun groß: Spring auf seinen Schatten und fahr mit ihm nach rechts.',
+    },
+    twofold: {
+      name: 'Doppelt groß',
+      hint: 'Für die Funken brauchst du beide Schatten groß, für den Weg zur Tür klein.',
+      tip: 'Tritt auf die Platte und warte, bis beide Schatten groß sind. Zieh die Lampe nach rechts, dann fahren sie nach links und rechts zu den Funken. Tritt danach noch einmal auf die Platte und steig rechts über den Absatz auf die kleinen Schatten und zur Tür.',
+    },
+    transformation: {
+      name: 'Verwandlung',
+      hint: 'Groß, klein und wieder groß: Die Tür geht erst auf, wenn auch unten alles stimmt.',
+      tip: 'Komm über die große Kiste in die Mitte und spring von dort nach links zum Funken. Mach dann Kiste und Dornen klein und steig nach oben. Die letzte Platte macht die Kiste wieder groß. Schieb ihren Schatten mit der Lampe auf das Schloss, sobald du an den Dornen vorbei bist.',
     },
   },
   changelog: {

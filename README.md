@@ -6,7 +6,7 @@ A platform game in a paper theatre. You can only stand on shadows. Move the lamp
 
 **[Play it in your browser](https://shadow-side.softcapgames.com/)**, on a computer or a phone.
 
-The scenes are grouped into acts, and each act brings something new, such as locks, silk, pendulums, a mirror, glowing paint, counterweights or candles. Every scene hides a golden star, and the prompter helps whoever gets stuck. Besides the acts, there are random scenes in several levels of difficulty.
+The scenes are grouped into acts, and each act brings something new, such as locks, silk, pendulums, a mirror, glowing paint, counterweights, candles or sliding scenery. Every scene hides a golden star, and the prompter helps whoever gets stuck. Besides the acts, there are random scenes in several levels of difficulty.
 
 It is available in English and German and starts in the preferred language of your browser. It can be installed as an app and then also runs without a network.
 
@@ -76,6 +76,8 @@ A scene with `paint` has glowing paint on that part of the wall. When the lamp m
 Two things in `weights` hang on one thread. While the figure stands on the shadow of one of them, it sinks and the other one rises, within the limits given there. Counterweights make the search of the solver longer, so give such scenes a flat area for the lamp.
 
 `candles` light round spots of the wall. There, shadows of things do not carry and thorns do no harm, while ledges stay. `npm test` checks that nobody has to jump and move the lamp at once in such a scene.
+
+`plates` lie on ledges, and every step on one sends its things along their `rail` between the wall and the lamp, which changes the size, speed and place of their shadows. Things on a rail cannot swing or hang on a thread with a counterweight. Here, too, nobody has to jump and move the lamp at once.
 
 **Random scenes** are not rolled in the game. They come from a stock in `src/stock.ts`, where each one has an id, its code and a calm way to the door, on which the lamp only moves while the figure stands. The game puts their names, hints and tips together from pieces in `src/lang/`. New ones go to the end of their level, together with a way to their star in `tests/stars.ts`. Ids must not change, because solved scenes are saved under them. `npm test` plays all ways and checks that every scene fits its level in `LEVELS` and needs the lamp. After a change to the rules, it reports the scenes that no longer work. The program that rolls scenes is not in this repository.
 

@@ -87,6 +87,17 @@ export const POSTERS: readonly Poster[] = [
       things: [{ kind: 'crate', shadow: [365, 96, 230, 26], scale: 3 }],
     },
   },
+  {
+    plan: {
+      mood: 'morning',
+      lamp: [415, 35],
+      ledges: [[340, 118, 100, 14]],
+      start: [383, 118],
+      things: [{ kind: 'crate', shadow: [454, 75, 70, 14], scale: 1.3, rail: 2.4 }],
+      plates: [{ at: [395, 118], moves: [0] }],
+    },
+    state: { slides: [{ at: 1, to: 1 }] },
+  },
 ];
 
 export function drawPoster(place: Element, act: number) {
