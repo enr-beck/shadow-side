@@ -2,6 +2,13 @@
 
 Was sich für Spieler in Schattenseite ändert, die neueste Version zuerst. Das Spiel zeigt diese Datei unter „Was ist neu?“.
 
+## [0.1.17] - 2026-12-31 19:16 UTC - Akt 7
+
+### Neu
+
+- Akt 7 mit zehn neuen Szenen rund um Kerzen, vom ersten Kerzenschein bis zum Lichterfest.
+- Kerzen: Wo ihr Licht auf einen Schatten fällt, hat er ein Loch und trägt dich nicht. Auch Dornen sind dort harmlos.
+
 ## [0.1.16] - 2026-12-31 18:13 UTC - Kürzerer Startbildschirm
 
 ### Geändert

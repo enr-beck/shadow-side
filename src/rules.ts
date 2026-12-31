@@ -254,6 +254,41 @@ const isAbove = (x: number, shadow: Box) =>
 /* In place of a missing print, out of reach of everything */
 const NOWHERE: Box = { x: 0, y: 2 * HEIGHT, w: 0, h: 0 };
 
+/* A piece of a shadow between two candles has to be this wide to carry */
+const SLIVER = 8;
+/* Whether the feet are above a part of the shadow that no candle lights. Only the top edge carries, so a round
+   light simply cuts it into pieces. */
+function carries(candles: Plan['candles'], x: number, shadow: Box) {
+  if (!isAbove(x, shadow)) return false;
+  if (!candles) return true;
+  const { y } = shadow;
+  let pieces = [shadow];
+  for (const [middle, height, radius] of candles) {
+    if (Math.abs(height - y) >= radius) continue;
+    const half = Math.sqrt(radius ** 2 - (height - y) ** 2);
+    pieces = pieces.flatMap((piece) => {
+      const end = piece.x + piece.w;
+      const from = Math.max(piece.x, middle + half);
+      return [
+        { ...piece, w: Math.min(end, middle - half) - piece.x },
+        { ...piece, x: from, w: end - from },
+      ];
+    });
+  }
+  return pieces.some((piece) => piece.w > SLIVER && isAbove(x, piece));
+}
+/* Whether candles light all of this part of the wall. A grid of points is exact enough. */
+function isLit(candles: Plan['candles'], { x, y, w, h }: Box) {
+  if (!candles) return false;
+  const [columns, rows] = [Math.ceil(w / 6), Math.ceil(h / 6)];
+  for (let i = 0; i <= columns; i++)
+    for (let k = 0; k <= rows; k++) {
+      const [px, py] = [x + (w * i) / columns, y + (h * k) / rows];
+      if (!candles.some(([cx, cy, radius]) => Math.hypot(px - cx, py - cy) < radius)) return false;
+    }
+  return true;
+}
+
 /* One step of STEP seconds */
 export function tick(scene: Scene, before: State, input: Input): State {
   const { plan, ledges, things } = scene;
@@ -301,7 +336,9 @@ export function tick(scene: Scene, before: State, input: Input): State {
   const thingAt = (i: number) =>
     things[i < firstPrint ? i - ledges.length : Math.floor((i - firstPrint) / PRINTS)];
   const deadly = (i: number) => thingAt(i)?.deadly ?? false;
-  const above = (shadow: Box) => isAbove(next.x, shadow);
+  /* Candles do not light the ledges away */
+  const above = (shadow: Box, i: number) =>
+    carries(i < ledges.length ? undefined : plan.candles, next.x, shadow);
 
   /* A shadow carries whoever stands on it */
   next.on = standing;
@@ -327,7 +364,7 @@ export function tick(scene: Scene, before: State, input: Input): State {
   } else if (ground) {
     next.speed = 0;
     /* Walks across to a shadow at the same height, even while both of them sink */
-    if (!above(ground)) {
+    if (!above(ground, standing)) {
       next.on = -1;
       from = Math.min(before.y, next.y);
     }
@@ -341,7 +378,7 @@ export function tick(scene: Scene, before: State, input: Input): State {
     let best: Box | undefined;
     now.forEach((shadow, i) => {
       const y = old[i]?.y ?? shadow.y;
-      if (!above(shadow) || deadly(i) || torn(i)) return;
+      if (!above(shadow, i) || deadly(i) || torn(i)) return;
       const passed = from <= y + 0.01 && next.y >= shadow.y && next.y - shadow.y < CATCH;
       if (!passed || (next.speed < 0 && shadow.y >= y)) return;
       /* Where both shadows of a thing lie on top of each other, a jump leads from one to the other */
@@ -363,14 +400,13 @@ export function tick(scene: Scene, before: State, input: Input): State {
   if (next.on >= 0) next.last = next.on;
 
   /* Thorns and door are a little smaller than they look, sparks a little larger */
-  const inThorns = now.some(
-    ({ x, y, w, h }, i) =>
-      next.x + FIGURE_WIDTH - 5 > x &&
-      next.x + 5 < x + w &&
-      next.y - 4 > y &&
-      next.y - FIGURE_HEIGHT + 6 < y + h &&
-      deadly(i),
-  );
+  const inThorns = now.some((shadow, i) => {
+    const x = Math.max(shadow.x, next.x + 5);
+    const y = Math.max(shadow.y, next.y - FIGURE_HEIGHT + 6);
+    const w = Math.min(shadow.x + shadow.w, next.x + FIGURE_WIDTH - 5) - x;
+    const h = Math.min(shadow.y + shadow.h, next.y - 4) - y;
+    return w > 0 && h > 0 && deadly(i) && !isLit(plan.candles, { x, y, w, h });
+  });
   const middle = next.x + FIGURE_WIDTH / 2;
   const reaches = ([x, y]: Point) =>
     Math.abs(middle - x) < 28 && Math.abs(next.y - FIGURE_HEIGHT / 2 - y) < 36;

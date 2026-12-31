@@ -33,6 +33,24 @@ for (const { pair, rise, sink } of plan.weights ?? []) {
   assert.ok(pair[0] !== pair[1], plan.id);
   for (const i of pair) assert.ok(things[i] && !things[i].swing, `${plan.id}: thing ${i}`);
 }
+/* Jumping and moving the lamp at once is hard, so among candles nobody has to. They also matter, and never light
+   a lock, which could not get dark then. */
+if (plan.candles) {
+  assert.ok(
+    solve(plan, true, { calm: true }),
+    `${plan.id}: only for those who do two things at once`,
+  );
+  const { candles, ...unlit } = plan;
+  const easy = solve(unlit, true, { calm: true });
+  let lit = begin(scene);
+  for (const { action } of easy ?? [])
+    for (let i = 0; i < ACTION && !lit.lost && !lit.solved; i++)
+      lit = tick(scene, lit, inputFor(action, lit, i));
+  assert.ok(!lit.solved, `${plan.id}: the candles make no difference`);
+  for (const [x, y] of plan.locks ?? [])
+    for (const [cx, cy, radius] of candles)
+      assert.ok(Math.hypot(x - cx, y - cy) > radius, `${plan.id}: a candle lights a lock`);
+}
 /* The solver treats the star like one more spark */
 assert.ok(plan.star, `${plan.id}: no star`);
 assert.ok(!state.star, `${plan.id}: the star hangs on the usual way`);
@@ -47,4 +65,4 @@ for (const action of readWay(WAYS[plan.id as SceneId]))
   }
 assert.ok(shown.on >= 0, `${plan.id}: the prompter stops in the air`);
 assert.ok(!shown.star, `${plan.id}: the prompter gives the star away`);
-assert.ok(solve(plan, true, shown), `${plan.id}: the prompter leads into a dead end`);
+assert.ok(solve(plan, true, { from: shown }), `${plan.id}: the prompter leads into a dead end`);

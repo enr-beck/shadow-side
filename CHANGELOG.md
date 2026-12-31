@@ -2,6 +2,15 @@
 
 What players notice in Shadow Side, newest version first. The game shows this file under “What’s new?”, and [CHANGELOG.de.md](CHANGELOG.de.md) to players who use it in German. The rules for new entries are in [CLAUDE.md](CLAUDE.md).
 
+## [0.1.17] - 2026-12-31 19:16 UTC - Act 7
+
+<!-- highlight -->
+
+### Added
+
+- Act 7 with ten new scenes about candles, from the first candlelight to the festival of lights. ([#27](https://github.com/enr-beck/shadow-side/pull/27))
+- Candles: where their light falls on a shadow, it has a hole and does not carry you. Thorns do no harm there either. ([#27](https://github.com/enr-beck/shadow-side/pull/27))
+
 ## [0.1.16] - 2026-12-31 18:13 UTC - A shorter start screen
 
 ### Changed

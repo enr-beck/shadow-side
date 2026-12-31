@@ -296,6 +296,21 @@ test('counterweights sink under the figure and stay there without it', async ({ 
   expect(await heights()).toEqual([510, 330]);
 });
 
+test('the lamp moves a shadow into candlelight, and there it does not carry', async ({ page }) => {
+  await open(page);
+  await openScene(page, 'candles');
+  await expect(page.locator('#picture .candle')).toHaveCount(4);
+  await page.keyboard.down('d');
+  await until(page, 'on the crate', ({ x }) => x > 300);
+  await page.keyboard.up('d');
+  await pass(page, 20);
+  expect((await look(page)).y).toBe(440);
+  await dragLamp(page, -200);
+  await until(page, 'falling through the hole', ({ y }) => y > 500);
+  await pass(page, 20);
+  await expect(message(page)).toHaveText(de.game.fall);
+});
+
 test('after a fall, the figure is back at the start', async ({ page }) => {
   await open(page);
   await openScene(page, 'push');

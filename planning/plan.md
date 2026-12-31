@@ -26,3 +26,4 @@ One file per phase, created with the skill `new-phase`. Small changes need none.
 | 008 | [phase-008-fourth-act.md](phase-008-fourth-act.md) | Ten more scenes around a mirror | in progress |
 | 009 | [phase-009-fifth-act.md](phase-009-fifth-act.md) | Ten more scenes around glowing paint | in progress |
 | 010 | [phase-010-sixth-act.md](phase-010-sixth-act.md) | Ten more scenes around counterweights | in progress |
+| 011 | [phase-011-seventh-act.md](phase-011-seventh-act.md) | Ten more scenes around candles | in progress |
