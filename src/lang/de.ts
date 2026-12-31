@@ -59,6 +59,8 @@ const de = {
       'Manche Gegenstände schwingen an ihren Fäden, und ihr Schatten schwingt mit. Mit der Lampe verschiebst du den ganzen Schwung.',
     mirror:
       'In manchen Szenen hängt ein Spiegel. Die Lampe darin gibt einigen Gegenständen einen zweiten Schatten mit hellem Rand. Er wandert seitlich andersherum, nach oben und unten aber wie der erste. Liegen beide übereinander, wechselst du mit einem Sprung vom einen auf den anderen.',
+    paint:
+      'Auf manchen Wänden ist grüne Leuchtfarbe. Lässt du die Lampe kurz ruhen und bewegst sie dann, hinterlässt dort jeder Schatten einen Abdruck, der drei Sekunden bleibt. Er trägt dich wie ein Schatten, wandert aber nicht mit. Auch auf einem Schloss zählt er, und Dornen bleiben gefährlich.',
     star: 'In jeder Szene hängt ein goldener Stern. Die Tür braucht ihn nicht, aber er zählt nur, wenn du mit ihm durch die Tür gehst.',
     prompter:
       'Kommst du in einer Szene mehrmals nicht weiter, flüstert dir der Souffleur einen deutlicheren Tipp zu. Auf Wunsch macht dir eine blasse Figur den Anfang vor.',
@@ -263,6 +265,56 @@ const de = {
       name: 'Spiegelsaal',
       hint: 'Kiste, Seide und Dornen, alles doppelt. Und die Kiste wird unten noch einmal gebraucht.',
       tip: 'Fahr auf dem linken Schatten der Kiste ganz nach oben und hol an seinem linken Rand den Funken. Spring auf den rechten Schatten der Seide und zieh die Lampe sofort nach rechts, dann reicht der Sprung zur Tür. Stell dich dort weit nach rechts, denn mit der Lampe kommen auch die Dornen herunter. Zieh sie nach oben, bis die Kiste auf dem Schloss liegt.',
+    },
+    afterglow: {
+      name: 'Nachleuchten',
+      hint: 'Grüne Leuchtfarbe merkt sich Schatten. Lass die Lampe kurz ruhen und zieh sie dann weg.',
+      tip: 'Fahr auf dem ersten Schatten auf die Leuchtfarbe und halte die Lampe kurz still. Zieh sie dann nach rechts: Du bleibst auf dem Abdruck, und der zweite Schatten kommt dir entgegen. Spring hinüber und fahr mit der Lampe nach links zur Tür.',
+    },
+    reminder: {
+      name: 'Merkzettel',
+      hint: 'Zwei Schlösser und nur ein Buch davor. Aber die Wand hat ein kurzes Gedächtnis.',
+      tip: 'Zieh die Lampe nach rechts, damit die Kiste näher kommt, und fahr auf ihr mit der Lampe nach links zur Tür. Dort liegt der Schatten des Buchs auf dem rechten Schloss. Halte kurz still und zieh die Lampe dann zügig nach rechts, bis er auch auf dem linken liegt.',
+    },
+    fabric: {
+      name: 'Der Stoff merkt sich dich',
+      hint: 'Seide reißt nach einem Moment. Ihr Abdruck hält länger.',
+      tip: 'Lass die Lampe ruhen, bevor du auf die Seide springst, und beweg sie, sobald du über der Leuchtfarbe stehst: Der Abdruck reißt nicht. So kommst du in kurzen Etappen an den rechten Rand der Farbe. Hol dir von dort die Kiste und fahr zur Tür.',
+    },
+    storeys: {
+      name: 'Stockwerke',
+      hint: 'Das Buch hängt zu hoch, und mit der Lampe steigt es immer mit. Fast immer.',
+      tip: 'Spring auf die Kiste, zieh die Lampe ganz nach unten und halte sie kurz still. Zieh sie dann ganz nach oben: Du bleibst oben auf dem Abdruck, und das Buch kommt zu dir herunter. Spring hinauf und fahr mit der Lampe nach unten zur Tür.',
+    },
+    burrs: {
+      name: 'Dornenschlüssel',
+      hint: 'Nur die Dornen reichen bis zum Schloss. Aber die Leuchtfarbe merkt sich bloß ihre Spitzen.',
+      tip: 'Warte unten vor dem Absatz der Tür. Zieh die Lampe nach links, bis die Dornen auf dem Schloss liegen, und halte sie kurz still. Zieh sie zurück nach rechts, und sobald die Dornen an dir vorbei sind, läufst du unter ihrem Abdruck zur Tür.',
+    },
+    snapshot: {
+      name: 'Momentaufnahme',
+      hint: 'Die beiden schwingen immer im Gleichschritt. Ein kleiner Ruck an der Lampe hält den Augenblick fest.',
+      tip: 'Spring auf die Kiste und warte, bis sie ganz rechts ist. Zieh dann kurz an der Lampe: Du bleibst auf dem Abdruck stehen, während die Kiste zurückschwingt. Wenn das Buch zu dir herüberschwingt, springst du hinüber und fährst mit ihm zur Tür.',
+    },
+    double: {
+      name: 'Doppelt belichtet',
+      hint: 'Drei Schlösser, ein Buch und ein Spiegel. Zweimal hinsehen reicht.',
+      tip: 'Spring auf die Kiste und steig am Spiegel mit einem Sprung auf den Schatten mit dem hellen Rand um. Er trägt dich mit der Lampe nach rechts zur Tür. Dort ziehst du die Lampe zum Spiegel, hältst sie kurz still und ziehst sie wieder nach rechts, bis das Buch auf den beiden äußeren Schlössern liegt.',
+    },
+    errand: {
+      name: 'Botengang',
+      hint: 'Die Tür ist gleich nebenan, der Funke am anderen Ende. Du musst hin und wieder zurück.',
+      tip: 'Hinüber geht es wie beim Nachleuchten: auf dem Abdruck warten und den zweiten Schatten holen. Spring an seinem rechten Ende zum Funken. Für den Rückweg fährst du mit der Lampe nach rechts bis auf die Leuchtfarbe, hältst kurz still und holst dir mit der Lampe nach links den ersten Schatten zurück.',
+    },
+    attic: {
+      name: 'Dachboden',
+      hint: 'Zwei Stockwerke hintereinander. Jeder Abdruck hält nur drei Sekunden.',
+      tip: 'Fahr auf der Kiste nach oben und halte die Lampe unten kurz still. Lampe hoch, dann kommt das Buch herunter: Spring hinauf und mach dort dasselbe noch einmal. Von der oberen Kiste springst du nach links zur Tür.',
+    },
+    darkroom: {
+      name: 'Dunkelkammer',
+      hint: 'Kiste, Seide, Dornen und Leuchtfarbe. Und oben an der Tür fängt die Arbeit erst an.',
+      tip: 'Fahr auf der Kiste nach oben und hol links den Funken. Warte auf dem Abdruck der Kiste, bis mit der Lampe nach oben die Seide herunterkommt, und fahr mit ihr sofort hinauf. Stell dich an der Tür ganz nach rechts, halte die Lampe unten kurz still und zieh sie dann ganz nach oben. So liegt die Kiste auf dem einen Schloss und ihr Abdruck auf dem anderen.',
     },
   },
   changelog: {

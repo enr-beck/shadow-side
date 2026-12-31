@@ -39,6 +39,8 @@ export interface Plan {
   /* Where an upright mirror hangs, at a side of the area. It shows a second lamp, as far behind it as the real
      one is in front of it. */
   mirror?: number;
+  /* A part of the wall with glowing paint, on which shadows leave prints */
+  paint?: Rect;
   /* Left foot of the figure */
   start: Point;
   /* Middle of the threshold */
@@ -846,6 +848,220 @@ export const SCENES = [
     sparks: [[240, 140]],
     locks: [[250, 495]],
     star: [100, 100],
+  },
+  {
+    /* Both shadows are always equally far apart, too far for a jump. The print of the first is where the
+       figure waits while the lamp fetches the second. */
+    id: 'afterglow',
+    mood: 'night',
+    lamp: [580, 110],
+    area: [280, 100, 680, 180],
+    paint: [350, 300, 200, 190],
+    ledges: [
+      [20, 430, 150, 24],
+      [850, 360, 100, 24],
+    ],
+    start: [50, 430],
+    door: [900, 360],
+    things: [
+      { kind: 'book', shadow: [230, 430, 90, 30], scale: 1.5 },
+      { kind: 'crate', shadow: [650, 430, 90, 30], scale: 1.5 },
+    ],
+    sparks: [],
+    star: [275, 246],
+  },
+  {
+    /* One book for two locks, so its print has to stay on one of them. */
+    id: 'reminder',
+    mood: 'evening',
+    lamp: [480, 110],
+    area: [280, 80, 680, 160],
+    paint: [300, 150, 360, 130],
+    ledges: [
+      [20, 440, 200, 24],
+      [760, 440, 180, 24],
+    ],
+    start: [50, 440],
+    door: [880, 440],
+    things: [
+      { kind: 'crate', shadow: [420, 440, 110, 34], scale: 1.8 },
+      { kind: 'book', shadow: [440, 185, 80, 56], scale: 1.6 },
+    ],
+    sparks: [],
+    locks: [
+      [370, 215],
+      [590, 215],
+    ],
+    star: [590, 285],
+  },
+  {
+    /* Silk tears after a second, but its print stays for three. */
+    id: 'fabric',
+    mood: 'morning',
+    lamp: [560, 110],
+    area: [280, 100, 680, 120],
+    paint: [330, 330, 200, 160],
+    ledges: [
+      [20, 430, 170, 24],
+      [850, 400, 100, 24],
+    ],
+    start: [50, 430],
+    door: [900, 400],
+    things: [
+      { kind: 'silk', shadow: [280, 430, 100, 18], scale: 1.5 },
+      { kind: 'crate', shadow: [700, 430, 90, 30], scale: 1.5 },
+    ],
+    sparks: [],
+    star: [745, 275],
+  },
+  {
+    /* Like the first scene of the act, but upwards. */
+    id: 'storeys',
+    mood: 'forest',
+    lamp: [480, 90],
+    area: [460, 80, 500, 320],
+    paint: [350, 330, 220, 170],
+    ledges: [
+      [20, 480, 280, 24],
+      [640, 90, 200, 24],
+    ],
+    start: [50, 480],
+    door: [760, 90],
+    things: [
+      { kind: 'crate', shadow: [370, 475, 110, 28], scale: 1.5 },
+      { kind: 'book', shadow: [480, 265, 110, 28], scale: 1.5 },
+    ],
+    sparks: [],
+    star: [200, 330],
+  },
+  {
+    /* Only the thorns reach the lock, and then they are in front of the door. The paint is so high up that
+       their print leaves the way free. */
+    id: 'burrs',
+    mood: 'morning',
+    lamp: [480, 110],
+    area: [320, 100, 640, 120],
+    paint: [780, 170, 160, 110],
+    ledges: [
+      [20, 450, 700, 24],
+      [780, 370, 160, 24],
+    ],
+    start: [50, 450],
+    door: [850, 370],
+    things: [{ kind: 'thorns', shadow: [610, 200, 110, 160], scale: 2.25 }],
+    sparks: [],
+    locks: [[895, 225]],
+    star: [925, 245],
+  },
+  {
+    /* Both swing in step, and the lamp can hardly move them. It is only there to leave prints. */
+    id: 'snapshot',
+    mood: 'night',
+    lamp: [480, 110],
+    area: [470, 100, 490, 120],
+    paint: [350, 300, 200, 190],
+    ledges: [
+      [20, 440, 150, 24],
+      [890, 420, 60, 24],
+    ],
+    start: [50, 440],
+    door: [920, 420],
+    things: [
+      { kind: 'crate', shadow: [290, 440, 80, 28], scale: 1.7, swing: { way: 90, seconds: 4 } },
+      { kind: 'book', shadow: [690, 440, 80, 28], scale: 1.7, swing: { way: 90, seconds: 4 } },
+    ],
+    sparks: [],
+    star: [700, 280],
+  },
+  {
+    /* The two shadows reach the outer locks at the same time, and the one in the middle needs their print. */
+    id: 'double',
+    mood: 'forest',
+    mirror: 480,
+    lamp: [500, 110],
+    area: [480, 90, 640, 170],
+    paint: [380, 180, 200, 110],
+    ledges: [
+      [20, 450, 330, 24],
+      [790, 450, 150, 24],
+    ],
+    start: [50, 450],
+    door: [880, 450],
+    things: [
+      { kind: 'crate', shadow: [417, 450, 90, 30], scale: 1.9, mirrored: true },
+      { kind: 'book', shadow: [432, 200, 80, 60], scale: 1.8, mirrored: true },
+    ],
+    sparks: [],
+    locks: [
+      [360, 230],
+      [600, 230],
+      [480, 230],
+    ],
+    star: [585, 295],
+  },
+  {
+    /* There and back again. Both shadows have to leave a print, one for each way. */
+    id: 'errand',
+    mood: 'evening',
+    lamp: [580, 110],
+    area: [280, 100, 680, 120],
+    paint: [330, 330, 370, 160],
+    ledges: [[20, 430, 150, 24]],
+    start: [50, 430],
+    door: [120, 430],
+    things: [
+      { kind: 'book', shadow: [230, 430, 90, 30], scale: 1.5 },
+      { kind: 'crate', shadow: [650, 430, 90, 30], scale: 1.5 },
+    ],
+    sparks: [[890, 330]],
+    star: [934, 335],
+  },
+  {
+    /* Two storeys at a stretch, so the first print fades while the figure is already waiting on the second. */
+    id: 'attic',
+    mood: 'morning',
+    lamp: [480, 90],
+    area: [460, 80, 500, 320],
+    paint: [330, 240, 330, 260],
+    ledges: [
+      [20, 490, 260, 24],
+      [140, 105, 170, 24],
+    ],
+    start: [50, 490],
+    door: [210, 105],
+    things: [
+      { kind: 'crate', shadow: [340, 485, 120, 24], scale: 1.3 },
+      { kind: 'book', shadow: [470, 331, 120, 24], scale: 1.3 },
+      { kind: 'crate', shadow: [350, 177, 110, 24], scale: 1.3 },
+    ],
+    sparks: [],
+    star: [620, 190],
+  },
+  {
+    /* The lamp has to be low for the way up. At the door, the crate is needed for both locks, one after the
+       other, and the thorns come down with it. */
+    id: 'darkroom',
+    mood: 'night',
+    lamp: [480, 90],
+    area: [440, 80, 520, 320],
+    paint: [300, 330, 270, 170],
+    ledges: [
+      [20, 480, 230, 24],
+      [680, 100, 250, 24],
+    ],
+    start: [50, 480],
+    door: [880, 100],
+    things: [
+      { kind: 'crate', shadow: [320, 475, 120, 30], scale: 1.5 },
+      { kind: 'silk', shadow: [500, 268, 130, 18], scale: 1.5 },
+      { kind: 'thorns', shadow: [710, 30, 44, 80], scale: 1.8 },
+    ],
+    sparks: [[200, 300]],
+    locks: [
+      [380, 490],
+      [380, 385],
+    ],
+    star: [158, 262],
   },
 ] as const satisfies readonly Plan[];
 

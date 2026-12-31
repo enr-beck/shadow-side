@@ -252,6 +252,24 @@ test('the lamp in the mirror casts a second shadow that moves the other way', as
   expect(twin1! - twin2!).toBeCloseTo(lamp2! - lamp1!, 1);
 });
 
+test('a shadow leaves a print on glowing paint, which fades', async ({ page }) => {
+  await open(page);
+  await openScene(page, 'reminder');
+  const prints = page.locator('#picture .print:not(:empty)');
+  await pass(page, 30);
+  await expect(prints).toHaveCount(0);
+  await page.keyboard.down('ArrowRight');
+  await pass(page, 10);
+  await page.keyboard.up('ArrowRight');
+  await expect(prints).toHaveCount(1);
+  const strength = async () => Number(await prints.getAttribute('opacity'));
+  const before = await strength();
+  await pass(page, 60);
+  expect(await strength()).toBeLessThan(before - 0.2);
+  await pass(page, 130);
+  await expect(prints).toHaveCount(0);
+});
+
 test('after a fall, the figure is back at the start', async ({ page }) => {
   await open(page);
   await openScene(page, 'push');

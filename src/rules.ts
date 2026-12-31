@@ -25,6 +25,16 @@ const CATCH = 60;
 export const SILK = 1;
 const MEND = 1.5;
 
+/* When the lamp moves on after resting this long, all shadows leave a print on the glowing paint. The print
+   stays for KEEP seconds. */
+const REST = 0.3;
+export const KEEP = 3;
+/* A finger is never quite still, so the lamp still rests while it gets no further than this */
+const STILL = 4;
+/* A thing has at most this many prints. A new one takes the place of the oldest. */
+export const PRINTS = 3;
+const SMALLEST = 8;
+
 export interface Box {
   x: number;
   y: number;
@@ -42,6 +52,10 @@ interface Hanging extends Box {
   /* For its shadow from the lamp in the mirror: where the mirror hangs */
   mirror: number | null;
 }
+export interface Print extends Box {
+  /* Seconds since the shadow has left it */
+  age: number;
+}
 export interface Scene {
   plan: Plan;
   ledges: Box[];
@@ -56,7 +70,7 @@ export interface State {
   y: number;
   /* Upwards is negative */
   speed: number;
-  /* What the figure stands on: first the ledges, then the things of the scene. -1 in the air */
+  /* What the figure stands on: first the ledges, then the things of the scene, then the prints. -1 in the air */
   on: number;
   /* What it stood on last, also while it is in the air */
   last: number;
@@ -70,6 +84,11 @@ export interface State {
   star: boolean;
   /* Seconds since the figure has touched the shadow of a thing made of silk, 0 while it is whole */
   touched: readonly number[];
+  /* PRINTS places for every shadow in the order of the things, empty without glowing paint */
+  prints: readonly (Print | null)[];
+  /* Where the lamp has come to rest, and for how long */
+  restsAt: Point;
+  rest: number;
   /* How long a late jump is still possible */
   late: number;
   lost: 'fall' | 'thorns' | null;
@@ -85,7 +104,7 @@ export interface Input {
 
 export const clamp = (value: number, low: number, high: number) =>
   Math.max(low, Math.min(high, value));
-const box = ([x, y, w, h]: Rect): Box => ({ x, y, w, h });
+export const box = ([x, y, w, h]: Rect): Box => ({ x, y, w, h });
 
 export function readScene(plan: Plan): Scene {
   const [lampX, lampY] = plan.lamp;
@@ -121,6 +140,9 @@ export const begin = ({ plan, things }: Scene): State => ({
   sparks: 0,
   star: false,
   touched: things.map(() => 0),
+  prints: plan.paint ? things.flatMap(() => Array<null>(PRINTS).fill(null)) : [],
+  restsAt: plan.lamp,
+  rest: 0,
   late: 0,
   lost: null,
   solved: false,
@@ -154,15 +176,69 @@ export const castBy = (thing: Hanging, { lampX, lampY, time }: State) =>
 export const hasSpark = (state: State, i: number) => (state.sparks & (1 << i)) !== 0;
 /* Torn silk casts no shadow */
 export const isTorn = (state: State, i: number) => (state.touched[i] ?? 0) > SILK;
-/* Whether there is a shadow on the lock */
-export const isDark = ({ things }: Scene, state: State, [lockX, lockY]: Point) =>
-  things.some((thing, i) => {
-    const { x, y, w, h } = castBy(thing, state);
-    return !isTorn(state, i) && lockX > x && lockX < x + w && lockY > y && lockY < y + h;
-  });
+/* Whether there is a shadow on the lock, or the print of one */
+export const isDark = ({ things }: Scene, state: State, [lockX, lockY]: Point) => {
+  const covers = ({ x, y, w, h }: Box) => lockX > x && lockX < x + w && lockY > y && lockY < y + h;
+  return (
+    things.some((thing, i) => !isTorn(state, i) && covers(castBy(thing, state))) ||
+    state.prints.some((print) => print && covers(print))
+  );
+};
 export const isOpen = (scene: Scene, state: State) =>
   state.sparks === (1 << scene.plan.sparks.length) - 1 &&
   (scene.plan.locks ?? []).every((lock) => isDark(scene, state, lock));
+
+/* The part of a shadow that lies on the glowing paint. Too little of it leaves no print. */
+function printOf([left, top, width, height]: Rect, shadow: Box): Print | null {
+  const x = Math.max(left, shadow.x);
+  const y = Math.max(top, shadow.y);
+  const w = Math.min(left + width, shadow.x + shadow.w) - x;
+  const h = Math.min(top + height, shadow.y + shadow.h) - y;
+  return w >= SMALLEST && h >= SMALLEST ? { x, y, w, h, age: 0 } : null;
+}
+
+/* The prints after the next step, and what the figure stands on: whoever stands on a shadow where it leaves
+   a print stays there with it, and the shadow moves on alone. */
+function leavePrints({ plan, ledges, things }: Scene, before: State, next: State) {
+  const { paint } = plan;
+  if (!paint) return before.on;
+  next.prints = before.prints.map((print) =>
+    print && print.age < KEEP ? { ...print, age: print.age + STEP } : null,
+  );
+  const [restX, restY] = before.restsAt;
+  if (Math.hypot(next.lampX - restX, next.lampY - restY) <= STILL) {
+    next.rest = before.rest + STEP;
+    return before.on;
+  }
+  next.rest = 0;
+  next.restsAt = [next.lampX, next.lampY];
+  if (before.rest < REST) return before.on;
+
+  const prints = [...next.prints];
+  const firstPrint = ledges.length + things.length;
+  let { on } = before;
+  things.forEach((thing, i) => {
+    const print = isTorn(before, i) ? null : printOf(paint, castBy(thing, before));
+    if (!print) return;
+    /* A free place or that of the oldest, but never the one below the figure */
+    const places = Array.from({ length: PRINTS }, (_, k) => i * PRINTS + k)
+      .filter((place) => firstPrint + place !== before.on)
+      .sort((a, b) => (prints[b]?.age ?? Infinity) - (prints[a]?.age ?? Infinity));
+    const [place = 0] = places;
+    prints[place] = print;
+    const stands = before.on === ledges.length + i && isAbove(before.x, print);
+    /* Unless the paint only begins further down */
+    if (stands && print.y === castBy(thing, before).y) on = firstPrint + place;
+  });
+  next.prints = prints;
+  return on;
+}
+
+/* Whether the feet are above the shadow */
+const isAbove = (x: number, shadow: Box) =>
+  x + FIGURE_WIDTH > shadow.x + EDGE && x < shadow.x + shadow.w - EDGE;
+/* In place of a missing print, out of reach of everything */
+const NOWHERE: Box = { x: 0, y: 2 * HEIGHT, w: 0, h: 0 };
 
 /* One step of STEP seconds */
 export function tick(scene: Scene, before: State, input: Input): State {
@@ -185,20 +261,29 @@ export function tick(scene: Scene, before: State, input: Input): State {
       return touched && since < SILK + MEND ? since + STEP : 0;
     });
 
-  /* All shadows before and after this step */
+  const standing = leavePrints(scene, before, next);
+  const firstPrint = ledges.length + things.length;
+
+  /* All shadows before and after this step. Prints stand still. */
   const shadows = (state: State): Box[] => [
     ...ledges,
     ...things.map((thing) => castBy(thing, state)),
+    ...next.prints.map((print) => print ?? NOWHERE),
   ];
   const old = shadows(before);
   const now = shadows(next);
-  const torn = (i: number) => isTorn(next, i - ledges.length);
-  const deadly = (i: number) => things[i - ledges.length]?.deadly ?? false;
-  const above = ({ x, w }: Box) => next.x + FIGURE_WIDTH > x + EDGE && next.x < x + w - EDGE;
+  const torn = (i: number) =>
+    i < firstPrint ? isTorn(next, i - ledges.length) : !next.prints[i - firstPrint];
+  /* The thing that casts a shadow or has left a print */
+  const thingAt = (i: number) =>
+    things[i < firstPrint ? i - ledges.length : Math.floor((i - firstPrint) / PRINTS)];
+  const deadly = (i: number) => thingAt(i)?.deadly ?? false;
+  const above = (shadow: Box) => isAbove(next.x, shadow);
 
   /* A shadow carries whoever stands on it */
-  const wasOn = old[before.on];
-  const ground = torn(before.on) ? undefined : now[before.on];
+  next.on = standing;
+  const wasOn = old[standing];
+  const ground = torn(standing) ? undefined : now[standing];
   if (wasOn && ground) {
     next.x += ground.x - wasOn.x;
     next.y = ground.y;
@@ -238,9 +323,10 @@ export function tick(scene: Scene, before: State, input: Input): State {
       if (!passed || (next.speed < 0 && shadow.y >= y)) return;
       /* Where both shadows of a thing lie on top of each other, a jump leads from one to the other */
       const other =
+        i < firstPrint &&
         shadow.y === best?.y &&
         next.on === before.last &&
-        things[i - ledges.length]?.of === things[next.on - ledges.length]?.of;
+        thingAt(i)?.of === thingAt(next.on)?.of;
       if (best && shadow.y >= best.y && !other) return;
       best = shadow;
       next.on = i;
