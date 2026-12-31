@@ -2,6 +2,12 @@
 
 What players notice in Shadow Side, newest version first. The game shows this file under “What’s new?”, and [CHANGELOG.de.md](CHANGELOG.de.md) to players who use it in German. The rules for new entries are in [CLAUDE.md](CLAUDE.md).
 
+## [0.1.12] - 2026-12-31 01:04 UTC - A new address
+
+### Changed
+
+- The game is moving to shadow-side.softcapgames.com. The old address will take you there, along with your progress and your settings. ([#19](https://github.com/enr-beck/shadow-side/pull/19))
+
 ## [0.1.11] - 2026-12-30 23:50 UTC - Act 3
 
 <!-- highlight -->

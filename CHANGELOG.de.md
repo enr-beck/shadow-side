@@ -2,6 +2,12 @@
 
 Was sich für Spieler in Schattenseite ändert, die neueste Version zuerst. Das Spiel zeigt diese Datei unter „Was ist neu?“.
 
+## [0.1.12] - 2026-12-31 01:04 UTC - Eine neue Adresse
+
+### Geändert
+
+- Das Spiel zieht um nach shadow-side.softcapgames.com. Die alte Adresse bringt dich dorthin, samt Fortschritt und Einstellungen.
+
 ## [0.1.11] - 2026-12-30 23:50 UTC - Akt 3
 
 ### Neu

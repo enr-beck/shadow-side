@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Shadow Side</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#43204f" />
+    <link rel="canonical" href="https://shadow-side.softcapgames.com/" />
+    <link rel="manifest" id="manifest" href="./manifest.en.webmanifest" />
+    <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+    <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+    <link rel="stylesheet" href="../fonts.css" />
+    <link rel="stylesheet" href="../style.css" />
+    <link rel="stylesheet" href="./move.css" />
+    <noscript>
+      <meta http-equiv="refresh" content="0; url=https://shadow-side.softcapgames.com/" />
+    </noscript>
+  </head>
+  <body>
+    <!-- Only the installed app gets to see this, see move.ts -->
+    <main id="move" hidden>
+      <img src="./icons/icon-192.png" width="96" height="96" alt="" vite-ignore />
+      <h1 data-t="move.title"></h1>
+      <p data-t="move.text"></p>
+      <p><a id="go" target="_blank" rel="noopener"></a></p>
+      <p data-t="move.iphone"></p>
+      <p class="legal">
+        <a data-legal="imprint" target="_blank" rel="noopener"></a>
+        <a data-legal="privacy" target="_blank" rel="noopener"></a>
+      </p>
+    </main>
+    <script type="module" src="./move.ts"></script>
+  </body>
+</html>

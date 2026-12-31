@@ -17,7 +17,7 @@ npm run dev
 
 | Command | What it does |
 |---|---|
-| `npm run build` | Builds the game into `dist` |
+| `npm run build` | Builds the game into `dist`, and the way there from the old address into `dist-move` |
 | `npm run lint` | Checks the code with ESLint |
 | `npm run typecheck` | Checks the types, also of the tests and of the service worker |
 | `npm test` | Checks rules and texts, both changelogs, and names that have to match in several files |
@@ -47,6 +47,7 @@ Every push is checked, and every pull request also for whether the texts for the
 | `src/changelog.ts`, `src/whats-new.ts` | Reads the changelog, and shows it under “What’s new?” |
 | `src/pwa.ts`, `src/service-worker.ts` | Installable app, offline copy and notice about new versions |
 | `src/address.ts` | Address of the game, imprint and privacy notice |
+| `src/move/`, `src/transfer.ts` | What the old address shows, and how the progress gets to the new one |
 | `public/softcap-splash.js` | The intro of Soft Cap Games, an unchanged copy from [soft-cap-brand](https://github.com/enr-beck/soft-cap-brand) |
 | `scripts/website.ts`, `scripts/website-texts.ts` | Pictures and texts for the page about the game on softcapgames.com |
 | `scripts/website-reminder.ts` | Reminds of these texts when a pull request adds something to the changelog |
@@ -74,7 +75,7 @@ gh api -X POST repos/enr-beck/shadow-side/pages -f build_type=workflow
 
 From the next push to `main` on, the game is at <https://enr-beck.github.io/shadow-side/>. A private repository needs a paid plan for this.
 
-**Own server:** the game then also runs at <https://shadow-side.softcapgames.com/>, behind the Caddy of [quadrant-reign](https://github.com/enr-beck/quadrant-reign). Setting it up, once:
+**Own server:** the game runs at <https://shadow-side.softcapgames.com/>, behind the Caddy of [quadrant-reign](https://github.com/enr-beck/quadrant-reign). With `MOVED`, the old address <https://enr-beck.github.io/shadow-side/> forwards browsers there and takes the progress along. The installed app of the old address explains the move instead. Setting it up, once:
 
 1. **DNS:** `shadow-side.softcapgames.com` gets an A record with the address of the server.
 2. **Server:** the key belongs only to GitHub Actions and may only publish this game.
@@ -93,6 +94,7 @@ From the next push to `main` on, the game is at <https://enr-beck.github.io/shad
    | `GAME_HOST` | variable | address of the server |
    | `GAME_SSH_KEY` | secret | content of `deploy_key`, delete the file afterwards |
    | `GAME_KNOWN_HOSTS` | secret | output of `ssh-keyscan -t ed25519 <server>`; compare the fingerprint with the known one first |
+   | `MOVED` | variable | `true` as soon as the game works at the new address and softcapgames.com links to it. Until then, the game also stays at the old address |
 
 4. Actions → CI → Run workflow, after each change to these settings.
 

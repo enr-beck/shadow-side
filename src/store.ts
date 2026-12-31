@@ -16,3 +16,14 @@ export function save(key: string, value: unknown) {
     localStorage.setItem(PREFIX + key, JSON.stringify(value));
   } catch {}
 }
+
+/* The keys of everything that is saved, without the prefix */
+export function savedKeys() {
+  try {
+    return Object.keys(localStorage)
+      .filter((key) => key.startsWith(PREFIX))
+      .map((key) => key.slice(PREFIX.length));
+  } catch {
+    return [];
+  }
+}

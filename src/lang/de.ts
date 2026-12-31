@@ -225,6 +225,13 @@ const de = {
     page: (n: number, all: number) => `Seite ${n} von ${all}`,
   },
   update: { text: 'Es gibt eine neue Version.', reload: 'Neu laden' },
+  /* Only in the app that was installed from the old address, see src/move */
+  move: {
+    title: 'Das Theater ist umgezogen',
+    text: 'Das Spiel hat eine neue Adresse. Öffne sie hier, dann kommt dein Fortschritt mit. Danach kannst du es dort neu installieren und diese App löschen.',
+    iphone:
+      'Auf iPhone und iPad fängt eine neu installierte App von vorn an. Dort bleibt der Fortschritt im Browser.',
+  },
   legal: { imprint: 'Impressum', privacy: 'Datenschutz' },
 };
 
