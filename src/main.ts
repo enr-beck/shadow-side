@@ -34,20 +34,27 @@ function startScene(i: number) {
   openScene(i);
 }
 
+const STAR = `<svg viewBox="-13 -13 26 25" aria-hidden="true">${goldStar(11)}</svg>`;
+
 function drawActs() {
   const solved = solvedScenes();
+  const starred = starredScenes();
   const buttons = Array.from({ length: SCENES.length / ACT }, (_, act) => {
     const scenes = SCENES.slice(act * ACT, (act + 1) * ACT);
     const done = scenes.filter(({ id }) => solved.includes(id)).length;
     const button = document.createElement('button');
     button.type = 'button';
     button.classList.toggle('done', done === ACT);
+    const stars = scenes.filter(({ id }) => starred.includes(id)).length;
+    const topic = document.createElement('span');
+    topic.textContent = texts.acts[act] ?? '';
     const count = document.createElement('small');
-    count.textContent = done === ACT ? '✓' : `${done}/${ACT}`;
-    button.append(texts.start.act(act + 1), count);
+    count.innerHTML = `<span>✓ ${done}</span><span>${STAR}${stars}</span>`;
+    button.append(texts.start.act(act + 1), topic, count);
     button.setAttribute(
       'aria-label',
-      `${texts.start.act(act + 1)}: ${texts.start.progress(done, ACT)}`,
+      `${texts.start.act(act + 1)}, ${topic.textContent}: ` +
+        `${texts.start.progress(done, ACT)}, ${texts.start.stars(stars, ACT)}`,
     );
     button.setAttribute('aria-pressed', String(act === shownAct));
     button.onclick = () => {
@@ -79,7 +86,7 @@ function drawScenes() {
     button.append(number);
     if (done) {
       const mark = document.createElement('i');
-      mark.innerHTML = `<svg viewBox="-13 -13 26 25">${goldStar(11)}</svg>`;
+      mark.innerHTML = STAR;
       button.append(mark);
     }
     button.setAttribute('aria-label', texts.start.scene(i + 1, texts.scenes[id].name, done, star));

@@ -6,7 +6,7 @@ Was sich für Spieler in Schattenseite ändert, die neueste Version zuerst. Das 
 
 ### Geändert
 
-- Der Startbildschirm hat für jeden Akt einen Knopf und zeigt nur noch die Szenen des ausgewählten Akts. Er öffnet sich mit dem Akt, in dem du gerade bist.
+- Der Startbildschirm hat für jeden Akt einen Knopf und zeigt nur noch die Szenen des ausgewählten Akts. Auf den Knöpfen stehen das Thema des Akts und wie viele Szenen und Sterne du darin hast. Der Startbildschirm öffnet sich mit dem Akt, in dem du gerade bist.
 
 ## [0.1.15] - 2026-12-31 17:41 UTC - Akt 6
 

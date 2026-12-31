@@ -552,26 +552,30 @@ test.describe('with animations', () => {
 });
 
 test('the start screen shows one act, and the buttons switch between them', async ({ page }) => {
-  await page.addInitScript(([key, ids]) => localStorage.setItem(key, ids), [
-    KEY + 'solved',
-    JSON.stringify(SCENES.slice(0, ACT + 3).map(({ id }) => id)),
-  ] as const);
+  const ids = SCENES.slice(0, ACT + 3).map(({ id }) => id);
+  await page.addInitScript(
+    ([prefix, solved, stars]) => {
+      localStorage.setItem(`${prefix}solved`, solved);
+      localStorage.setItem(`${prefix}stars`, stars);
+    },
+    [KEY, JSON.stringify(ids), JSON.stringify(ids.slice(ACT - 1))] as const,
+  );
   await open(page);
   const acts = page.locator('#acts button');
   const chosen = page.locator('#acts [aria-pressed="true"]');
   const scenes = page.locator('#scenes button');
-  const label = (act: number, done: number) =>
-    `${de.start.act(act)}: ${de.start.progress(done, ACT)}`;
+  const label = (act: number, done: number, stars = 0) =>
+    `${de.start.act(act)}, ${de.acts[act - 1]}: ${de.start.progress(done, ACT)}, ${de.start.stars(stars, ACT)}`;
   await expect(acts).toHaveCount(SCENES.length / ACT);
   await expectToFit(page);
 
   /* The act with the next scene */
-  await expect(chosen).toHaveAccessibleName(label(2, 3));
+  await expect(chosen).toHaveAccessibleName(label(2, 3, 3));
   await expect(scenes).toHaveCount(ACT);
   await expect(page.locator('#scenes .done')).toHaveCount(3);
 
   await acts.first().click();
-  await expect(chosen).toHaveAccessibleName(label(1, ACT));
+  await expect(chosen).toHaveAccessibleName(label(1, ACT, 1));
   await expect(chosen).toBeFocused();
   await expect(page.locator('#scenes .done')).toHaveCount(ACT);
 

@@ -318,6 +318,7 @@ const read = (file: string) => readFileSync(new URL(file, root), 'utf8');
       unknown
     >;
     assert.equal(manifest.lang, k);
+    assert.equal(texts.acts.length, SCENES.length / ACT, `${k}: every act has a topic`);
     assert.equal(manifest.name, texts.title, `${k}: the app is called like the game`);
     /* Browsers resolve it against the domain, so all games on GitHub Pages would be the same app */
     assert.ok(!('id' in manifest), `${k}: the manifest must not have an id`);
