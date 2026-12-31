@@ -31,7 +31,7 @@ npm run dev
 | `npm run website` | Puts texts and pictures for softcapgames.com into `dist`, after `npm run build` |
 | `npm run format` | Formats the code |
 
-Every push is checked, and every pull request also for whether the texts for the website were thought of. On `main`, the checked build is then published, see [Publishing](#publishing). The conventions for branches, names and the changelog are in [CLAUDE.md](CLAUDE.md).
+Every push is checked, and every pull request also for whether the texts for the website were thought of. On `main`, the checked build is then published, see [Publishing](#publishing). The page of the run on GitHub shows the results of the browser tests, with the errors of failed ones, and what was published. The conventions for branches, names and the changelog are in [CLAUDE.md](CLAUDE.md).
 
 | File | Content |
 |---|---|

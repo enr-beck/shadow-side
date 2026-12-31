@@ -7,7 +7,8 @@ export default defineConfig({
   /* On GitHub one per core, instead of only half of them. */
   workers: process.env.CI ? '100%' : undefined,
   forbidOnly: !!process.env.CI,
-  reporter: 'list',
+  /* On GitHub, the results are also on the page of the run. */
+  reporter: process.env.CI ? [['list'], ['./tests/browser/summary.ts']] : 'list',
   use: {
     baseURL: 'http://localhost:4175/',
     locale: 'de-DE',
