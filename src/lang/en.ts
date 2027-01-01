@@ -15,6 +15,7 @@ const en: Texts = {
     programme: 'Programme',
     played: 'Played',
     language: 'Language',
+    background: 'Music in the background',
     progress: (n, all) => `${n} of ${all} scenes solved`,
     stars: (n, all) => `${n} of ${all} stars`,
     scene: (n, name, solved, star) =>

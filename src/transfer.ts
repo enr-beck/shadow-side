@@ -5,7 +5,7 @@ import { load, save, savedKeys } from './store.ts';
 
 const MARK = '#moved=';
 /* A link may be forged, so nothing else is taken from it. Whoever reads the values checks them anyway. */
-const KEYS = /^(solved|stars|sound|music|language|seen-version)$/;
+const KEYS = /^(solved|stars|sound|music|background|language|seen-version)$/;
 const LISTS = /^(solved|stars)/;
 
 /* link: from a shared address such as #bait, without the # */

@@ -2,6 +2,18 @@
 
 Was sich für Spieler in Schattenseite ändert, die neueste Version zuerst. Das Spiel zeigt diese Datei unter „Was ist neu?“.
 
+## [0.1.21] - 2027-01-01 22:44 UTC - Musik überall
+
+### Neu
+
+- Unten auf dem Startbildschirm kannst du die Musik aus- und einschalten, genau wie in einer Szene.
+- Mit dem neuen Schalter „Musik im Hintergrund“ läuft die Musik weiter, während du in einem anderen Tab, Fenster oder einer anderen App bist, wenn dein Gerät das zulässt. Am Anfang ist er aus.
+
+### Geändert
+
+- Die Spieluhr spielt jetzt auch auf dem Startbildschirm und unter „Was ist neu?“, und zwischen den Szenen hört sie nicht mehr auf. Manche Browser warten auf deinen ersten Klick oder Tastendruck.
+- Auch wenn ein anderes Fenster vorne ist, verstummt jetzt aller Ton. Kommst du zurück, geht die Musik an derselben Stelle weiter.
+
 ## [0.1.20] - 2026-12-31 22:47 UTC - Ein Abend im Theater
 
 ### Geändert

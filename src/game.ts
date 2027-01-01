@@ -32,7 +32,7 @@ import {
 } from './rules.ts';
 import { ACT, type Plan, type SceneId, SCENES } from './scenes.ts';
 import { buildStage, drawStage, onStage, pixel, seesAll } from './stage.ts';
-import { hum, isOn, play, soundFor, type Switch, toggle } from './sound.ts';
+import { hum, isOn, play, soundFor, toggle } from './sound.ts';
 import { load, save } from './store.ts';
 import { $, show } from './view.ts';
 
@@ -425,6 +425,7 @@ function open(opened: Piece) {
   $('picture').setAttribute('aria-label', texts.game.stage(name));
   buildStage(scene, hasStar);
   soundFor(plan.mood);
+  drawSwitches();
   closeCurtain();
   show('game');
   startAgain();
@@ -592,20 +593,18 @@ function prepareLamp(element: HTMLElement, isPad: boolean) {
   element.oncontextmenu = (e) => e.preventDefault();
 }
 
-function prepareSwitch(which: Switch) {
-  const button = $(which);
-  const draw = () => button.setAttribute('aria-pressed', String(isOn(which)));
-  button.onclick = () => {
-    toggle(which);
-    draw();
-    $('picture').focus({ preventScroll: true });
-  };
-  draw();
+const SWITCHES = ['sound', 'music'] as const;
+function drawSwitches() {
+  for (const which of SWITCHES) $(which).setAttribute('aria-pressed', String(isOn(which)));
 }
 
 export function prepareGame() {
-  prepareSwitch('sound');
-  prepareSwitch('music');
+  for (const which of SWITCHES)
+    $(which).onclick = () => {
+      toggle(which);
+      drawSwitches();
+      $('picture').focus({ preventScroll: true });
+    };
   addEventListener('keydown', onKey);
   addEventListener('keyup', (e) => held.delete(keyOf(e)));
   /* Whatever is let go of in another window is not reported here */

@@ -16,6 +16,8 @@ const de = {
     /* Stamped on the posters of solved acts */
     played: 'Gespielt',
     language: 'Sprache',
+    /* Whether the music goes on while the game is not on the screen */
+    background: 'Musik im Hintergrund',
     progress: (n: number, all: number) => `${n} von ${all} Szenen geschafft`,
     stars: (n: number, all: number) => `${n} von ${all} Sternen`,
     scene: (n: number, name: string, solved: boolean, star: boolean) =>

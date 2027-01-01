@@ -132,7 +132,7 @@ test('a star counts once it is taken through the door, and stays won', async ({ 
 
 /* The computer that runs the tests may need some seconds to calculate music and applause */
 const CALCULATED = { timeout: 15_000 };
-test('sounds and music start with a scene and can be switched off', async ({ page }) => {
+test('a scene has sounds, and sounds and music can be switched off', async ({ page }) => {
   await page.addInitScript(() => {
     const count = (what: string) => {
       const { dataset } = document.documentElement;
@@ -158,7 +158,7 @@ test('sounds and music start with a scene and can be switched off', async ({ pag
     return (await heard('noises')) - before;
   };
   await open(page);
-  expect(await heard('tunes')).toBe(0);
+  expect(await heard('noises')).toBe(0);
   await openScene(page, 'push');
   await expect.poll(() => heard('tunes'), CALCULATED).toBe(1);
   expect(await jump()).toBeGreaterThan(0);
