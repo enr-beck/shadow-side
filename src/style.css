@@ -620,6 +620,34 @@ body:has(> #start:not([hidden])) {
 .more p {
   margin: 0;
 }
+.more + .more {
+  margin-top: 14px;
+}
+.setting {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  cursor: pointer;
+}
+/* A knob that slides along a slot and is brass while switched on */
+.setting input {
+  flex: none;
+  width: 46px;
+  height: 26px;
+  margin: 0;
+  border: 2px solid var(--line);
+  border-radius: 13px;
+  appearance: none;
+  background: radial-gradient(circle at 11px 50%, var(--line) 8px, transparent 8.5px);
+  cursor: pointer;
+}
+.setting input:checked {
+  border-color: var(--brass-light);
+  background:
+    radial-gradient(circle at calc(100% - 11px) 50%, var(--engraved) 8px, transparent 8.5px),
+    var(--brass);
+}
 #start footer {
   justify-content: center;
 }

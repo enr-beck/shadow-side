@@ -2,6 +2,18 @@
 
 What players notice in Shadow Side, newest version first. The game shows this file under “What’s new?”, and [CHANGELOG.de.md](CHANGELOG.de.md) to players who use it in German. The rules for new entries are in [CLAUDE.md](CLAUDE.md).
 
+## [0.1.21] - 2027-01-01 22:44 UTC - Music everywhere
+
+### Added
+
+- At the bottom of the start screen, you can switch the music on and off, just as in a scene. ([#32](https://github.com/enr-beck/shadow-side/pull/32))
+- The new switch “Music in the background” lets the music go on while you are in another tab, window or app, if your device allows it. It is off at first. ([#32](https://github.com/enr-beck/shadow-side/pull/32))
+
+### Changed
+
+- The music box now also plays on the start screen and under “What’s new?”, and it no longer stops between the scenes. Some browsers wait for your first click or key. ([#32](https://github.com/enr-beck/shadow-side/pull/32))
+- All sound now also stops while another window is in front. When you come back, the music goes on from the same place. ([#32](https://github.com/enr-beck/shadow-side/pull/32))
+
 ## [0.1.20] - 2026-12-31 22:47 UTC - A night at the theatre
 
 ### Changed

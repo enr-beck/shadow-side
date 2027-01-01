@@ -1,13 +1,15 @@
-/* Sounds and the music box. Everything is calculated here, there are no audio files. Browsers only allow
-   sound after the first click or key, so nothing is prepared before the first scene is opened. */
+/* Sounds and the music box. Everything is calculated here, there are no audio files. The music box plays in all
+   views. Most browsers only allow sound after the first input, so until then, every input tries again. */
 import type { Finales } from './finale-worker.ts';
 import { FINALE_RATE, type Finale } from './finale.ts';
 import { MUSIC, noteToHertz, SECONDS_PER_BEAT } from './music.ts';
 import type { Mood } from './scenes.ts';
 import { load, save } from './store.ts';
 
-export type Switch = 'sound' | 'music';
-const LOUDNESS: Record<Switch, number> = { sound: 0.6, music: 0.3 };
+type Part = 'sound' | 'music';
+/* background: whether the music goes on while the player is somewhere else */
+export type Switch = Part | 'background';
+const LOUDNESS: Record<Part, number> = { sound: 0.6, music: 0.3 };
 /* The music box turns a little faster or slower in every mood */
 const PACE: Record<Mood, number> = { evening: 1, forest: 1.122, night: 0.891, morning: 1.189 };
 const RATE = 22050;
@@ -15,7 +17,7 @@ const RATE = 22050;
 interface Desk {
   context: AudioContext;
   /* Volume of everything behind each switch */
-  out: Record<Switch, GainNode>;
+  out: Record<Part, GainNode>;
   noise: AudioBuffer;
   hum: GainNode;
   /* Calculated after the music, because a slow device would otherwise start the music much later */
@@ -23,23 +25,32 @@ interface Desk {
 }
 let desk: Desk | null = null;
 let box: AudioBufferSourceNode | null = null;
+/* Fulfilled as soon as the music box plays */
+let tune: Promise<void> | undefined;
 /* What is heard at the end of a scene */
 let finale: AudioBufferSourceNode | null = null;
 let mood: Mood | null = null;
 /* Whether a scene is on the screen */
 let playing = false;
+/* The intro is over */
+let ready = false;
+/* Whether the window has the focus */
+let focused = true;
+/* Whether anything can be heard at the moment */
+let audible = false;
 
-/* On, unless somebody has switched it off */
-export const isOn = (which: Switch) => load(which) !== false;
+/* On, unless somebody has switched it off. Only the music in the background has to be switched on. */
+export const isOn = (which: Switch) =>
+  which === 'background' ? load(which) === true : load(which) !== false;
 
 export function toggle(which: Switch) {
   save(which, !isOn(which));
-  if (!desk) return;
-  desk.out[which].gain.setTargetAtTime(
-    isOn(which) ? LOUDNESS[which] : 0,
-    desk.context.currentTime,
-    0.03,
-  );
+  if (desk && which !== 'background')
+    desk.out[which].gain.setTargetAtTime(
+      isOn(which) ? LOUDNESS[which] : 0,
+      desk.context.currentTime,
+      0.03,
+    );
   void checkSound();
 }
 
@@ -63,7 +74,7 @@ function buildFinales() {
 
 function prepare(): Desk {
   const context = new AudioContext();
-  const volume = (which: Switch) => {
+  const volume = (which: Part) => {
     const gain = context.createGain();
     gain.gain.value = isOn(which) ? LOUDNESS[which] : 0;
     gain.connect(context.destination);
@@ -137,28 +148,60 @@ async function startMusic({ context, out }: Desk) {
   source.start();
 }
 
-/* Silence while no scene is on the screen, and while the page is covered */
+/* Starts and stops everything at once. Stopped, the music stays where it is and later goes on from there. */
 async function checkSound() {
-  if (!desk) return;
-  const runs = playing && !document.hidden && (isOn('sound') || isOn('music'));
-  void (runs ? desk.context.resume() : desk.context.suspend());
-  if (!runs) return;
-  if (isOn('music') && !box) await startMusic(desk);
-  if (isOn('sound')) desk.finales ??= buildFinales();
+  const here = focused && !document.hidden;
+  /* The time of the game may stand still now, and then nobody else would switch it off */
+  if (!here) hum(0);
+  const wanted = isOn('music') || (playing && isOn('sound'));
+  audible = ready && wanted && (here || isOn('background'));
+  if (!audible) {
+    void desk?.context.suspend();
+    return;
+  }
+  desk ??= prepare();
+  /* Without permission it waits, and some phones refuse while a call comes in. The next input tries again. */
+  desk.context.resume().catch(() => {});
+  if (isOn('music')) await (tune ??= startMusic(desk));
+  if (playing && isOn('sound')) desk.finales ??= buildFinales();
 }
 
-/* A scene opens, null: it is left. Has to come from a click or key. */
+/* Browsers differ in which of these counts as an input that allows sound */
+const INPUTS = ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown'] as const;
+
+/* Tries to start the music. Has to wait for the intro. */
+export function prepareSound() {
+  ready = true;
+  focused = document.hasFocus();
+  const look = (hasFocus: boolean) => {
+    focused = hasFocus;
+    void checkSound();
+  };
+  addEventListener('focus', () => look(true));
+  addEventListener('blur', () => look(false));
+  /* Not every phone reports the focus when the app comes back */
+  document.addEventListener('visibilitychange', () => look(document.hasFocus()));
+  /* Capturing, because the pads and the stage keep some inputs to themselves */
+  for (const input of INPUTS)
+    addEventListener(
+      input,
+      () => {
+        if (!focused || desk?.context.state !== 'running') look(true);
+      },
+      { capture: true, passive: true },
+    );
+  void checkSound();
+}
+
+/* A scene opens, null: it is left. Then the music goes on at the pace of that scene. */
 export function soundFor(next: Mood | null) {
   playing = next !== null;
-  /* Otherwise the rest of it would be heard in the next scene */
-  if (!playing) finale?.stop();
   if (next) {
     mood = next;
-    if (!desk) {
-      desk = prepare();
-      document.addEventListener('visibilitychange', () => void checkSound());
-    }
-    if (box) box.playbackRate.setTargetAtTime(PACE[next], desk.context.currentTime, 0.4);
+    if (desk) box?.playbackRate.setTargetAtTime(PACE[next], desk.context.currentTime, 0.4);
+  } else {
+    finale?.stop();
+    hum(0);
   }
   void checkSound();
 }
@@ -218,6 +261,8 @@ async function end(on: Desk, which: Finale) {
   const { context, out } = on;
   const source = context.createBufferSource();
   source.buffer = (await (on.finales ??= buildFinales()))[which];
+  /* The scene was left in the meantime */
+  if (!playing) return;
   source.connect(out.sound);
   source.start();
   finale = source;
@@ -256,11 +301,12 @@ const SOUNDS = {
 } satisfies Record<string, (on: Desk) => void>;
 export type Sound = keyof typeof SOUNDS;
 
+/* While nothing can be heard, sounds would pile up and all be heard at the return */
 export function play(sound: Sound) {
-  if (desk && isOn('sound')) SOUNDS[sound](desk);
+  if (desk && audible && isOn('sound')) SOUNDS[sound](desk);
 }
 
 /* speed: from 0 to 1 */
 export function hum(speed: number) {
-  if (desk) desk.hum.gain.setTargetAtTime(speed * 0.12, desk.context.currentTime, 0.05);
+  if (desk && audible) desk.hum.gain.setTargetAtTime(speed * 0.12, desk.context.currentTime, 0.05);
 }

@@ -25,6 +25,7 @@ import {
 } from './random.ts';
 import { begin, readScene } from './rules.ts';
 import { ACT, SCENES } from './scenes.ts';
+import { isOn, prepareSound, toggle } from './sound.ts';
 import { $ } from './view.ts';
 import { drawUnread } from './whats-new.ts';
 
@@ -217,8 +218,18 @@ function drawTicket() {
   $('play').setAttribute('aria-label', texts.start.playScene(i + 1, name));
 }
 
+/* The music can be switched in every scene, too */
+const SETTINGS = [
+  ['music', 'start-music'],
+  ['background', 'background'],
+] as const;
+function drawSettings() {
+  for (const [which, id] of SETTINGS) $(id, HTMLInputElement).checked = isOn(which);
+}
+
 function drawStart() {
   $('language', HTMLSelectElement).value = language;
+  drawSettings();
   $('version').textContent = version && texts.start.version(version.slice(0, 4));
   drawTicket();
   drawProgress();
@@ -236,6 +247,7 @@ function goHome() {
 fillLanguageMenu($('language', HTMLSelectElement), drawStart);
 prepareGame();
 prepareHero();
+for (const [which, id] of SETTINGS) $(id, HTMLInputElement).onchange = () => toggle(which);
 $('play').onclick = () => startScene(nextScene());
 $('home').onclick = goHome;
 $('next').onclick = () => {
@@ -248,5 +260,6 @@ $('next').onclick = () => {
 useLanguage(chosenLanguage());
 drawStart();
 startServiceWorker();
+void softCapSplash.done.then(prepareSound);
 /* Anything that opens by itself, makes sounds or runs against the clock at the start has to wait for the
    intro, as the time in src/game.ts does. See the README of soft-cap-brand. */
