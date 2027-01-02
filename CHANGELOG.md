@@ -2,6 +2,12 @@
 
 What players notice in Shadow Side, newest version first. The game shows this file under “What’s new?”, and [CHANGELOG.de.md](CHANGELOG.de.md) to players who use it in German. The rules for new entries are in [CLAUDE.md](CLAUDE.md).
 
+## [0.1.23] - 2027-01-02 14:39 UTC - Music box no longer stays silent
+
+### Fixed
+
+- If you switched the music off as the very first thing, it sometimes stayed silent after you switched it on again, and so did all other sounds. Now it plays again. ([#34](https://github.com/enr-beck/shadow-side/pull/34))
+
 ## [0.1.22] - 2027-01-02 02:26 UTC - More random scenes
 
 ### Added

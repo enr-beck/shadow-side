@@ -74,6 +74,9 @@ function buildFinales() {
 
 function prepare(): Desk {
   const context = new AudioContext();
+  context.addEventListener('statechange', () => {
+    if (!audible) stopSound();
+  });
   const volume = (which: Part) => {
     const gain = context.createGain();
     gain.gain.value = isOn(which) ? LOUDNESS[which] : 0;
@@ -148,6 +151,12 @@ async function startMusic({ context, out }: Desk) {
   source.start();
 }
 
+/* Only stops what is really running. In Chrome, a stop while the sound is still starting would leave it silent for good,
+   although it then counts as running. So whatever has started in the meantime is stopped afterwards, see prepare(). */
+function stopSound() {
+  if (desk?.context.state === 'running') void desk.context.suspend();
+}
+
 /* Starts and stops everything at once. Stopped, the music stays where it is and later goes on from there. */
 async function checkSound() {
   const here = focused && !document.hidden;
@@ -156,7 +165,7 @@ async function checkSound() {
   const wanted = isOn('music') || (playing && isOn('sound'));
   audible = ready && wanted && (here || isOn('background'));
   if (!audible) {
-    void desk?.context.suspend();
+    stopSound();
     return;
   }
   desk ??= prepare();
