@@ -32,6 +32,7 @@ Out of scope: rolling within the game, showing or entering codes, choosing a cer
 ## Status log
 
 - 2026-12-31: Phase created after three playable trials. A search found a calm way to the door and to the star of every scene, and none without the lamp. Scenes with a big short cut and those too similar to others, also of other levels, were left out. The stock has 29 easy, 30 medium, 23 tricky and 12 hard scenes. Hard ones are rare, so most of them were developed from easier ones.
+- 2027-01-02: At Enrico's wish, 193 more scenes. The stock now has 86 easy, 92 medium, 75 tricky and 34 hard ones, without the mechanic of act 8.
 
 ## Open items
 

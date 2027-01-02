@@ -2,6 +2,12 @@
 
 What players notice in Shadow Side, newest version first. The game shows this file under “What’s new?”, and [CHANGELOG.de.md](CHANGELOG.de.md) to players who use it in German. The rules for new entries are in [CLAUDE.md](CLAUDE.md).
 
+## [0.1.22] - 2027-01-02 02:26 UTC - More random scenes
+
+### Added
+
+- 193 new random scenes, so there are now 86 easy, 92 medium, 75 tricky and 34 hard ones. Whatever you have solved stays solved. ([#33](https://github.com/enr-beck/shadow-side/pull/33))
+
 ## [0.1.21] - 2027-01-01 22:44 UTC - Music everywhere
 
 ### Added

@@ -2,6 +2,12 @@
 
 Was sich für Spieler in Schattenseite ändert, die neueste Version zuerst. Das Spiel zeigt diese Datei unter „Was ist neu?“.
 
+## [0.1.22] - 2027-01-02 02:26 UTC - Mehr Zufallsszenen
+
+### Neu
+
+- 193 neue Zufallsszenen. Damit gibt es jetzt 86 leichte, 92 mittlere, 75 knifflige und 34 schwere. Was du geschafft hast, bleibt geschafft.
+
 ## [0.1.21] - 2027-01-01 22:44 UTC - Musik überall
 
 ### Neu
