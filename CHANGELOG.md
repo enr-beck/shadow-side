@@ -2,6 +2,12 @@
 
 What players notice in Shadow Side, newest version first. The game shows this file under “What’s new?”, and [CHANGELOG.de.md](CHANGELOG.de.md) to players who use it in German. The rules for new entries are in [CLAUDE.md](CLAUDE.md).
 
+## [0.1.24] - 2027-01-02 15:14 UTC - Sliding scenery in the random scenes
+
+### Added
+
+- Sliding scenery now also appears in the random scenes: 32 new ones, eight in every level from easy to hard. ([#35](https://github.com/enr-beck/shadow-side/pull/35))
+
 ## [0.1.23] - 2027-01-02 14:39 UTC - Music box no longer stays silent
 
 ### Fixed

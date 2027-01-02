@@ -2,6 +2,12 @@
 
 Was sich für Spieler in Schattenseite ändert, die neueste Version zuerst. Das Spiel zeigt diese Datei unter „Was ist neu?“.
 
+## [0.1.24] - 2027-01-02 15:14 UTC - Schiebekulissen im Zufall
+
+### Neu
+
+- Schiebekulissen gibt es jetzt auch im Zufall: 32 neue Szenen, acht in jeder Stufe von leicht bis schwer.
+
 ## [0.1.23] - 2027-01-02 14:39 UTC - Spieluhr bleibt nicht mehr stumm
 
 ### Behoben

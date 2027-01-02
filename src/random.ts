@@ -2,7 +2,7 @@
 import { decode } from './code.ts';
 import type { Texts } from './lang/index.ts';
 import { type Action, ACTION, inputFor, readWay } from './prompter.ts';
-import { begin, PRINTS, readScene, tick } from './rules.ts';
+import { begin, isPressed, PRINTS, readScene, tick } from './rules.ts';
 import type { Plan } from './scenes.ts';
 import { STOCK } from './stock.ts';
 import { load, save } from './store.ts';
@@ -76,7 +76,16 @@ export function startOf(way: readonly Action[]) {
 
 /* What is at work in a scene, in the order in which the hint lists it */
 export type Part = Exclude<keyof Texts['random']['parts'], 'twoLocks'>;
-export function partsOf({ things, sparks, mirror, paint, weights, candles, locks }: Plan): Part[] {
+export function partsOf({
+  things,
+  sparks,
+  mirror,
+  paint,
+  weights,
+  candles,
+  plates,
+  locks,
+}: Plan): Part[] {
   const has: Record<Part, boolean> = {
     sparks: sparks.length > 0,
     silk: things.some(({ kind }) => kind === 'silk'),
@@ -85,6 +94,7 @@ export function partsOf({ things, sparks, mirror, paint, weights, candles, locks
     paint: paint !== undefined,
     weights: weights !== undefined,
     candles: candles !== undefined,
+    rails: plates !== undefined,
     thorns: things.some(({ kind }) => kind === 'thorns'),
     lock: !!locks?.length,
   };
@@ -119,6 +129,15 @@ export function tipFor(plan: Plan, way: readonly Action[], texts: Texts) {
   const doorLedge = plan.ledges.findIndex(
     ([x, y, w]) => y === plan.door[1] && x <= plan.door[0] && plan.door[0] <= x + w,
   );
+  /* There are at most two */
+  let steppedOn = false;
+  const plateAt = (i: number) => {
+    const [x, other] = [plan.plates?.[i]?.at[0] ?? 0, plan.plates?.[1 - i]?.at[0]];
+    if (other !== undefined) return places.plate[x < other ? 'left' : 'right'];
+    const again = steppedOn;
+    steppedOn = true;
+    return places.plate[again ? 'again' : 'only'];
+  };
   const placeOf = (on: number) => {
     if (on < ledges.length)
       return on === 0 ? places.start : on === doorLedge ? places.door : places.ledge;
@@ -134,7 +153,14 @@ export function tipFor(plan: Plan, way: readonly Action[], texts: Texts) {
     );
   };
   for (const action of startOf(way)) {
-    for (let i = 0; i < ACTION; i++) state = tick(scene, state, inputFor(action, state, i));
+    const pressed: string[] = [];
+    for (let i = 0; i < ACTION; i++) {
+      const before = state;
+      state = tick(scene, state, inputFor(action, state, i));
+      plan.plates?.forEach(({ at }, k) => {
+        if (isPressed(scene, state, at) && !isPressed(scene, before, at)) pressed.push(plateAt(k));
+      });
+    }
     if (movesLamp(action)) {
       const [x, y] = action.lamp;
       const direction =
@@ -142,10 +168,13 @@ export function tipFor(plan: Plan, way: readonly Action[], texts: Texts) {
       if (moves.at(-1) !== direction) moves.push(direction);
     }
     /* Whoever moves the lamp may be handed on to a print, which is no step of its own */
-    if (state.on < 0 || state.on === stood) continue;
-    endMoves();
-    stood = state.on;
-    if (!movesLamp(action)) steps.push(placeOf(stood));
+    if (state.on >= 0 && state.on !== stood) {
+      endMoves();
+      stood = state.on;
+      if (!movesLamp(action)) steps.push(placeOf(stood));
+    }
+    if (pressed.length) endMoves();
+    steps.push(...pressed);
   }
   endMoves();
   return `${tip} ${steps.join(' ')}`;
