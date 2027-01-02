@@ -2,6 +2,12 @@
 
 Was sich für Spieler in Schattenseite ändert, die neueste Version zuerst. Das Spiel zeigt diese Datei unter „Was ist neu?“.
 
+## [0.1.23] - 2027-01-02 14:39 UTC - Spieluhr bleibt nicht mehr stumm
+
+### Behoben
+
+- Wer als Allererstes die Musik ausschaltete, hörte sie nach dem Wiedereinschalten manchmal nicht mehr, und auch sonst keinen Ton. Jetzt spielt sie wieder.
+
 ## [0.1.22] - 2027-01-02 02:26 UTC - Mehr Zufallsszenen
 
 ### Neu
